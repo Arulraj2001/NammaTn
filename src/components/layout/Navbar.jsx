@@ -228,7 +228,7 @@ export default function Navbar() {
         )}
 
         <div className="max-w-[1440px] mx-auto px-2 sm:px-4 lg:px-6">
-          <div className="flex items-center justify-between h-16 gap-2 sm:gap-3">
+          <div className="relative flex items-center justify-between h-16 gap-2 sm:gap-3">
 
             <Link to="/" className="flex items-center gap-2 flex-shrink-0" aria-label="VizhiTN Home">
               <Image src={settings.site_logo_url || "/apple-touch-icon.png"} alt="" width={32} height={32} priority className="w-8 h-8 rounded-lg object-contain" />
@@ -241,7 +241,7 @@ export default function Navbar() {
             </Link>
 
             {/* Desktop Main Nav */}
-            <nav className="hidden lg:flex items-center gap-1 xl:gap-2 flex-shrink-0 ml-1 xl:ml-3">
+            <nav className="hidden lg:flex items-center h-full gap-1 xl:gap-2 flex-shrink-0 ml-1 xl:ml-3">
               <div className="flex items-center gap-1 xl:gap-1.5">
                 {MAIN_NAV.map((link) => (
                   <Link
@@ -261,7 +261,7 @@ export default function Navbar() {
               {/* Directory dropdown */}
               <div
                 ref={megaRef}
-                className="relative flex-shrink-0"
+                className="h-full flex items-center flex-shrink-0"
                 onMouseEnter={handleMouseEnter}
                 onMouseLeave={handleMouseLeave}
               >
@@ -280,7 +280,7 @@ export default function Navbar() {
 
                 <AnimatePresence>
                   {megaOpen && (
-                    <div className="absolute top-full right-[-80px] sm:right-[-120px] lg:right-[-160px] xl:right-[-180px] pt-2 z-50 w-[820px] max-w-[calc(100vw-2rem)]">
+                    <div className="absolute top-full left-0 pt-2 z-50 w-[820px] max-w-[calc(100vw-2rem)]">
                       <motion.div
                         initial={{ opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
