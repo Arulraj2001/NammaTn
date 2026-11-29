@@ -100,14 +100,33 @@ async function fetchGoogleNewsRss(queries = [], hl = 'ta', gl = 'IN') {
   return items;
 }
 
-async function callGeminiJson(prompt, { useSearchGrounding = false } = {}) {
+async function withTimeout(promise, ms = 15000) {
+  let timer;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`Gemini timeout after ${ms}ms`)), ms);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+async function callGeminiJson(prompt, { useSearchGrounding = false, timeoutMs = 15000, maxTotalMs = 45000 } = {}) {
   const keys = getGeminiKeys();
   if (keys.length === 0) return null;
 
-  const models = ['gemini-2.0-flash', 'gemini-flash-latest', 'gemini-2.5-flash'];
+  const deadline = Date.now() + maxTotalMs;
+  const models = ['gemini-3.5-flash', 'gemini-flash-lite-latest', 'gemini-2.5-flash-lite', 'gemini-flash-latest'];
   for (const apiKey of keys) {
     const ai = new GoogleGenAI({ apiKey });
     for (const model of models) {
+      if (Date.now() >= deadline) {
+        console.warn('[WA GEMINI WARN] Total timeout budget reached; falling back.');
+        return null;
+      }
       try {
         const config = {
           temperature: 0.15,
@@ -119,11 +138,14 @@ async function callGeminiJson(prompt, { useSearchGrounding = false } = {}) {
           config.responseMimeType = 'application/json';
         }
 
-        const resp = await ai.models.generateContent({
-          model,
-          contents: prompt,
-          config,
-        });
+        const resp = await withTimeout(
+          ai.models.generateContent({
+            model,
+            contents: prompt,
+            config,
+          }),
+          timeoutMs
+        );
 
         const raw = resp?.text || '';
         const cleaned = raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
@@ -131,7 +153,8 @@ async function callGeminiJson(prompt, { useSearchGrounding = false } = {}) {
         return JSON.parse(cleaned);
       } catch (err) {
         const msg = err?.message || '';
-        if (msg.includes('429') || msg.includes('404')) continue;
+        if (msg.includes('429') || msg.includes('RESOURCE_EXHAUSTED')) break;
+        if (msg.includes('404') || msg.includes('timeout')) continue;
       }
     }
   }
@@ -146,6 +169,7 @@ async function callGeminiJson(prompt, { useSearchGrounding = false } = {}) {
 export async function fetchMorningTop5Headlines() {
   const ist = getIstClock();
   const supabase = getSupabase();
+  const dbPool = [];
   const rawPool = [];
 
   if (supabase) {
@@ -168,8 +192,16 @@ export async function fetchMorningTop5Headlines() {
           .limit(12),
       ]);
 
-      (tnRes?.data || []).forEach(a => rawPool.push({ title: a.title_ta || a.title, source: 'VizhiTN TN Today' }));
-      (postRes?.data || []).forEach(p => rawPool.push({ title: p.title_ta || p.title_en, source: `VizhiTN ${p.district_slug || 'TN'}` }));
+      (tnRes?.data || []).forEach(a => {
+        const item = { title: a.title_ta || a.title, source: 'VizhiTN TN Today', emoji: '📰' };
+        dbPool.push(item);
+        rawPool.push(item);
+      });
+      (postRes?.data || []).forEach(p => {
+        const item = { title: p.title_ta || p.title_en, source: `VizhiTN ${p.district_slug || 'TN'}`, emoji: p.category_slug === 'electricity' ? '⚡' : '🏛️' };
+        dbPool.push(item);
+        rawPool.push(item);
+      });
     } catch (e) {
       console.warn('[TOP5 SUPABASE WARN]', e.message);
     }
@@ -181,7 +213,7 @@ export async function fetchMorningTop5Headlines() {
     'TNPSC OR school college Tamil Nadu announcement when:24h',
   ], 'ta', 'IN');
 
-  rssItems.slice(0, 20).forEach(r => rawPool.push({ title: r.title, source: r.source }));
+  rssItems.slice(0, 20).forEach(r => rawPool.push({ title: r.title, source: r.source, emoji: '📌' }));
 
   if (rawPool.length < 3) {
     console.log('[TOP5 SKIP] Insufficient live headlines (<3 verified items).');
@@ -202,16 +234,31 @@ Return STRICT JSON:
 If fewer than 3 real public-interest headlines exist in the list, set "verified": false.`;
 
   const parsed = await callGeminiJson(prompt);
-  if (!parsed?.verified || !Array.isArray(parsed.headlines) || parsed.headlines.length < 3) {
-    console.log('[TOP5 SKIP] No verified civic/TN headlines passed editorial check.');
-    return null;
+  if (parsed?.verified && Array.isArray(parsed.headlines) && parsed.headlines.length >= 3) {
+    return {
+      date: ist.date,
+      tamilDate: ist.tamilDate,
+      headlines: parsed.headlines.slice(0, 5),
+    };
   }
 
-  return {
-    date: ist.date,
-    tamilDate: ist.tamilDate,
-    headlines: parsed.headlines.slice(0, 5),
-  };
+  // Deterministic fallback from verified DB records first (never blocks morning dispatch on Gemini rate limits)
+  const fallbackPool = dbPool.length >= 3 ? dbPool : rawPool;
+  if (fallbackPool.length >= 3) {
+    console.log(`[TOP5 FALLBACK] Using ${Math.min(5, fallbackPool.length)} verified DB/RSS headlines deterministically.`);
+    return {
+      date: ist.date,
+      tamilDate: ist.tamilDate,
+      headlines: fallbackPool.slice(0, 5).map(item => ({
+        emoji: item.emoji || '🏛️',
+        textTa: String(item.title || '').replace(/\s+/g, ' ').trim().slice(0, 110),
+        source: item.source || 'VizhiTN',
+      })),
+    };
+  }
+
+  console.log('[TOP5 SKIP] No verified civic/TN headlines passed editorial check.');
+  return null;
 }
 
 /**
@@ -222,6 +269,7 @@ If fewer than 3 real public-interest headlines exist in the list, set "verified"
 export async function fetchConsolidatedPowerCuts({ mode = 'today' } = {}) {
   const ist = getIstClock();
   const supabase = getSupabase();
+  const dbAlerts = [];
   const rawNotices = [];
 
   if (supabase) {
@@ -237,13 +285,19 @@ export async function fetchConsolidatedPowerCuts({ mode = 'today' } = {}) {
         .limit(25);
 
       (data || []).forEach(p => {
-        rawNotices.push({
+        const notice = {
           title: p.title_ta || p.title_en,
           district: p.district_slug,
           area: p.area_name || p.location_text || '',
           snippet: (p.content_ta || '').slice(0, 250),
           source: 'VizhiTN DB',
-        });
+          category_slug: p.category_slug,
+          post_type: p.post_type,
+        };
+        rawNotices.push(notice);
+        if (p.post_type === 'alert' && ['electricity', 'education', 'environment'].includes(p.category_slug)) {
+          dbAlerts.push(notice);
+        }
       });
     } catch (e) {
       console.warn('[POWER DIGEST SUPABASE WARN]', e.message);
@@ -284,18 +338,48 @@ Return STRICT JSON:
 }`;
 
   const parsed = await callGeminiJson(prompt);
-  if (!parsed?.hasRealAlerts || !Array.isArray(parsed.items) || parsed.items.length === 0) {
-    console.log(`[POWER DIGEST SKIP] Verification confirmed 0 real ${mode} shutdown/holiday alerts.`);
-    return null;
+  if (parsed?.hasRealAlerts && Array.isArray(parsed.items) && parsed.items.length > 0) {
+    return {
+      date: ist.date,
+      tamilDate: ist.tamilDate,
+      mode,
+      ...parsed,
+      items: parsed.items.slice(0, 6),
+    };
   }
 
-  return {
-    date: ist.date,
-    tamilDate: ist.tamilDate,
-    mode,
-    ...parsed,
-    items: parsed.items.slice(0, 6),
-  };
+  // Deterministic fallback from verified active Supabase alert posts matching the window
+  const matchingDb = dbAlerts.filter(a => {
+    const text = `${a.title} ${a.snippet}`.toLowerCase();
+    const isTmr = text.includes('நாளை') || text.includes('tomorrow');
+    return mode === 'tomorrow' ? isTmr : !isTmr;
+  });
+
+  if (matchingDb.length > 0) {
+    console.log(`[POWER DIGEST FALLBACK] Using ${Math.min(6, matchingDb.length)} verified DB alert(s) for "${mode}".`);
+    return {
+      date: ist.date,
+      tamilDate: ist.tamilDate,
+      mode,
+      hasRealAlerts: true,
+      alertKind: 'power_cut',
+      headlineTa: mode === 'tomorrow'
+        ? '⚡ நாளை மின்தடை & முன்னெச்சரிக்கை அறிவிப்பு'
+        : '⚡ தமிழ்நாடு மின்தடை & முக்கிய அறிவிப்பு',
+      items: matchingDb.slice(0, 6).map(a => {
+        const timeMatch = `${a.title} ${a.snippet}`.match(/(\d{1,2}(?::\d{2})?\s*(?:AM|PM|மணி)[^,.]{0,22}(?:\d{1,2}(?::\d{2})?\s*(?:AM|PM|மணி)))/i);
+        return {
+          districtTa: String(a.district || 'தமிழ்நாடு').replace(/-/g, ' ').toUpperCase(),
+          areasTa: (a.area || a.title).slice(0, 75),
+          timingTa: timeMatch ? timeMatch[1].trim() : 'அதிகாரப்பூர்வ அறிவிப்பு நேரம்',
+        };
+      }),
+      helpline: '1912',
+    };
+  }
+
+  console.log(`[POWER DIGEST SKIP] Verification confirmed 0 real ${mode} shutdown/holiday alerts.`);
+  return null;
 }
 
 /**

@@ -192,7 +192,7 @@ RULES:
 2. Rain alert = rain tips ONLY. Never add OTP/cyber fraud/bank tips to rain alerts
 3. Scam alert = fraud tips ONLY. Never add rain/flood tips to scam alerts
 4. If categoryRules is empty, skip the "என்ன செய்ய வேண்டும்" section entirely
-5. Keep total message under 300 words
+5. Keep total message STRICTLY under 580 characters (concise 1-2 sentence summary + max 2 short bullet tips; do NOT exceed 600 chars)
 6. HEADLINE MUST BE SHORTER THAN 60 CHARACTERS
 7. Return the formatted message only — no explanation, no extra text
 ${retryFeedback ? `\nPREVIOUS ATTEMPT FIXES REQUIRED:\n${retryFeedback}\n` : ''}`;

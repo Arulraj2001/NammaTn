@@ -21,9 +21,9 @@ import {
   getRecentlyUsedTopicIds,
   recordBroadcastSuccess,
 } from '../engine/broadcast-logger.mjs';
-import { getTodayIst, getNowIst } from '../engine/calendar-reader.mjs';
+import { getTodayIst } from '../engine/calendar-reader.mjs';
 import { fetchVerifiedJobRadar } from '../../whatsapp/engine/whatsapp-growth-fetcher.mjs';
-import { recordDispatch, syncDispatchLedger } from '../../lib/dispatch-ledger.mjs';
+import { recordDispatch } from '../../lib/dispatch-ledger.mjs';
 
 try {
   if (typeof process.loadEnvFile === 'function') {
@@ -231,7 +231,7 @@ async function main() {
   const isLiveJobMode = modeArg === 'live-job';
   const formatKey = isLiveJobMode ? 'live-job-shorts' : 'scheme-shorts';
   const todayIst = getTodayIst();
-  const timeIst = getNowIst().split(' ')[1] || '16:00';
+  const timeIst = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false });
 
   console.log('====================================================');
   console.log(`VizhiTN Pillar D: ${isLiveJobMode ? 'Live Verified TN Govt & Job Alert Reel' : 'Tamil Nadu Govt Welfare Scheme Reel'}`);
@@ -248,7 +248,6 @@ async function main() {
 
   let scheme = null;
   if (isLiveJobMode) {
-    await syncDispatchLedger().catch(() => { });
     const liveJob = await fetchVerifiedJobRadar({ dedupeChannel: 'live-job-reels' });
     if (!liveJob) {
       console.log('[JOB REEL SKIP ✓] No currently open, verified TN Govt/Fresher job notification found today. Clean skip.');

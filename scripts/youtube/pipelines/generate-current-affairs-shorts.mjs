@@ -8,7 +8,7 @@ import fs from 'fs';
 import path from 'path';
 import { execSync, execFileSync } from 'child_process';
 
-import { getDailyCurrentAffairsPackage, getNowIst } from '../engine/live-current-affairs-fetcher.mjs';
+import { getDailyCurrentAffairsPackage } from '../engine/live-current-affairs-fetcher.mjs';
 import { buildShortsScript } from '../engine/bulletin-script-builder.mjs';
 import { renderHtmlToImage } from '../engine/frame-renderer.mjs';
 import { assembleMultiSceneShortsVideo, getAudioDuration } from '../engine/video-composer.mjs';
@@ -192,7 +192,7 @@ async function main() {
   const skipUpload = isDryRun || process.argv.includes('--skip-upload');
   const formatKey = 'ca-shorts';
   const todayIst = getTodayIst();
-  const timeIst = getNowIst().split(' ')[1] || '12:30';
+  const timeIst = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false });
 
   console.log('====================================================');
   console.log('VizhiTN Pillar A: Daily 3-Fact TN Current Affairs Shorts');

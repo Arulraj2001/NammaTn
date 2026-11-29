@@ -7,8 +7,10 @@ const WORKFLOW_MAP = {
   tntoday: 'autonomous-tntoday-bot.yml',
   watchdog: 'autonomous-watchdog.yml',
   youtube: 'autonomous-youtube-bot.yml',
+  growth: 'autonomous-growth-reels-bot.yml',
+  mindset: 'autonomous-mindset-bot.yml',
   'youtube-rights': 'autonomous-youtube-bot.yml',
-  'youtube-shorts': 'autonomous-youtube-bot.yml'
+  'youtube-shorts': 'autonomous-youtube-bot.yml',
 };
 
 const REPO_OWNER = 'Arulraj2001';
@@ -45,13 +47,14 @@ async function handleTrigger(request) {
     return NextResponse.json({ error: 'Unauthorized: Invalid secret token' }, { status: 401 });
   }
 
+  const body = await request.json().catch(() => ({}));
   const { searchParams } = new URL(request.url);
-  const botKey = (searchParams.get('bot') || 'civic').toLowerCase();
+  const botKey = String(searchParams.get('bot') || body.bot || 'civic').toLowerCase();
   const workflowFile = WORKFLOW_MAP[botKey];
 
   if (!workflowFile) {
-    return NextResponse.json({ 
-      error: `Invalid bot identifier: "${botKey}". Allowed: ${Object.keys(WORKFLOW_MAP).join(', ')}` 
+    return NextResponse.json({
+      error: `Invalid bot identifier: "${botKey}". Allowed: ${Object.keys(WORKFLOW_MAP).join(', ')}`,
     }, { status: 400 });
   }
 
@@ -62,21 +65,43 @@ async function handleTrigger(request) {
       status: 'notice',
       bot: botKey,
       workflow: workflowFile,
-      message: 'Workflow identified, but GITHUB_TOKEN is not set in web environment. Configure GITHUB_TOKEN to trigger GitHub Actions runner instantaneously via API.'
+      message: 'Workflow identified, but GITHUB_TOKEN is not set in web environment. Configure GITHUB_TOKEN to trigger GitHub Actions runner instantaneously via API.',
     });
   }
 
-  const explicitPipeline = searchParams.get('pipeline') ||
-    (botKey === 'youtube-long' ? 'long-form' :
-     botKey === 'youtube-podcast' ? 'podcast' :
-     botKey === 'youtube-rights' ? 'rights-shorts' :
-     botKey === 'youtube-shorts' ? 'civic-shorts' : null);
+  const slot = searchParams.get('slot') || body.slot || null;
+  const pulse = searchParams.get('pulse') || body.pulse || slot || null;
+  const pillar = searchParams.get('pillar') || body.pillar || slot || null;
+  const metaOnlyParam = searchParams.get('meta_only') ?? body.meta_only ?? null;
+  const explicitPipeline =
+    searchParams.get('pipeline') ||
+    body.pipeline ||
+    slot ||
+    (botKey === 'youtube-rights' ? 'rights-shorts' :
+     botKey === 'youtube-shorts' ? 'civic-alert' : null);
+
+  const inputs = {};
+  if (workflowFile === 'autonomous-civic-bot.yml' || workflowFile === 'autonomous-tntoday-bot.yml') {
+    if (pulse) inputs.pulse = String(pulse);
+  } else if (workflowFile === 'autonomous-youtube-bot.yml') {
+    if (explicitPipeline) inputs.pipeline_type = String(explicitPipeline);
+  } else if (workflowFile === 'autonomous-mindset-bot.yml') {
+    if (slot) inputs.slot = String(slot);
+  } else if (workflowFile === 'autonomous-watchdog.yml') {
+    const win = searchParams.get('window') || body.window || slot;
+    if (win) inputs.window = String(win);
+  } else if (workflowFile === 'autonomous-growth-reels-bot.yml') {
+    if (pillar) inputs.pillar = String(pillar);
+    if (metaOnlyParam !== null && metaOnlyParam !== undefined && metaOnlyParam !== '') {
+      inputs.meta_only = String(metaOnlyParam) === 'true' ? 'true' : 'false';
+    }
+  }
 
   try {
     const dispatchUrl = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/actions/workflows/${workflowFile}/dispatches`;
     const dispatchPayload = { ref: 'main' };
-    if (explicitPipeline && workflowFile === 'autonomous-youtube-bot.yml') {
-      dispatchPayload.inputs = { pipeline_type: explicitPipeline };
+    if (Object.keys(inputs).length > 0) {
+      dispatchPayload.inputs = inputs;
     }
 
     const ghRes = await fetch(dispatchUrl, {
@@ -85,15 +110,15 @@ async function handleTrigger(request) {
         'Authorization': `Bearer ${githubToken}`,
         'Accept': 'application/vnd.github+json',
         'Content-Type': 'application/json',
-        'User-Agent': 'VizhiTN-CronTrigger/1.0'
+        'User-Agent': 'VizhiTN-CronTrigger/1.0',
       },
-      body: JSON.stringify(dispatchPayload)
+      body: JSON.stringify(dispatchPayload),
     });
 
     if (!ghRes.ok) {
       const errText = await ghRes.text();
       return NextResponse.json({
-        error: `GitHub API error: ${ghRes.status} ${errText}`
+        error: `GitHub API error: ${ghRes.status} ${errText}`,
       }, { status: 502 });
     }
 
@@ -101,8 +126,9 @@ async function handleTrigger(request) {
       success: true,
       bot: botKey,
       workflow: workflowFile,
+      inputs,
       dispatched_at: new Date().toISOString(),
-      message: `Triggered ${workflowFile} on main branch. GitHub runner will start in ~5 seconds.`
+      message: `Triggered ${workflowFile} on main branch. GitHub runner will start in ~5 seconds.`,
     });
   } catch (err) {
     return NextResponse.json({ error: err.message }, { status: 500 });
