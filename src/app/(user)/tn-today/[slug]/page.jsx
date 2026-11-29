@@ -10,19 +10,7 @@ import { generateNewsArticleSchema } from '@/lib/seo/newsSchema';
 
 const SITE_URL = 'https://vizhitn.in';
 
-export const revalidate = 3600;
-
-export async function generateStaticParams() {
-  const supabase = createServerSupabase();
-  if (!supabase) return [];
-  const { data } = await supabase
-    .from('tn_today')
-    .select('slug')
-    .eq('status', 'published')
-    .order('publish_date', { ascending: false })
-    .limit(500);
-  return (data || []).map(a => ({ slug: a.slug })).filter(a => !!a.slug);
-}
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }) {
   const resolvedParams = await params;

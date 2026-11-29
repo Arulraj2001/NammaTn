@@ -5,7 +5,7 @@
 import { createServerSupabase } from '@/lib/serverSupabase';
 
 const SITE_URL = 'https://vizhitn.in';
-export const revalidate = 1800; // 30 minutes cache
+export const dynamic = 'force-dynamic'; // always live Google News XML
 
 function escapeXml(unsafe) {
   if (!unsafe) return '';

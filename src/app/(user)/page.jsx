@@ -3,7 +3,7 @@ import Link from 'next/link';
 import Home from '@/views/Home';
 import { HomeCityLinks, AllCategoryLinks } from '@/components/seo/InternalLinks';
 import { getHomePageInitialData } from '@/lib/publicHubServer';
-export const revalidate = 1800; // homepage — refresh every 30 min
+export const dynamic = 'force-dynamic'; // live homepage updates on Cloudflare Workers
 
 const orgSchema = {
   '@context': 'https://schema.org',

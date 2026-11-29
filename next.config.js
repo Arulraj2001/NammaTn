@@ -286,6 +286,11 @@ const nextConfig = {
 
   // ── Package optimisation ──────────────────────────────────────────────────
   experimental: {
+    outputFileTracingIncludes: {
+      '/api/og': ['./node_modules/next/dist/compiled/@vercel/og/**/*'],
+      '/api/og/tn-today': ['./node_modules/next/dist/compiled/@vercel/og/**/*'],
+      '/api/social-card': ['./node_modules/next/dist/compiled/@vercel/og/**/*'],
+    },
     optimizePackageImports: [
       'lucide-react', 'framer-motion', 'recharts',
       '@radix-ui/react-dialog', '@radix-ui/react-dropdown-menu',

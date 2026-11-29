@@ -1,6 +1,7 @@
 import { ImageResponse } from 'next/og';
 
-export const runtime = 'edge';
+export const dynamic = 'force-dynamic';
+
 
 // Category theme styling matching src/lib/tnTodayCategories.js
 const THEMES = {

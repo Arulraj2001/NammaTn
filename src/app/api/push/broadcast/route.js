@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server';
 import { buildPushPayload } from '@block65/webcrypto-web-push';
 import { createServerSupabase } from '@/lib/serverSupabase';
 
-export const runtime = 'edge';
 export const dynamic = 'force-dynamic';
 
 function isAuthorized(request) {
@@ -30,9 +29,13 @@ export async function POST(request) {
       requireInteraction = false,
     } = body || {};
 
-    const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || 'BOWJBajbZAmrHn-BWGcMUfj_BanHnC34wRU9k8IRfkITg-E399GVaQNqjuLqnZ1zqtqnhCXQRqahgM44MfXdQAU';
-    const privateKey = process.env.VAPID_PRIVATE_KEY || 'TIYR61x8WLRVVkIdyEl70bUV7t55JarB2g8JfQLmri8';
+    const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+    const privateKey = process.env.VAPID_PRIVATE_KEY;
     const subject = process.env.VAPID_SUBJECT || 'mailto:vizhitnin@gmail.com';
+
+    if (!publicKey || !privateKey) {
+      return NextResponse.json({ error: 'VAPID keys are not configured on the server' }, { status: 503 });
+    }
 
     const vapid = {
       subject,

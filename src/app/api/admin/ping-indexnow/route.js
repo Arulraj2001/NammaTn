@@ -1,10 +1,13 @@
 import { NextResponse } from 'next/server';
 import { notifySearchEngines } from '@/lib/seo/instantIndexing';
+import { isAdminAuthorized } from '@/lib/adminAuth';
 
-export const runtime = 'edge';
 export const dynamic = 'force-dynamic';
 
 export async function POST(request) {
+  if (!(await isAdminAuthorized(request))) {
+    return NextResponse.json({ error: 'Unauthorized: Admin privileges required' }, { status: 401 });
+  }
   try {
     const body = await request.json().catch(() => ({}));
     const urls = body.urls || [

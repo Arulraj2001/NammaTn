@@ -11,11 +11,7 @@ import { getPostUrl, getPostCanonicalUrl } from '@/lib/postUrl';
 
 const SITE_URL = 'https://vizhitn.in';
 
-export const revalidate = 3600;
-
-export async function generateStaticParams() {
-  return await getStaticPostSlugs(60);
-}
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }) {
   const resolvedParams = await params;

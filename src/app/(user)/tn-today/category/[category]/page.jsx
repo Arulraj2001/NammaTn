@@ -5,11 +5,7 @@ import { getTnTodayArchive } from '@/lib/tnTodayServer';
 import Breadcrumbs from '@/components/seo/Breadcrumbs';
 import { TN_TODAY_CATEGORY_MAP } from '@/lib/tnTodayCategories';
 
-export const revalidate = 300;
-
-export async function generateStaticParams() {
-  return Object.keys(TN_TODAY_CATEGORY_MAP).map(category => ({ category }));
-}
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }) {
   const { category } = await params;

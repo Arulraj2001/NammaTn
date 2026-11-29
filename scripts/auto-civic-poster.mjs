@@ -1084,9 +1084,12 @@ No conversational intro, no commentary outside the JSON array.
         const topPushAlert = validPosts.find(p => p.post_type === 'alert' || p.urgency_level === 'high' || p.urgency_level === 'critical') || validPosts[0];
         if (topPushAlert) {
           const webpush = (await import('web-push')).default;
-          const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || 'BOWJBajbZAmrHn-BWGcMUfj_BanHnC34wRU9k8IRfkITg-E399GVaQNqjuLqnZ1zqtqnhCXQRqahgM44MfXdQAU';
-          const privateKey = process.env.VAPID_PRIVATE_KEY || 'TIYR61x8WLRVVkIdyEl70bUV7t55JarB2g8JfQLmri8';
+          const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+          const privateKey = process.env.VAPID_PRIVATE_KEY;
           const subject = process.env.VAPID_SUBJECT || 'mailto:vizhitnin@gmail.com';
+          if (!publicKey || !privateKey) {
+            console.log('[WEB PUSH SKIP] VAPID_PRIVATE_KEY / NEXT_PUBLIC_VAPID_PUBLIC_KEY not configured.');
+          } else {
           webpush.setVapidDetails(subject, publicKey, privateKey);
 
           const { data: subscribers } = await supabase
@@ -1123,6 +1126,7 @@ No conversational intro, no commentary outside the JSON array.
             if (deadKeys.length > 0) {
               await supabase.from('site_settings').delete().in('key', deadKeys);
             }
+          }
           }
         }
       }

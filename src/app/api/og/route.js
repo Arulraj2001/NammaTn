@@ -1,6 +1,7 @@
 import { ImageResponse } from 'next/og';
 
-export const runtime = 'edge';
+export const dynamic = 'force-dynamic';
+
 
 // Category theme colors and bilingual labels matching src/lib/categories.js & src/lib/tnTodayCategories.js
 const CATEGORY_COLORS = {

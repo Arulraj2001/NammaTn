@@ -289,9 +289,10 @@ export const youtubeContentService = {
    * Request Gemini to generate a full podcast script
    */
   async generateScriptOnline(topic_title, category) {
+    const { getAdminAuthHeaders } = await import('@/lib/adminFetch');
     const res = await fetch('/api/admin/youtube-studio/generate-script', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await getAdminAuthHeaders(),
       body: JSON.stringify({ action: 'generate_podcast', topic_title, category }),
     });
     return await res.json();
@@ -301,9 +302,10 @@ export const youtubeContentService = {
    * Request Gemini to extract a 50s short script from the full script
    */
   async extractShortOnline(full_script) {
+    const { getAdminAuthHeaders } = await import('@/lib/adminFetch');
     const res = await fetch('/api/admin/youtube-studio/generate-script', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await getAdminAuthHeaders(),
       body: JSON.stringify({ action: 'extract_short', full_script }),
     });
     return await res.json();

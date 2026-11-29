@@ -16,7 +16,7 @@ import { getAllArticles, getAllRights, getAllSchemes, getAllGuides, getAllPortal
 import { slugifyArea, getAllPowerCutAreaStaticParams } from '@/lib/powerCutAreas';
 
 const SITE_URL = 'https://vizhitn.in';
-export const revalidate = 3600; // Cache sitemap for 1 hour to prevent crawler DB scans
+export const dynamic = 'force-dynamic'; // live sitemap generated on request without build timeouts
 
 export default async function sitemap() {
   const entries = [];

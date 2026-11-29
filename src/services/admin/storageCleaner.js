@@ -1,3 +1,5 @@
+import { getAdminAuthHeaders } from '@/lib/adminFetch';
+
 /**
  * Storage Cleaner Service
  * Connects to /api/admin/storage-cleaner to audit Supabase Storage files
@@ -7,7 +9,7 @@
 export async function fetchStorageAudit() {
   const res = await fetch('/api/admin/storage-cleaner', {
     method: 'GET',
-    headers: { 'Content-Type': 'application/json' },
+    headers: await getAdminAuthHeaders(),
     cache: 'no-store'
   });
 
@@ -22,7 +24,7 @@ export async function fetchStorageAudit() {
 export async function deleteStorageFiles(paths, deleteFromDb = false) {
   const res = await fetch('/api/admin/storage-cleaner', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: await getAdminAuthHeaders(),
     body: JSON.stringify({ paths, deleteFromDb })
   });
 

@@ -1,45 +1,59 @@
-/**
- * Admin Authentication Utilities
- * 
- * SECURITY: Admin session is now derived entirely from the Supabase JWT
- * (app_metadata.role === 'admin'). No localStorage session is used.
- * The previous localStorage-based approach was forgeable by any user.
- */
-import { supabase } from "@/api/supabaseClient";
+import { createServerSupabase } from '@/lib/serverSupabase';
 
-/**
- * No-op: Admin session is now managed by Supabase Auth.
- * Kept for backward compatibility with existing callers.
- */
-export const setAdminSession = (_user) => {
-  // Intentionally empty — session is in the Supabase JWT, not localStorage
-};
+function extractAccessToken(request) {
+  const authHeader = request.headers.get('authorization') || '';
+  const bearer = authHeader.replace(/^Bearer\s+/i, '').trim();
+  if (bearer) return bearer;
 
-export const adminLogout = async () => {
-  try {
-    await supabase.auth.signOut();
-  } catch (err) {
-    console.error("Error signing out admin:", err);
+  // Also check Supabase Auth cookies (`sb-<ref>-auth-token`) if present
+  const cookieHeader = request.headers.get('cookie') || '';
+  if (!cookieHeader) return '';
+
+  for (const part of cookieHeader.split(';')) {
+    const [rawName, ...rest] = part.trim().split('=');
+    if (!rawName) continue;
+    if (rawName.endsWith('-auth-token') || rawName === 'sb-access-token') {
+      const val = decodeURIComponent(rest.join('='));
+      if (rawName === 'sb-access-token') return val;
+      try {
+        const cleaned = val.startsWith('base64-')
+          ? atob(val.slice(7))
+          : val;
+        const parsed = JSON.parse(cleaned);
+        if (Array.isArray(parsed) && parsed[0]) return parsed[0];
+        if (parsed?.access_token) return parsed.access_token;
+      } catch {}
+    }
   }
-};
+  return '';
+}
 
 /**
- * Check if the current user is an admin by verifying the Supabase session.
- * Returns true only if the JWT contains app_metadata.role === 'admin'.
+ * Verifies either an automation secret (AUTO_PUBLISH_SECRET / REVALIDATE_SECRET)
+ * or a valid Supabase Auth JWT belonging to an admin user (`role === 'admin'`).
  */
-export const isAdminLoggedIn = () => {
-  if (typeof window === "undefined") return false;
+export async function isAdminAuthorized(request) {
+  const secret = process.env.AUTO_PUBLISH_SECRET || process.env.REVALIDATE_SECRET;
+  const authHeader = request.headers.get('authorization') || '';
+  const bearer = authHeader.replace(/^Bearer\s+/i, '').trim();
+  const headerSecret = request.headers.get('x-admin-secret')?.trim();
+
+  if (secret && (bearer === secret || headerSecret === secret)) {
+    return true;
+  }
+
+  const token = extractAccessToken(request);
+  if (!token) return false;
+
+  const supabase = createServerSupabase();
+  if (!supabase) return false;
+
   try {
-    // We can't do async here, so check the cached session from Supabase
-    const storageKey = Object.keys(localStorage).find(k => k.startsWith('sb-') && k.endsWith('-auth-token'));
-    if (!storageKey) return false;
-    const raw = localStorage.getItem(storageKey);
-    if (!raw) return false;
-    const parsed = JSON.parse(raw);
-    const user = parsed?.user || parsed?.currentSession?.user;
-    if (!user) return false;
-    return (user.app_metadata?.role === 'admin') || (user.user_metadata?.role === 'admin');
+    const { data, error } = await supabase.auth.getUser(token);
+    if (error || !data?.user) return false;
+    const role = data.user.app_metadata?.role || data.user.user_metadata?.role;
+    return role === 'admin';
   } catch {
     return false;
   }
-};
+}

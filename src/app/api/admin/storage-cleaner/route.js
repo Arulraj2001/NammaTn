@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { isAdminAuthorized } from '@/lib/adminAuth';
 
-export const runtime = 'edge';
 export const dynamic = 'force-dynamic';
 
 function getSupabaseAdmin() {
@@ -58,7 +58,10 @@ async function listAllBucketFiles(supabase, bucketName = 'media', prefix = '') {
 /**
  * GET: Scan Supabase Storage and Audit against DB records
  */
-export async function GET() {
+export async function GET(request) {
+  if (!(await isAdminAuthorized(request))) {
+    return NextResponse.json({ error: 'Unauthorized: Admin privileges required' }, { status: 401 });
+  }
   try {
     const supabase = getSupabaseAdmin();
 
@@ -165,6 +168,9 @@ export async function GET() {
  * Body: { paths: string[], deleteFromDb?: boolean }
  */
 export async function POST(request) {
+  if (!(await isAdminAuthorized(request))) {
+    return NextResponse.json({ error: 'Unauthorized: Admin privileges required' }, { status: 401 });
+  }
   try {
     const supabase = getSupabaseAdmin();
     const body = await request.json().catch(() => ({}));

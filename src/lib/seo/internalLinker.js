@@ -105,7 +105,7 @@ export function resolveArticleInternalLinks(article) {
   const awareness = AWARENESS_MAPPINGS[categorySlug] || AWARENESS_MAPPINGS.general;
 
   const districtUrl = district ? `/${district.slug}` : "/districts";
-  const categoryUrl = category ? `/category/${category.slug}` : "/categories";
+  const categoryUrl = category ? `/category/${category.slug}` : "/explore";
   const districtCategoryUrl = district && category ? `/${district.slug}/${category.slug}` : districtUrl;
 
   return {

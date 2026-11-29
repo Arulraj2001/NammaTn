@@ -2,8 +2,8 @@ import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { createServerSupabase } from '@/lib/serverSupabase';
 import { invalidateAdSenseCache } from '@/lib/adsenseServer';
+import { isAdminAuthorized } from '@/lib/adminAuth';
 
-export const runtime = 'edge';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
@@ -48,6 +48,9 @@ export async function GET() {
 }
 
 export async function POST(request) {
+  if (!(await isAdminAuthorized(request))) {
+    return NextResponse.json({ error: 'Unauthorized: Admin privileges required' }, { status: 401 });
+  }
   try {
     const body = await request.json().catch(() => ({}));
     const rawPubId = String(body.pub_id || '').trim();

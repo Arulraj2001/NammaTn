@@ -1,10 +1,13 @@
 import { NextResponse } from 'next/server';
 import { GoogleGenAI } from '@google/genai';
+import { isAdminAuthorized } from '@/lib/adminAuth';
 
-export const runtime = 'edge';
 export const dynamic = 'force-dynamic';
 
 export async function POST(request) {
+  if (!(await isAdminAuthorized(request))) {
+    return NextResponse.json({ error: 'Unauthorized: Admin privileges required' }, { status: 401 });
+  }
   try {
     const { action, topic_title, category, full_script } = await request.json();
 

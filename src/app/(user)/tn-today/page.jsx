@@ -3,7 +3,7 @@ import TnToday from '@/views/TnToday';
 import { getTnTodayArchive } from '@/lib/tnTodayServer';
 import Breadcrumbs from '@/components/seo/Breadcrumbs';
 
-export const revalidate = 300;
+export const dynamic = 'force-dynamic';
 
 export const metadata = {
   title: 'TN Today – Tamil Nadu Civic News',

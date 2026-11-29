@@ -10,6 +10,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "build:cf": "opennextjs-cloudflare build",
+    "preview:cf": "opennextjs-cloudflare preview",
+    "deploy:cf": "opennextjs-cloudflare deploy",
     "audit:seo": "node scripts/verify-seo.mjs",
     "cleanup:adsense": "node scripts/admin/adsense-cleanup.mjs",
     "civic:cron": "node scripts/auto-civic-poster.mjs",
@@ -131,6 +134,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.19.0",
+    "@opennextjs/cloudflare": "^1.15.1",
     "@tailwindcss/typography": "^0.5.20",
     "@types/node": "^22.13.5",
     "@types/react": "^18.2.66",
@@ -145,7 +149,8 @@
     "globals": "^15.14.0",
     "postcss": "^8.5.3",
     "tailwindcss": "^3.4.17",
-    "typescript": "^5.8.2"
+    "typescript": "^5.8.2",
+    "wrangler": "^4.59.2"
   },
   "browserslist": [
     "Chrome >= 92",

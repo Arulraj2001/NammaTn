@@ -1,7 +1,8 @@
 // src/app/api/social-card/route.jsx
 import { ImageResponse } from 'next/og';
 
-export const runtime = 'edge';
+export const dynamic = 'force-dynamic';
+
 
 // Category color mappings matching VizhiTN brand palette
 const CATEGORY_COLORS = {

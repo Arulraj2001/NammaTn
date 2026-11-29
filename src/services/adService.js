@@ -1,4 +1,5 @@
 import { supabase } from "@/api/supabaseClient";
+import { getAdminAuthHeaders } from "@/lib/adminFetch";
 
 const DEFAULT_ADSENSE_CONFIG = {
   pub_id: "",
@@ -72,7 +73,7 @@ export async function saveAdSenseConfig(config) {
   // 1. Send to server API to persist in Supabase and sync public/ads.txt
   const res = await fetch("/api/admin/adsense", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: await getAdminAuthHeaders(),
     body: JSON.stringify(config),
   });
 

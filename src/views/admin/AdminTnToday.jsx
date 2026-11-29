@@ -455,9 +455,10 @@ export default function AdminTnToday() {
     try {
       const siteUrl = typeof window !== 'undefined' ? window.location.origin : 'https://vizhitn.in';
       const pageUrl = `${siteUrl}/tn-today/${article.slug}`;
+      const { getAdminAuthHeaders } = await import('@/lib/adminFetch');
       const res = await fetch('/api/admin/broadcast-whatsapp', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: await getAdminAuthHeaders(),
         body: JSON.stringify({
           title: article.title_ta || article.title,
           summary: article.subtitle_ta || article.summary_ta || article.subtitle || article.summary || '',

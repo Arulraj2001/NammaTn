@@ -3,9 +3,8 @@ import Explore from '@/views/Explore';
 import { getExplorePosts } from '@/lib/publicHubServer';
 import Breadcrumbs from '@/components/seo/Breadcrumbs';
 
-// 5-minute background revalidation to conserve serverless compute credits.
-// On-demand revalidation via /api/revalidate instantly updates this page on new post imports.
-export const revalidate = 300;
+// Dynamic live rendering on Cloudflare Workers so newly published posts appear immediately.
+export const dynamic = 'force-dynamic';
 
 export const metadata = {
   title: 'Explore Tamil Nadu Civic Reports & Local Updates | VizhiTN',

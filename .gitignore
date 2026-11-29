@@ -30,6 +30,9 @@ dist-ssr
 .env
 .vite
 .next
+.open-next
+.vercel
+.wrangler
 .netlify
 out
 
