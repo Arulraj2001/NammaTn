@@ -113,12 +113,12 @@ function generateQuestionSlideHtml({
       background-size: 32px 32px;
       font-family: 'Noto Sans Tamil', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       color: #0F172A;
-      position: relative;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 68px 56px 125px 56px;
     }
+    .main-stack { display: flex; flex-direction: column; gap: 24px; }
     .top-bar {
-      position: absolute; top: 80px; left: 60px; right: 60px;
       display: flex; justify-content: space-between; align-items: center;
-      z-index: 10;
     }
     .brand-pill {
       display: flex; align-items: center; gap: 14px;
@@ -135,38 +135,35 @@ function generateQuestionSlideHtml({
       padding: 12px 28px; border-radius: 999px;
       box-shadow: 0 4px 16px ${quiz.subjectColor || '#2563EB'}44;
     }
+    .tag-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    }
     .challenge-tag {
-      position: absolute; top: 200px; left: 60px;
       display: inline-flex; align-items: center; gap: 12px;
       background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
-      color: #FFFFFF; font-size: 28px; font-weight: 900;
-      padding: 12px 28px; border-radius: 16px;
+      color: #FFFFFF; font-size: 26px; font-weight: 900;
+      padding: 12px 26px; border-radius: 16px;
       box-shadow: 0 6px 20px rgba(220, 38, 38, 0.25);
     }
-    .target-icon { width: 36px; height: 36px; object-fit: contain; }
+    .target-icon { width: 34px; height: 34px; object-fit: contain; }
     .source-tag {
-      position: absolute; top: 200px; right: 60px;
       display: inline-flex; align-items: center; gap: 8px;
       background: #FEF3C7; color: #92400E; font-size: 22px; font-weight: 800;
       padding: 12px 24px; border-radius: 16px;
       border: 2px solid #FDE68A;
     }
-    .book-icon { width: 30px; height: 30px; object-fit: contain; }
+    .book-icon { width: 28px; height: 28px; object-fit: contain; }
     .question-card {
-      position: absolute; top: 290px; left: 60px; right: 60px;
       background: #FFFFFF;
       border: 4px solid #E2E8F0;
-      border-radius: 32px; padding: 48px;
-      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
-      z-index: 10;
+      border-radius: 30px; padding: 38px 42px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
     }
     .question-title {
-      font-size: 46px; font-weight: 900; line-height: 1.4; color: #0F172A;
+      font-size: 44px; font-weight: 900; line-height: 1.38; color: #0F172A;
     }
     .timer-area {
-      position: absolute; top: 672px; left: 60px; right: 60px;
       display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px;
-      z-index: 10;
     }
     .timer-card {
       display: inline-flex; align-items: center; gap: 16px;
@@ -175,8 +172,8 @@ function generateQuestionSlideHtml({
       border-radius: 999px; padding: 10px 36px;
       box-shadow: 0 8px 30px ${timerAccent}33;
     }
-    .clock-icon { width: 44px; height: 44px; object-fit: contain; }
-    .timer-num { font-size: 56px; font-weight: 900; color: ${timerAccent}; line-height: 1; min-width: 44px; text-align: center; }
+    .clock-icon { width: 42px; height: 42px; object-fit: contain; }
+    .timer-num { font-size: 54px; font-weight: 900; color: ${timerAccent}; line-height: 1; min-width: 44px; text-align: center; }
     .timer-label { font-size: 26px; font-weight: 800; color: #334155; }
     .timer-track {
       width: 520px; height: 14px; border-radius: 999px;
@@ -188,76 +185,75 @@ function generateQuestionSlideHtml({
       background: linear-gradient(90deg, ${timerAccent}, #F59E0B);
     }
     .options-grid {
-      position: absolute; top: 840px; left: 60px; right: 60px;
-      display: flex; flex-direction: column; gap: 20px;
-      z-index: 10;
+      display: flex; flex-direction: column; gap: 18px;
     }
     .opt-box {
       background: #FFFFFF;
       border: 3px solid #E2E8F0;
-      border-radius: 24px; padding: 24px 32px;
-      display: flex; align-items: center; gap: 24px;
+      border-radius: 22px; padding: 22px 30px;
+      display: flex; align-items: center; gap: 22px;
       box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
     }
     .opt-badge {
-      width: 58px; height: 58px; border-radius: 50%;
+      width: 56px; height: 56px; border-radius: 50%;
       background: #EFF6FF; border: 2px solid #BFDBFE;
       display: flex; justify-content: center; align-items: center;
-      font-size: 32px; font-weight: 900; color: #2563EB; flex-shrink: 0;
+      font-size: 30px; font-weight: 900; color: #2563EB; flex-shrink: 0;
     }
-    .opt-text { font-size: 36px; font-weight: 800; color: #1E293B; line-height: 1.3; }
+    .opt-text { font-size: 34px; font-weight: 800; color: #1E293B; line-height: 1.3; }
     .footer-bar {
-      position: absolute; bottom: 70px; left: 60px; right: 60px;
       background: #0F172A;
-      border-radius: 24px; padding: 22px 36px;
+      border-radius: 24px; padding: 22px 34px;
       display: flex; justify-content: space-between; align-items: center;
       box-shadow: 0 10px 30px rgba(15, 23, 42, 0.2);
-      z-index: 10;
     }
-    .footer-left { font-size: 26px; font-weight: 800; color: #FBBF24; }
+    .footer-left { font-size: 25px; font-weight: 800; color: #FBBF24; }
     .footer-right {
-      font-size: 26px; font-weight: 900; color: #FFFFFF;
-      background: #2563EB; padding: 8px 24px; border-radius: 12px;
+      font-size: 24px; font-weight: 900; color: #FFFFFF;
+      background: #2563EB; padding: 8px 22px; border-radius: 12px; flex-shrink: 0;
     }
   </style>
 </head>
 <body>
-  <div class="top-bar">
-    <div class="brand-pill">
-      ${brandLogoDataUri ? `<img src="${brandLogoDataUri}" class="brand-logo" alt="VizhiTN">` : ''}
-      <span class="brand-name">விழி தமிழ்நாடு</span>
+  <div class="main-stack">
+    <div class="top-bar">
+      <div class="brand-pill">
+        ${brandLogoDataUri ? `<img src="${brandLogoDataUri}" class="brand-logo" alt="VizhiTN">` : ''}
+        <span class="brand-name">விழி தமிழ்நாடு</span>
+      </div>
+      <div class="category-chip">${quiz.subjectLabel || 'TNPSC பொது அறிவு'}</div>
     </div>
-    <div class="category-chip">${quiz.subjectLabel || 'TNPSC பொது அறிவு'}</div>
-  </div>
 
-  <div class="challenge-tag">
-    ${targetCrayonUri ? `<img src="${targetCrayonUri}" class="target-icon" alt="Target">` : ''}
-    <span>ONE-MARK SURE SHOT</span>
-  </div>
-
-  <div class="source-tag">
-    ${bookCrayonUri ? `<img src="${bookCrayonUri}" class="book-icon" alt="Book">` : ''}
-    <span>சமச்சீர் கல்வி</span>
-  </div>
-
-  <div class="question-card">
-    <div class="question-title">${quiz.questionTa}</div>
-  </div>
-
-  <div class="timer-area">
-    <div class="timer-card">
-      ${clockCrayonUri ? `<img src="${clockCrayonUri}" class="clock-icon" alt="Clock">` : ''}
-      <span class="timer-num">${timerNum}</span>
-      <span class="timer-label">${timerLabel}</span>
+    <div class="tag-row">
+      <div class="challenge-tag">
+        ${targetCrayonUri ? `<img src="${targetCrayonUri}" class="target-icon" alt="Target">` : ''}
+        <span>ONE-MARK SURE SHOT</span>
+      </div>
+      <div class="source-tag">
+        ${bookCrayonUri ? `<img src="${bookCrayonUri}" class="book-icon" alt="Book">` : ''}
+        <span>சமச்சீர் கல்வி</span>
+      </div>
     </div>
-    ${timerProgressPct !== null ? `
-    <div class="timer-track">
-      <div class="timer-fill" style="width: ${Math.max(0, Math.min(100, timerProgressPct))}%;"></div>
-    </div>` : ''}
-  </div>
 
-  <div class="options-grid">
-    ${optionsHtml}
+    <div class="question-card">
+      <div class="question-title">${quiz.questionTa}</div>
+    </div>
+
+    <div class="timer-area">
+      <div class="timer-card">
+        ${clockCrayonUri ? `<img src="${clockCrayonUri}" class="clock-icon" alt="Clock">` : ''}
+        <span class="timer-num">${timerNum}</span>
+        <span class="timer-label">${timerLabel}</span>
+      </div>
+      ${timerProgressPct !== null ? `
+      <div class="timer-track">
+        <div class="timer-fill" style="width: ${Math.max(0, Math.min(100, timerProgressPct))}%;"></div>
+      </div>` : ''}
+    </div>
+
+    <div class="options-grid">
+      ${optionsHtml}
+    </div>
   </div>
 
   <div class="footer-bar">
@@ -440,12 +436,12 @@ function generateAnswerRevealSlideHtml({ quiz, brandLogoDataUri }) {
       background-size: 32px 32px;
       font-family: 'Noto Sans Tamil', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       color: #0F172A;
-      position: relative;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 68px 56px 125px 56px;
     }
+    .main-stack { display: flex; flex-direction: column; gap: 22px; }
     .top-bar {
-      position: absolute; top: 80px; left: 60px; right: 60px;
       display: flex; justify-content: space-between; align-items: center;
-      z-index: 10;
     }
     .brand-pill {
       display: flex; align-items: center; gap: 14px;
@@ -460,98 +456,96 @@ function generateAnswerRevealSlideHtml({ quiz, brandLogoDataUri }) {
     }
 
     .reveal-badge {
-      position: absolute; top: 200px; left: 60px;
+      align-self: flex-start;
       display: inline-flex; align-items: center; gap: 14px;
       background: #ECFDF5; border: 4px solid #10B981;
-      color: #065F46; font-size: 34px; font-weight: 900;
-      padding: 16px 42px; border-radius: 999px;
+      color: #065F46; font-size: 32px; font-weight: 900;
+      padding: 14px 36px; border-radius: 999px;
       box-shadow: 0 8px 30px rgba(16, 185, 129, 0.25);
     }
-    .check-icon { width: 44px; height: 44px; object-fit: contain; }
+    .check-icon { width: 42px; height: 42px; object-fit: contain; }
 
     .question-card {
-      position: absolute; top: 310px; left: 60px; right: 60px;
       background: #FFFFFF; border: 4px solid #E2E8F0;
-      border-radius: 32px; padding: 48px;
-      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+      border-radius: 30px; padding: 34px 40px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
     }
-    .question-title { font-size: 44px; font-weight: 900; line-height: 1.4; color: #0F172A; }
+    .question-title { font-size: 40px; font-weight: 900; line-height: 1.38; color: #0F172A; }
 
     .options-grid {
-      position: absolute; top: 760px; left: 60px; right: 60px;
-      display: flex; flex-direction: column; gap: 20px;
+      display: flex; flex-direction: column; gap: 18px;
     }
     .opt-box {
       background: #FFFFFF; border: 3px solid #E2E8F0;
-      border-radius: 24px; padding: 24px 32px;
-      display: flex; align-items: center; gap: 24px;
+      border-radius: 22px; padding: 20px 30px;
+      display: flex; align-items: center; gap: 22px;
     }
     .opt-badge {
-      width: 58px; height: 58px; border-radius: 50%;
+      width: 56px; height: 56px; border-radius: 50%;
       background: #EFF6FF; border: 2px solid #BFDBFE;
       display: flex; justify-content: center; align-items: center;
-      font-size: 32px; font-weight: 900; color: #2563EB; flex-shrink: 0;
+      font-size: 30px; font-weight: 900; color: #2563EB; flex-shrink: 0;
     }
-    .opt-text { font-size: 36px; font-weight: 800; color: #1E293B; flex: 1; }
-    .check-inline { width: 44px; height: 44px; object-fit: contain; }
+    .opt-text { font-size: 34px; font-weight: 800; color: #1E293B; flex: 1; }
+    .check-inline { width: 42px; height: 42px; object-fit: contain; }
 
     .opt-correct {
       background: #ECFDF5 !important; border: 4px solid #10B981 !important;
       box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3) !important;
-      transform: scale(1.02);
+      transform: scale(1.015);
     }
     .opt-correct .opt-badge { background: #10B981 !important; color: #FFFFFF !important; border-color: #10B981 !important; }
     .opt-correct .opt-text { color: #065F46 !important; font-weight: 900; }
-    .opt-dimmed { opacity: 0.35; background: #F8FAFC !important; }
+    .opt-dimmed { opacity: 0.4; background: #F8FAFC !important; }
 
     .next-box {
-      position: absolute; bottom: 180px; left: 60px; right: 60px;
       background: #EFF6FF; border: 3px solid #93C5FD;
-      border-radius: 24px; padding: 28px 36px;
-      font-size: 30px; font-weight: 800; color: #1E40AF; text-align: center;
+      border-radius: 22px; padding: 22px 32px;
+      font-size: 28px; font-weight: 800; color: #1E40AF; text-align: center;
     }
 
     .footer-bar {
-      position: absolute; bottom: 70px; left: 60px; right: 60px;
-      background: #0F172A; border-radius: 24px; padding: 22px 36px;
+      background: #0F172A; border-radius: 24px; padding: 22px 34px;
       display: flex; justify-content: space-between; align-items: center;
     }
-    .footer-left { font-size: 26px; font-weight: 800; color: #FBBF24; }
+    .footer-left { font-size: 25px; font-weight: 800; color: #FBBF24; }
     .footer-right {
-      font-size: 26px; font-weight: 900; color: #FFFFFF;
-      background: #2563EB; padding: 8px 24px; border-radius: 12px;
+      font-size: 24px; font-weight: 900; color: #FFFFFF;
+      background: #2563EB; padding: 8px 22px; border-radius: 12px; flex-shrink: 0;
     }
   </style>
 </head>
 <body>
-  <div class="top-bar">
-    <div class="brand-pill">
-      ${brandLogoDataUri ? `<img src="${brandLogoDataUri}" class="brand-logo" alt="VizhiTN">` : ''}
-      <span class="brand-name">விழி தமிழ்நாடு</span>
+  <div class="main-stack">
+    <div class="top-bar">
+      <div class="brand-pill">
+        ${brandLogoDataUri ? `<img src="${brandLogoDataUri}" class="brand-logo" alt="VizhiTN">` : ''}
+        <span class="brand-name">விழி தமிழ்நாடு</span>
+      </div>
+      <div class="category-chip">சமச்சீர் விடைக்குறிப்பு</div>
     </div>
-    <div class="category-chip">சமச்சீர் விடைக்குறிப்பு</div>
-  </div>
 
-  <div class="reveal-badge">
-    ${checkCrayonUri ? `<img src="${checkCrayonUri}" class="check-icon" alt="Correct">` : ''}
-    <span>சரியான விடை: ஆப்ஷன் ${quiz.correctKey}</span>
-  </div>
+    <div class="reveal-badge">
+      ${checkCrayonUri ? `<img src="${checkCrayonUri}" class="check-icon" alt="Correct">` : ''}
+      <span>சரியான விடை: ஆப்ஷன் ${quiz.correctKey}</span>
+    </div>
 
-  <div class="question-card">
-    <div class="question-title">${quiz.questionTa}</div>
-  </div>
+    <div class="question-card">
+      <div class="question-title">${quiz.questionTa}</div>
+    </div>
 
-  <div class="options-grid">
-    ${optionsHtml}
-  </div>
+    <div class="options-grid">
+      ${optionsHtml}
+    </div>
 
-  <div class="next-box">
-    👉 விரிவான சமச்சீர் குறிப்புகள் அடுத்த பகுதியில்...
+    <div class="next-box">
+      👉 விரிவான சமச்சீர் குறிப்புகள் அடுத்த பகுதியில்...
+    </div>
   </div>
 
   <div class="footer-bar">
-    <div class="footer-left">🔔 அடுத்த கேள்விக்கு இப்போதே சப்ஸ்கிரைப் செய்யுங்கள்!</div>
-    <div class="footer-right">Subscribe</div>
+    <div class="footer-left">🔔 அடுத்த கேள்விக்கு இப்போதே பின்தொடருங்கள்!</div>
+    <div class="footer-right">VizhiTN</div>
   </div>
 </body>
 </html>`;
@@ -574,7 +568,7 @@ function generateMasterclassNotesSlideHtml({ quiz, brandLogoDataUri, platform = 
     examPointersTa: [quiz.explanationTa]
   };
 
-  const pointersHtml = (vData.examPointersTa || []).map(p => `
+  const pointersHtml = (vData.examPointersTa || []).slice(0, 2).map(p => `
     <div class="pointer-item">
       <span class="pointer-bullet">⚡</span>
       <span class="pointer-text">${p}</span>
@@ -595,52 +589,50 @@ function generateMasterclassNotesSlideHtml({ quiz, brandLogoDataUri, platform = 
       background-size: 32px 32px;
       font-family: 'Noto Sans Tamil', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       color: #0F172A;
-      position: relative;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 68px 54px 125px 54px;
     }
+    .main-stack { display: flex; flex-direction: column; gap: 18px; }
     .top-bar {
-      position: absolute; top: 80px; left: 60px; right: 60px;
       display: flex; justify-content: space-between; align-items: center;
-      z-index: 10;
     }
     .brand-pill {
       display: flex; align-items: center; gap: 14px;
       background: #FFFFFF; border: 3px solid #E2E8F0;
-      padding: 12px 26px; border-radius: 999px;
+      padding: 10px 24px; border-radius: 999px;
     }
-    .brand-logo { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
-    .brand-name { font-size: 26px; font-weight: 900; color: #0F172A; }
+    .brand-logo { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; }
+    .brand-name { font-size: 25px; font-weight: 900; color: #0F172A; }
     .subject-pill {
       background: ${quiz.subjectColor || '#2563EB'};
-      color: #FFFFFF; font-size: 24px; font-weight: 800;
-      padding: 12px 28px; border-radius: 999px;
+      color: #FFFFFF; font-size: 23px; font-weight: 800;
+      padding: 10px 26px; border-radius: 999px;
     }
 
     .header-box {
-      position: absolute; top: 190px; left: 60px; right: 60px;
       background: linear-gradient(135deg, #1E3A8A 0%, #1E40AF 100%);
-      color: #FFFFFF; border-radius: 28px; padding: 28px 36px;
+      color: #FFFFFF; border-radius: 26px; padding: 22px 32px;
       display: flex; align-items: center; justify-content: space-between;
       box-shadow: 0 10px 25px rgba(30, 58, 138, 0.25);
     }
-    .header-title { font-size: 36px; font-weight: 900; display: flex; align-items: center; gap: 16px; }
-    .header-icon { width: 48px; height: 48px; object-fit: contain; }
-    .header-sub { font-size: 22px; font-weight: 700; color: #93C5FD; }
+    .header-title { font-size: 32px; font-weight: 900; display: flex; align-items: center; gap: 14px; }
+    .header-icon { width: 42px; height: 42px; object-fit: contain; }
+    .header-sub { font-size: 21px; font-weight: 700; color: #93C5FD; flex-shrink: 0; }
 
-    /* 4-Pillar Grid: Who, When, Book, PYQ */
+    /* 4-Pillar Grid: Normal Flexbox flow prevents overlap on long Tamil lines */
     .pillar-grid {
-      position: absolute; top: 320px; left: 60px; right: 60px;
-      display: flex; flex-direction: column; gap: 18px;
+      display: flex; flex-direction: column; gap: 14px;
     }
     .pillar-card {
       background: #FFFFFF; border: 3px solid #E2E8F0;
-      border-radius: 24px; padding: 22px 30px;
-      display: flex; align-items: center; gap: 24px;
+      border-radius: 22px; padding: 18px 26px;
+      display: flex; align-items: center; gap: 20px;
       box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
     }
     .pillar-icon-box {
-      width: 68px; height: 68px; border-radius: 20px;
+      width: 60px; height: 60px; border-radius: 18px;
       display: flex; justify-content: center; align-items: center;
-      font-size: 34px; flex-shrink: 0;
+      font-size: 30px; flex-shrink: 0;
     }
     .icon-who { background: #EEF2FF; color: #4338CA; border: 2px solid #C7D2FE; }
     .icon-when { background: #FEF3C7; color: #B45309; border: 2px solid #FDE68A; }
@@ -648,96 +640,97 @@ function generateMasterclassNotesSlideHtml({ quiz, brandLogoDataUri, platform = 
     .icon-pyq { background: #FEE2E2; color: #B91C1C; border: 2px solid #FECACA; }
 
     .pillar-content { flex: 1; }
-    .pillar-label { font-size: 22px; font-weight: 800; color: #64748B; text-transform: uppercase; margin-bottom: 4px; }
-    .pillar-value { font-size: 30px; font-weight: 900; color: #0F172A; line-height: 1.35; }
+    .pillar-label { font-size: 20px; font-weight: 800; color: #64748B; text-transform: uppercase; margin-bottom: 3px; }
+    .pillar-value { font-size: 26px; font-weight: 900; color: #0F172A; line-height: 1.32; }
 
     /* Exam Pointers Box */
     .pointers-card {
-      position: absolute; top: 920px; left: 60px; right: 60px;
       background: #FFFFFF; border: 4px solid #F59E0B;
-      border-radius: 28px; padding: 36px 40px;
-      box-shadow: 0 15px 35px rgba(245, 158, 11, 0.15);
+      border-radius: 26px; padding: 26px 32px;
+      box-shadow: 0 12px 30px rgba(245, 158, 11, 0.15);
     }
     .pointers-head {
-      font-size: 30px; font-weight: 900; color: #B45309;
-      display: flex; align-items: center; gap: 14px; margin-bottom: 20px;
+      font-size: 27px; font-weight: 900; color: #B45309;
+      display: flex; align-items: center; gap: 12px; margin-bottom: 14px;
     }
-    .bulb-icon { width: 38px; height: 38px; object-fit: contain; }
+    .bulb-icon { width: 34px; height: 34px; object-fit: contain; }
     .pointer-item {
-      display: flex; gap: 16px; margin-bottom: 18px; line-height: 1.45;
+      display: flex; gap: 12px; margin-bottom: 12px; line-height: 1.38;
     }
-    .pointer-bullet { font-size: 26px; color: #D97706; }
-    .pointer-text { font-size: 28px; font-weight: 800; color: #1E293B; }
+    .pointer-item:last-child { margin-bottom: 0; }
+    .pointer-bullet { font-size: 24px; color: #D97706; }
+    .pointer-text { font-size: 25px; font-weight: 800; color: #1E293B; }
 
     .footer-bar {
-      position: absolute; bottom: 70px; left: 60px; right: 60px;
-      background: #0F172A; border-radius: 24px; padding: 22px 36px;
+      background: #0F172A; border-radius: 24px; padding: 20px 32px;
       display: flex; justify-content: space-between; align-items: center;
     }
-    .footer-left { font-size: 26px; font-weight: 800; color: #FBBF24; }
+    .footer-left { font-size: 24px; font-weight: 800; color: #FBBF24; }
     .footer-right {
-      font-size: 26px; font-weight: 900; color: #FFFFFF;
-      background: #2563EB; padding: 8px 24px; border-radius: 12px;
+      font-size: 24px; font-weight: 900; color: #FFFFFF;
+      background: #2563EB; padding: 8px 22px; border-radius: 12px; flex-shrink: 0;
     }
   </style>
 </head>
 <body>
-  <div class="top-bar">
-    <div class="brand-pill">
-      ${brandLogoDataUri ? `<img src="${brandLogoDataUri}" class="brand-logo" alt="VizhiTN">` : ''}
-      <span class="brand-name">விழி தமிழ்நாடு</span>
+  <div class="main-stack">
+    <div class="top-bar">
+      <div class="brand-pill">
+        ${brandLogoDataUri ? `<img src="${brandLogoDataUri}" class="brand-logo" alt="VizhiTN">` : ''}
+        <span class="brand-name">விழி தமிழ்நாடு</span>
+      </div>
+      <div class="subject-pill">${quiz.subjectLabel}</div>
     </div>
-    <div class="subject-pill">${quiz.subjectLabel}</div>
-  </div>
 
-  <div class="header-box">
-    <div class="header-title">
-      ${bookCrayonUri ? `<img src="${bookCrayonUri}" class="header-icon" alt="Book">` : ''}
-      <span>தேர்வுக்கான சமச்சீர் குறிப்புகள்</span>
+    <div class="header-box">
+      <div class="header-title">
+        ${bookCrayonUri ? `<img src="${bookCrayonUri}" class="header-icon" alt="Book">` : ''}
+        <span>தேர்வுக்கான சமச்சீர் குறிப்புகள்</span>
+      </div>
+      <div class="header-sub">100% Verified Notes</div>
     </div>
-    <div class="header-sub">100% Verified Notes</div>
-  </div>
 
-  <div class="pillar-grid">
-    <div class="pillar-card">
-      <div class="pillar-icon-box icon-who">👤</div>
-      <div class="pillar-content">
-        <div class="pillar-label">யார் (Authority / Figure)</div>
-        <div class="pillar-value">${vData.who}</div>
+    <div class="pillar-grid">
+      <div class="pillar-card">
+        <div class="pillar-icon-box icon-who">👤</div>
+        <div class="pillar-content">
+          <div class="pillar-label">யார் (Authority / Figure)</div>
+          <div class="pillar-value">${vData.who}</div>
+        </div>
+      </div>
+
+      <div class="pillar-card">
+        <div class="pillar-icon-box icon-when">📅</div>
+        <div class="pillar-content">
+          <div class="pillar-label">எப்போது (Year / Date)</div>
+          <div class="pillar-value">${vData.when}</div>
+        </div>
+      </div>
+
+      <div class="pillar-card">
+        <div class="pillar-icon-box icon-book">📚</div>
+        <div class="pillar-content">
+          <div class="pillar-label">எந்த சமச்சீர் புத்தகம் (Book Reference)</div>
+          <div class="pillar-value">${vData.whichBook}</div>
+        </div>
+      </div>
+
+      <div class="pillar-card">
+        <div class="pillar-icon-box icon-pyq">🎯</div>
+        <div class="pillar-content">
+          <div class="pillar-label">முந்தைய தேர்வு (PYQ Exam)</div>
+          <div class="pillar-value">${vData.pyqReference}</div>
+        </div>
       </div>
     </div>
 
-    <div class="pillar-card">
-      <div class="pillar-icon-box icon-when">📅</div>
-      <div class="pillar-content">
-        <div class="pillar-label">எப்போது (Year / Date)</div>
-        <div class="pillar-value">${vData.when}</div>
+    <div class="pointers-card">
+      <div class="pointers-head">
+        ${ideaBulbUri ? `<img src="${ideaBulbUri}" class="bulb-icon" alt="Bulb">` : ''}
+        <span>நினைவில் கொள்ள வேண்டிய முக்கிய தகவல்கள்:</span>
       </div>
+      ${pointersHtml}
     </div>
-
-    <div class="pillar-card">
-      <div class="pillar-icon-box icon-book">📚</div>
-      <div class="pillar-content">
-        <div class="pillar-label">எந்த சமச்சீர் புத்தகம் (Book Reference)</div>
-        <div class="pillar-value">${vData.whichBook}</div>
-      </div>
-    </div>
-
-    <div class="pillar-card">
-      <div class="pillar-icon-box icon-pyq">🎯</div>
-      <div class="pillar-content">
-        <div class="pillar-label">முந்தைய தேர்வு (PYQ Exam)</div>
-        <div class="pillar-value">${vData.pyqReference}</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="pointers-card">
-    <div class="pointers-head">
-      ${ideaBulbUri ? `<img src="${ideaBulbUri}" class="bulb-icon" alt="Bulb">` : ''}
-      <span>நினைவில் கொள்ள வேண்டிய முக்கிய தகவல்கள்:</span>
-    </div>
-    ${pointersHtml}
   </div>
 
   <div class="footer-bar">

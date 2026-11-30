@@ -89,11 +89,12 @@ function buildSamacheerBoxSlideHtml({ item, step, brandLogoDataUri }) {
       background-size: 28px 28px;
       color: #0F172A;
       font-family: 'Noto Sans Tamil', system-ui, sans-serif;
-      display: flex; flex-direction: column;
-      padding: 68px 54px 120px 54px;
-      position: relative; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 68px 54px 125px 54px;
+      overflow: hidden;
     }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+    .main-stack { display: flex; flex-direction: column; gap: 24px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; }
     .brand-pill {
       display: flex; align-items: center; gap: 12px;
       background: #FFFFFF; border: 3px solid #E2E8F0; border-radius: 50px; padding: 10px 24px;
@@ -107,71 +108,84 @@ function buildSamacheerBoxSlideHtml({ item, step, brandLogoDataUri }) {
     .book-strip {
       display: inline-flex; align-items: center; gap: 12px; align-self: flex-start;
       background: #F59E0B; color: #111827; font-size: 26px; font-weight: 900;
-      padding: 12px 28px; border-radius: 16px; margin-bottom: 24px;
+      padding: 12px 28px; border-radius: 16px;
       box-shadow: 0 6px 18px rgba(245, 158, 11, 0.25);
     }
     .hook-card {
       background: #0F172A; color: #FEF08A; border-radius: 28px; padding: 38px 40px;
-      font-size: 46px; font-weight: 900; line-height: 1.32; margin-bottom: 28px;
+      font-size: 46px; font-weight: 900; line-height: 1.32;
       border-left: 12px solid #FACC15;
       box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16);
     }
+    .teaser-card {
+      background: linear-gradient(135deg, #1E3A8A, #1E40AF);
+      border: 4px solid #3B82F6; border-radius: 30px; padding: 48px 40px;
+      text-align: center; box-shadow: 0 16px 35px rgba(30, 58, 138, 0.2);
+    }
+    .teaser-title { font-size: 40px; font-weight: 900; color: #FFFFFF; margin-bottom: 16px; }
+    .teaser-sub { font-size: 32px; font-weight: 800; color: #FDE047; line-height: 1.4; }
     .box-card {
-      background: #FFFFFF; border: 4px solid #FACC15; border-radius: 30px; padding: 38px;
-      margin-bottom: 28px; box-shadow: 0 14px 35px rgba(202, 138, 4, 0.14);
-      opacity: ${showFact ? '1' : '0.25'};
+      background: #FFFFFF; border: 4px solid #FACC15; border-radius: 28px; padding: 34px 38px;
+      box-shadow: 0 14px 35px rgba(202, 138, 4, 0.14);
     }
     .box-tag {
       display: inline-block; background: #FEF08A; color: #854D0E;
       font-size: 24px; font-weight: 900; padding: 8px 20px; border-radius: 12px;
-      margin-bottom: 16px; border: 2px solid #FACC15;
+      margin-bottom: 14px; border: 2px solid #FACC15;
     }
-    .box-headline { font-size: 38px; font-weight: 900; color: #1E3A8A; line-height: 1.35; margin-bottom: 16px; }
-    .box-body { font-size: 33px; font-weight: 700; color: #1E293B; line-height: 1.48; }
+    .box-headline { font-size: 36px; font-weight: 900; color: #1E3A8A; line-height: 1.35; margin-bottom: 14px; }
+    .box-body { font-size: 31px; font-weight: 700; color: #1E293B; line-height: 1.46; }
     .exam-card {
       background: linear-gradient(135deg, #ECFDF5, #D1FAE5);
-      border: 4px solid #10B981; border-radius: 28px; padding: 34px 38px;
-      margin-bottom: 26px; display: ${showExam ? 'block' : 'none'};
+      border: 4px solid #10B981; border-radius: 26px; padding: 28px 34px;
     }
-    .exam-text { font-size: 31px; font-weight: 900; color: #064E3B; line-height: 1.45; }
+    .exam-text { font-size: 29px; font-weight: 900; color: #064E3B; line-height: 1.42; }
     .cta-box {
-      background: #FFFFFF; border: 3px dashed #2563EB; border-radius: 22px; padding: 24px 30px;
-      font-size: 29px; font-weight: 900; color: #1D4ED8; text-align: center;
-      display: ${showExam ? 'block' : 'none'};
+      background: #FFFFFF; border: 3px dashed #2563EB; border-radius: 22px; padding: 22px 28px;
+      font-size: 28px; font-weight: 900; color: #1D4ED8; text-align: center;
     }
     .footer-bar {
-      position: absolute; bottom: 54px; left: 54px; right: 54px;
       background: #0F172A; border-radius: 22px; padding: 20px 30px;
       display: flex; justify-content: space-between; align-items: center;
     }
-    .footer-left { font-size: 25px; font-weight: 800; color: #FDE047; }
-    .footer-right { background: #10B981; color: #052E16; font-size: 24px; font-weight: 900; padding: 8px 22px; border-radius: 12px; }
+    .footer-left { font-size: 24px; font-weight: 800; color: #FDE047; }
+    .footer-right { background: #10B981; color: #052E16; font-size: 23px; font-weight: 900; padding: 8px 20px; border-radius: 12px; flex-shrink: 0; }
   </style>
 </head>
 <body>
-  <div class="top-bar">
-    <div class="brand-pill">
-      ${brandLogoDataUri ? `<img src="${brandLogoDataUri}" class="brand-logo" alt="VizhiTN">` : ''}
-      <span class="brand-name">விழி தமிழ்நாடு</span>
+  <div class="main-stack">
+    <div class="top-bar">
+      <div class="brand-pill">
+        ${brandLogoDataUri ? `<img src="${brandLogoDataUri}" class="brand-logo" alt="VizhiTN">` : ''}
+        <span class="brand-name">விழி தமிழ்நாடு</span>
+      </div>
+      <div class="unit-badge">${item.unitTag}</div>
     </div>
-    <div class="unit-badge">${item.unitTag}</div>
+
+    <div class="book-strip">📚 உங்களுக்குத் தெரியுமா? | ${item.bookRef}</div>
+
+    <div class="hook-card">${item.hookTa}</div>
+
+    ${showFact ? `
+      <div class="box-card">
+        <div class="box-tag">💡 சமச்சீர் பாடநூல் பாக்ஸ் குறிப்பு</div>
+        <div class="box-headline">${item.headlineTa}</div>
+        <div class="box-body">${item.boxFactTa}</div>
+      </div>
+    ` : `
+      <div class="teaser-card">
+        <div class="teaser-title">💡 சமச்சீர் பாடநூல் பாக்ஸ் தகவல்</div>
+        <div class="teaser-sub">இந்தக் கேள்விக்கான 100% தேர்வுப் பதில் இதோ வருகிறது... ⏱️</div>
+      </div>
+    `}
+
+    ${showExam ? `
+      <div class="exam-card">
+        <div class="exam-text">🎯 ${item.examPointTa}</div>
+      </div>
+      <div class="cta-box">💬 ${item.ctaQuestionTa}</div>
+    ` : ''}
   </div>
-
-  <div class="book-strip">📚 உங்களுக்குத் தெரியுமா? | ${item.bookRef}</div>
-
-  <div class="hook-card">${item.hookTa}</div>
-
-  <div class="box-card">
-    <div class="box-tag">💡 சமச்சீர் பாடநூல் பாக்ஸ் குறிப்பு</div>
-    <div class="box-headline">${item.headlineTa}</div>
-    <div class="box-body">${item.boxFactTa}</div>
-  </div>
-
-  <div class="exam-card">
-    <div class="exam-text">🎯 ${item.examPointTa}</div>
-  </div>
-
-  <div class="cta-box">💬 ${item.ctaQuestionTa}</div>
 
   <div class="footer-bar">
     <div class="footer-left">🔖 எக்ஸாம் ரிவிஷனுக்கு இப்போதே Save பண்ணுங்க!</div>
@@ -196,11 +210,12 @@ function buildConfusionBusterSlideHtml({ item, step, brandLogoDataUri }) {
       background: linear-gradient(175deg, #090D16 0%, #111827 60%, #1E1B4B 100%);
       color: #F8FAFC;
       font-family: 'Noto Sans Tamil', system-ui, sans-serif;
-      display: flex; flex-direction: column;
-      padding: 68px 54px 120px 54px;
-      position: relative; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 68px 54px 125px 54px;
+      overflow: hidden;
     }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
+    .main-stack { display: flex; flex-direction: column; gap: 20px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; }
     .brand-pill {
       display: flex; align-items: center; gap: 12px;
       background: rgba(15, 23, 42, 0.92); border: 2px solid #475569; border-radius: 50px; padding: 10px 24px;
@@ -212,76 +227,84 @@ function buildConfusionBusterSlideHtml({ item, step, brandLogoDataUri }) {
       padding: 12px 26px; border-radius: 50px;
     }
     .hook-card {
-      background: rgba(245, 158, 11, 0.14); border: 3px solid #F59E0B; border-radius: 28px;
-      padding: 34px 36px; margin-bottom: 28px;
+      background: rgba(245, 158, 11, 0.16); border: 3px solid #F59E0B; border-radius: 28px;
+      padding: 30px 34px;
     }
-    .subject-sub { font-size: 24px; font-weight: 900; color: #FBBF24; margin-bottom: 10px; }
-    .hook-text { font-size: 44px; font-weight: 900; color: #FEF08A; line-height: 1.32; }
+    .subject-sub { font-size: 23px; font-weight: 900; color: #FBBF24; margin-bottom: 10px; }
+    .hook-text { font-size: 42px; font-weight: 900; color: #FEF08A; line-height: 1.32; }
+    .teaser-card {
+      background: rgba(30, 41, 59, 0.95); border: 3px solid #38BDF8; border-radius: 28px;
+      padding: 50px 36px; text-align: center;
+    }
+    .teaser-title { font-size: 38px; font-weight: 900; color: #7DD3FC; margin-bottom: 14px; }
+    .teaser-sub { font-size: 30px; font-weight: 800; color: #FFFFFF; line-height: 1.4; }
     .pair-card {
-      border-radius: 28px; padding: 34px 38px; margin-bottom: 24px;
-      opacity: ${showCompare ? '1' : '0.35'};
+      border-radius: 26px; padding: 28px 34px;
     }
-    .pair-left {
-      background: rgba(239, 68, 68, 0.14); border: 4px solid #EF4444;
-    }
-    .pair-right {
-      background: rgba(16, 185, 129, 0.14); border: 4px solid #10B981;
-    }
-    .pair-head-l { font-size: 28px; font-weight: 900; color: #FCA5A5; margin-bottom: 12px; }
-    .pair-head-r { font-size: 28px; font-weight: 900; color: #6EE7B7; margin-bottom: 12px; }
-    .pair-val { font-size: 35px; font-weight: 800; color: #FFFFFF; line-height: 1.42; }
+    .pair-left { background: rgba(239, 68, 68, 0.16); border: 4px solid #EF4444; }
+    .pair-right { background: rgba(16, 185, 129, 0.16); border: 4px solid #10B981; }
+    .pair-head-l { font-size: 26px; font-weight: 900; color: #FCA5A5; margin-bottom: 10px; }
+    .pair-head-r { font-size: 26px; font-weight: 900; color: #6EE7B7; margin-bottom: 10px; }
+    .pair-val { font-size: 32px; font-weight: 800; color: #FFFFFF; line-height: 1.4; }
     .vs-badge {
-      align-self: center; background: #FACC15; color: #0F172A; font-size: 30px; font-weight: 900;
-      padding: 8px 34px; border-radius: 999px; margin: -10px 0 14px 0; z-index: 2;
+      align-self: center; background: #FACC15; color: #0F172A; font-size: 28px; font-weight: 900;
+      padding: 6px 32px; border-radius: 999px; margin: -6px 0;
     }
     .bonus-box {
-      background: rgba(59, 130, 246, 0.16); border: 3px solid #60A5FA; border-radius: 24px;
-      padding: 28px 34px; font-size: 29px; font-weight: 800; color: #DBEAFE; line-height: 1.42;
-      margin-bottom: 20px; display: ${showTip ? 'block' : 'none'};
+      background: rgba(59, 130, 246, 0.18); border: 3px solid #60A5FA; border-radius: 22px;
+      padding: 24px 30px; font-size: 27px; font-weight: 800; color: #DBEAFE; line-height: 1.4;
     }
     .cta-box {
-      background: rgba(255, 255, 255, 0.08); border: 2px dashed #FACC15; border-radius: 22px;
-      padding: 22px 28px; font-size: 28px; font-weight: 900; color: #FDE047; text-align: center;
-      display: ${showTip ? 'block' : 'none'};
+      background: rgba(255, 255, 255, 0.10); border: 3px dashed #FACC15; border-radius: 22px;
+      padding: 20px 26px; font-size: 27px; font-weight: 900; color: #FDE047; text-align: center;
     }
     .footer-bar {
-      position: absolute; bottom: 54px; left: 54px; right: 54px;
       background: #020617; border: 2px solid #334155; border-radius: 22px; padding: 20px 30px;
       display: flex; justify-content: space-between; align-items: center;
     }
-    .footer-left { font-size: 25px; font-weight: 800; color: #FDE047; }
-    .footer-right { background: #2563EB; color: #FFFFFF; font-size: 24px; font-weight: 900; padding: 8px 22px; border-radius: 12px; }
+    .footer-left { font-size: 24px; font-weight: 800; color: #FDE047; }
+    .footer-right { background: #2563EB; color: #FFFFFF; font-size: 23px; font-weight: 900; padding: 8px 20px; border-radius: 12px; flex-shrink: 0; }
   </style>
 </head>
 <body>
-  <div class="top-bar">
-    <div class="brand-pill">
-      ${brandLogoDataUri ? `<img src="${brandLogoDataUri}" class="brand-logo" alt="VizhiTN">` : ''}
-      <span class="brand-name">விழி தமிழ்நாடு</span>
+  <div class="main-stack">
+    <div class="top-bar">
+      <div class="brand-pill">
+        ${brandLogoDataUri ? `<img src="${brandLogoDataUri}" class="brand-logo" alt="VizhiTN">` : ''}
+        <span class="brand-name">விழி தமிழ்நாடு</span>
+      </div>
+      <div class="trap-pill">⚠️ 90% MISTAKE TRAP</div>
     </div>
-    <div class="trap-pill">⚠️ 90% MISTAKE TRAP</div>
+
+    <div class="hook-card">
+      <div class="subject-sub">${item.subjectTag} • ${item.titleTa}</div>
+      <div class="hook-text">${item.hookTa}</div>
+    </div>
+
+    ${showCompare ? `
+      <div class="pair-card pair-left">
+        <div class="pair-head-l">🔴 1. ${item.leftLabel}</div>
+        <div class="pair-val">${item.leftValue}</div>
+      </div>
+
+      <div class="vs-badge">VS</div>
+
+      <div class="pair-card pair-right">
+        <div class="pair-head-r">🟢 2. ${item.rightLabel}</div>
+        <div class="pair-val">${item.rightValue}</div>
+      </div>
+    ` : `
+      <div class="teaser-card">
+        <div class="teaser-title">⚖️ நேரடி ஒப்பீடு (Side-by-Side Comparison)</div>
+        <div class="teaser-sub">15 நொடியில் குழப்பம் இல்லாத சரியான வேறுபாடு இதோ! 👇</div>
+      </div>
+    `}
+
+    ${showTip ? `
+      <div class="bonus-box">⚡ ${item.bonusTipTa}</div>
+      <div class="cta-box">💬 ${item.ctaQuestionTa}</div>
+    ` : ''}
   </div>
-
-  <div class="hook-card">
-    <div class="subject-sub">${item.subjectTag} • ${item.titleTa}</div>
-    <div class="hook-text">${item.hookTa}</div>
-  </div>
-
-  <div class="pair-card pair-left">
-    <div class="pair-head-l">🔴 1. ${item.leftLabel}</div>
-    <div class="pair-val">${item.leftValue}</div>
-  </div>
-
-  <div class="vs-badge">VS</div>
-
-  <div class="pair-card pair-right">
-    <div class="pair-head-r">🟢 2. ${item.rightLabel}</div>
-    <div class="pair-val">${item.rightValue}</div>
-  </div>
-
-  <div class="bonus-box">⚡ ${item.bonusTipTa}</div>
-
-  <div class="cta-box">💬 ${item.ctaQuestionTa}</div>
 
   <div class="footer-bar">
     <div class="footer-left">🔁 குழப்பம் இல்லாமல் படிக்க Save பண்ணுங்க!</div>
@@ -327,12 +350,12 @@ async function main() {
     ? [
         { step: 1, spoken: item.spokenHook },
         { step: 2, spoken: item.spokenCompare },
-        { step: 3, spoken: `${item.spokenTip} உங்கள் விடையை கமெண்ட் பண்ணுங்க!` },
+        { step: 3, spoken: `${item.spokenTip} இன்றைய கேள்வி: ${item.ctaQuestionTa}` },
       ]
     : [
         { step: 1, spoken: item.spokenHook },
         { step: 2, spoken: item.spokenFact },
-        { step: 3, spoken: `${item.spokenExam} கமெண்டில் விடையளிக்கவும்!` },
+        { step: 3, spoken: `${item.spokenExam} இன்றைய கேள்வி: ${item.ctaQuestionTa}` },
       ];
 
   const scenes = [];
