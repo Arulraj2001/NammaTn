@@ -113,11 +113,12 @@ export function mixRevealChimeWithVoice(voiceAudioPath, outputPath) {
       '-y',
       '-i', voiceAudioPath,
       '-i', chimePath,
-      '-filter_complex', '[0:a]adelay=180|180,volume=1.15[v];[1:a]volume=0.85[c];[v][c]amix=inputs=2:duration=first:dropout_transition=1,alimiter=limit=0.96[aout]',
+      '-filter_complex', '[0:a]aformat=sample_rates=44100:channel_layouts=stereo,adelay=180|180,volume=1.15[v];[1:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.80[c];[v][c]amix=inputs=2:duration=first:dropout_transition=1,alimiter=limit=0.96[aout]',
       '-map', '[aout]',
+      '-ar', '44100',
+      '-ac', '2',
       '-c:a', 'mp3',
       '-b:a', '192k',
-      '-ar', '44100',
       outputPath,
     ], { stdio: 'pipe', timeout: 30000 });
     return fs.existsSync(outputPath) && fs.statSync(outputPath).size > 500 ? outputPath : voiceAudioPath;

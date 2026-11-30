@@ -7,7 +7,7 @@
 
 import fs from 'fs';
 import path from 'path';
-import { execSync } from 'child_process';
+import { execSync, execFileSync } from 'child_process';
 import { getFfmpegBinaryPath } from './video-composer.mjs';
 
 try {
@@ -47,8 +47,14 @@ export const VOICE_PROFILES = {
  * @returns {Promise<string>} Path to generated audio file
  */
 export async function synthesizeGeminiSpeech(text, outputPath, options = {}) {
-  const apiKey = options.apiKey || process.env.NEW_GEMINI_API_KEY || process.env.YOUTUBE_GEMINI_API_KEY || process.env.GEMINI_API_KEY;
-  if (!apiKey) {
+  const apiKeys = [...new Set([
+    options.apiKey,
+    process.env.NEW_GEMINI_API_KEY,
+    process.env.NEW2_GEMINI_API_KEY,
+    process.env.YOUTUBE_GEMINI_API_KEY,
+    process.env.GEMINI_API_KEY,
+  ].filter(Boolean))];
+  if (apiKeys.length === 0) {
     throw new Error('[GeminiTTS] No GEMINI API key configured in environment.');
   }
 
@@ -70,50 +76,52 @@ export async function synthesizeGeminiSpeech(text, outputPath, options = {}) {
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
 
   let audioBuffer = null;
-  let receivedMimeType = 'audio/wav';
 
-  for (const model of GEMINI_TTS_MODELS) {
-    try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text }] }],
-          generationConfig: {
-            responseModalities: ['audio'],
-            speechConfig: {
-              voiceConfig: {
-                prebuiltVoiceConfig: {
-                  voiceName: voiceName
+  keyLoop:
+  for (const apiKey of apiKeys) {
+    for (const model of GEMINI_TTS_MODELS) {
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: AbortSignal.timeout(30000),
+          body: JSON.stringify({
+            contents: [{ parts: [{ text }] }],
+            generationConfig: {
+              responseModalities: ['audio'],
+              speechConfig: {
+                voiceConfig: {
+                  prebuiltVoiceConfig: {
+                    voiceName: voiceName
+                  }
                 }
               }
             }
-          }
-        })
-      });
+          })
+        });
 
-      if (!res.ok) {
-        const errText = await res.text();
-        console.warn(`[GeminiTTS] Model ${model} returned HTTP ${res.status}: ${errText.slice(0, 100)}`);
-        continue;
+        if (!res.ok) {
+          const errText = await res.text();
+          console.warn(`[GeminiTTS] Model ${model} returned HTTP ${res.status}: ${errText.slice(0, 90)}`);
+          continue;
+        }
+
+        const data = await res.json();
+        const inlineData = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+
+        if (inlineData && inlineData.data) {
+          audioBuffer = Buffer.from(inlineData.data, 'base64');
+          break keyLoop;
+        }
+      } catch (fetchErr) {
+        console.warn(`[GeminiTTS] Attempt with ${model} failed: ${fetchErr.message}`);
       }
-
-      const data = await res.json();
-      const inlineData = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
-
-      if (inlineData && inlineData.data) {
-        audioBuffer = Buffer.from(inlineData.data, 'base64');
-        receivedMimeType = inlineData.mimeType || 'audio/wav';
-        break;
-      }
-    } catch (fetchErr) {
-      console.warn(`[GeminiTTS] Attempt with ${model} failed: ${fetchErr.message}`);
     }
   }
 
   if (!audioBuffer) {
-    throw new Error('[GeminiTTS] Failed to synthesize audio from all Gemini TTS candidate models.');
+    throw new Error('[GeminiTTS] Failed to synthesize audio across all Gemini API keys and TTS models.');
   }
 
   // Write temporary raw audio file
@@ -138,4 +146,86 @@ export async function synthesizeGeminiSpeech(text, outputPath, options = {}) {
   }
 
   return outputPath;
+}
+
+function findPythonBinary() {
+  for (const bin of ['python', 'python3']) {
+    try {
+      const ver = execSync(`${bin} --version`, { stdio: 'pipe', timeout: 5000 }).toString().trim();
+      if (ver.startsWith('Python')) return bin;
+    } catch {}
+  }
+  return 'python';
+}
+
+function synthesizeEdgeNormalized(text, outputPath, { edgeVoice = 'ta-IN-ValluvarNeural', rate = '+5%' } = {}) {
+  const cleanText = text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const dir = path.dirname(outputPath);
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+
+  const python = findPythonBinary();
+  const ffmpeg = getFfmpegBinaryPath();
+  const tempTextFile = path.join(dir, `tts_${Date.now()}_${Math.random().toString(36).slice(2, 6)}.txt`);
+  const tempEdgeRaw = path.join(dir, `edge_raw_${Date.now()}_${Math.random().toString(36).slice(2, 6)}.mp3`);
+  fs.writeFileSync(tempTextFile, cleanText, 'utf-8');
+
+  try {
+    execFileSync(python, [
+      '-m', 'edge_tts',
+      '--voice', edgeVoice,
+      '--rate', rate,
+      '--file', tempTextFile,
+      '--write-media', tempEdgeRaw,
+    ], { stdio: 'pipe', timeout: 30000 });
+
+    // Normalize Edge-TTS (24kHz mono) -> 44100 Hz stereo 192kbps with crisp vocal level + 200ms tail pad
+    execFileSync(ffmpeg, [
+      '-y', '-i', tempEdgeRaw,
+      '-af', 'aformat=sample_rates=44100:channel_layouts=stereo,apad=pad_dur=0.18,volume=1.25',
+      '-ar', '44100', '-ac', '2', '-c:a', 'libmp3lame', '-b:a', '192k',
+      outputPath,
+    ], { stdio: 'pipe', timeout: 30000 });
+  } finally {
+    for (const tmp of [tempTextFile, tempEdgeRaw]) {
+      try { if (fs.existsSync(tmp)) fs.unlinkSync(tmp); } catch {}
+    }
+  }
+  return outputPath;
+}
+
+/**
+ * Synthesizes ALL beats of a single video with ONE consistent voice engine (never mixing Gemini + Edge mid-video)
+ * and uniform 44100 Hz stereo 192kbps audio so scene cuts never sound scattered.
+ *
+ * @param {Array<{ text: string, outputPath: string }>} items
+ * @param {Object} options - { geminiVoice: 'karthik'|'kavitha', edgeVoice: 'ta-IN-ValluvarNeural'|'ta-IN-PallaviNeural', rate: '+5%' }
+ */
+export async function synthesizeConsistentSpeechBatch(items, {
+  geminiVoice = 'karthik',
+  edgeVoice = 'ta-IN-ValluvarNeural',
+  rate = '+5%',
+} = {}) {
+  const results = [];
+  let useEdgeForAll = false;
+
+  for (const item of items) {
+    if (useEdgeForAll) break;
+    try {
+      await synthesizeGeminiSpeech(item.text, item.outputPath, { voice: geminiVoice });
+      results.push({ outputPath: item.outputPath, engine: 'gemini' });
+    } catch (err) {
+      console.warn(`[CONSISTENT TTS] Switching entire batch to single consistent Edge-TTS (${edgeVoice}) so voice never changes mid-video: ${err.message}`);
+      useEdgeForAll = true;
+      break;
+    }
+  }
+
+  if (useEdgeForAll) {
+    for (const item of items) {
+      synthesizeEdgeNormalized(item.text, item.outputPath, { edgeVoice, rate });
+    }
+    return { engine: 'edge-tts', voice: edgeVoice };
+  }
+
+  return { engine: 'gemini', voice: geminiVoice };
 }

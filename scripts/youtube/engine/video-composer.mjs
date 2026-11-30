@@ -278,6 +278,10 @@ export function assembleMultiSceneShortsVideo({ scenes, outputPath, thumbnailPat
       let args;
       const fadeInFilter = sc.noFadeIn ? '' : ',fade=t=in:st=0:d=0.25';
       const fadeOutFilter = isLastScene ? `,fade=t=out:st=${Math.max(0, sc.durationSec - 0.4)}:d=0.4` : '';
+      const validOverlays = Array.isArray(sc.overlays)
+        ? sc.overlays.filter(ov => ov?.path && fs.existsSync(ov.path))
+        : [];
+
       if (hasBgVideo) {
         // Multi-Layer: Moving B-roll Video (bg) + HTML Card (overlay) + Kinetic Subtitles
         const filter = `[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920[bg]; [bg][1:v]overlay=0:0:format=auto${fadeInFilter}${fadeOutFilter}${subFilter},format=yuv420p[vout]`;
@@ -299,8 +303,55 @@ export function assembleMultiSceneShortsVideo({ scenes, outputPath, thumbnailPat
           '-c:a', 'aac',
           '-b:a', '192k',
           '-ar', '44100',
+          '-ac', '2',
           clipPath
         ];
+      } else if (validOverlays.length > 0) {
+        // Crisp 1080x1920 text slide + 30fps animated 2D character/prop overlays (bob, slide-in)
+        const inputImage = sc.imagePath || sc.slidePath;
+        const escapeExpr = (expr = '0') => String(expr).replace(/\\,/g, ',').replace(/,/g, '\\,');
+
+        args = ['-y', '-loop', '1', '-i', inputImage];
+        for (const ov of validOverlays) {
+          args.push('-loop', '1', '-i', ov.path);
+        }
+        const audioInputIdx = validOverlays.length + 1;
+        args.push('-i', finalAudioPath);
+
+        const filterParts = [
+          `[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920${fadeInFilter}[stage0]`
+        ];
+        validOverlays.forEach((ov, j) => {
+          const scaleArg = ov.height ? `-1:${ov.height}` : `${ov.width || 240}:-1`;
+          const baseY = ov.y ?? 'H-h-200';
+          const yExpr = ov.slideInBottom
+            ? `(${baseY})+if(lt(t,0.38),140*(1-t/0.38)*(1-t/0.38),0)`
+            : String(baseY);
+          const xExpr = String(ov.x ?? 'W-w-60');
+          filterParts.push(`[${j + 1}:v]scale=${scaleArg}:flags=lanczos,format=rgba[ov${j}]`);
+          filterParts.push(
+            `[stage${j}][ov${j}]overlay=x='${escapeExpr(xExpr)}':y='${escapeExpr(yExpr)}':eval=frame:shortest=1[stage${j + 1}]`
+          );
+        });
+        const finalStage = `stage${validOverlays.length}`;
+        filterParts.push(`[${finalStage}]${subFilter ? subFilter.replace(/^,/, '') + ',' : ''}${fadeOutFilter ? fadeOutFilter.replace(/^,/, '') + ',' : ''}format=yuv420p[vout]`);
+
+        args.push(
+          '-filter_complex', filterParts.join('; '),
+          '-map', '[vout]',
+          '-map', `${audioInputIdx}:a`,
+          '-t', sc.durationSec.toString(),
+          '-r', '30',
+          '-c:v', 'libx264',
+          '-preset', 'fast',
+          '-crf', '23',
+          '-af', 'aformat=sample_rates=44100:channel_layouts=stereo',
+          '-c:a', 'aac',
+          '-b:a', '192k',
+          '-ar', '44100',
+          '-ac', '2',
+          clipPath
+        );
       } else {
         // Ken Burns dynamic camera motion with TRUE 30 FPS rate to eliminate micro-jitter
         const motionMode = sc.hasMotion !== false;
@@ -334,9 +385,11 @@ export function assembleMultiSceneShortsVideo({ scenes, outputPath, thumbnailPat
           '-c:v', 'libx264',
           '-preset', 'fast',
           '-crf', '23',
+          '-af', 'aformat=sample_rates=44100:channel_layouts=stereo',
           '-c:a', 'aac',
           '-b:a', '192k',
           '-ar', '44100',
+          '-ac', '2',
           '-shortest',
           clipPath
         ];
@@ -344,7 +397,7 @@ export function assembleMultiSceneShortsVideo({ scenes, outputPath, thumbnailPat
 
       const cmd = `"${ffmpeg}" ${args.map(a => `"${a}"`).join(' ')}`;
       execSync(cmd, { stdio: 'pipe', timeout: 90000 });
-      console.log(`[COMPOSER] Scene ${idx + 1}/${scenes.length} rendered (${hasBgVideo ? 'Video B-Roll' : 'Ken Burns Motion'}): ${(sc.durationSec).toFixed(1)}s`);
+      console.log(`[COMPOSER] Scene ${idx + 1}/${scenes.length} rendered (${hasBgVideo ? 'Video B-Roll' : (validOverlays.length > 0 ? `2D Motion x${validOverlays.length}` : 'Ken Burns Motion')}): ${(sc.durationSec).toFixed(1)}s`);
     }
 
     // Concatenate all scene clips into final Short with continuous background music bed
@@ -360,10 +413,10 @@ export function assembleMultiSceneShortsVideo({ scenes, outputPath, thumbnailPat
     let concatCmd = '';
     if (hasMusicBed) {
       // Loop music bed smoothly under entire narration with -vn (ignore cover art)
-      // Uses 2.0x voice and 0.55x music so post-amix scaling maintains 100% voice clarity and 27.5% audible BGM across all FFmpeg versions
-      concatCmd = `"${ffmpeg}" -y -f concat -safe 0 -i "${concatListPath}" -stream_loop -1 -vn -i "${activeMusicBed}" -filter_complex "[0:a]volume=2.0[maina]; [1:a]volume=0.55[bga]; [maina][bga]amix=inputs=2:duration=first:dropout_transition=2[mixed]; [mixed]alimiter=limit=0.96[aout]" -map 0:v -map "[aout]" -c:v libx264 -preset fast -crf 23 -r 30 -c:a aac -b:a 192k -ar 44100 -movflags +faststart "${outputPath}"`;
+      // Uses 2.0x voice and 0.45x subtle music bed so voice stays ultra-clear and centered
+      concatCmd = `"${ffmpeg}" -y -f concat -safe 0 -i "${concatListPath}" -stream_loop -1 -vn -i "${activeMusicBed}" -filter_complex "[0:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=2.0[maina]; [1:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.45[bga]; [maina][bga]amix=inputs=2:duration=first:dropout_transition=2[mixed]; [mixed]alimiter=limit=0.96[aout]" -map 0:v -map "[aout]" -c:v libx264 -preset fast -crf 23 -r 30 -c:a aac -b:a 192k -ar 44100 -ac 2 -movflags +faststart "${outputPath}"`;
     } else {
-      concatCmd = `"${ffmpeg}" -y -f concat -safe 0 -i "${concatListPath}" -c:v libx264 -preset fast -crf 23 -r 30 -c:a aac -b:a 192k -ar 44100 -movflags +faststart "${outputPath}"`;
+      concatCmd = `"${ffmpeg}" -y -f concat -safe 0 -i "${concatListPath}" -c:v libx264 -preset fast -crf 23 -r 30 -c:a aac -b:a 192k -ar 44100 -ac 2 -movflags +faststart "${outputPath}"`;
     }
     execSync(concatCmd, { stdio: 'pipe', timeout: 120000 });
 

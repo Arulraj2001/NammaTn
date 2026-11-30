@@ -17,7 +17,8 @@ import { renderHtmlToImage } from '../engine/frame-renderer.mjs';
 import { assembleMultiSceneShortsVideo, getAudioDuration } from '../engine/video-composer.mjs';
 import { getBrandLogoDataUri, getStickmanAssetDataUri } from '../engine/brand-assets.mjs';
 import { uploadToYouTube, postPinnedComment } from '../engine/youtube-client.mjs';
-import { synthesizeGeminiSpeech } from '../engine/gemini-tts.mjs';
+import { synthesizeGeminiSpeech, synthesizeConsistentSpeechBatch } from '../engine/gemini-tts.mjs';
+import { ensureEngagementBadgesExist } from '../engine/engagement-badges.mjs';
 import { crossPostVideoToMetaSocials } from '../engine/meta-video-poster.mjs';
 import { createCountdownTickClip, mixRevealChimeWithVoice } from '../engine/sfx-generator.mjs';
 import { recordBroadcastSuccess, isBroadcastCompletedToday, getRecentlyUsedQuestionIds } from '../engine/broadcast-logger.mjs';
@@ -872,16 +873,40 @@ async function main() {
 
   if (modeArg === 'combined') {
     // ══════════════════════════════════════════════════════════
-    // COMBINED HIGH-RETENTION MODE: HOOK + REAL 5..4..3..2..1 TIMER + CHIME + ANSWER + NOTE
+    // COMBINED HIGH-RETENTION MODE (<45s): HOOK + 5..4..3..2..1 TIMER + CHIME + ANSWER + NOTES + ENGAGEMENT
     // ══════════════════════════════════════════════════════════
-    console.log('[MODE: COMBINED] Building Quiz + Real 5s Animated Countdown + Answer Reveal Short...');
+    console.log('[MODE: COMBINED] Building Quiz + Real 5s Animated Countdown + Unified Voice + Engagement Short...');
     const correctOption = quiz.options.find(o => o.key === quiz.correctKey);
+    const { ytBadgePath, metaBadgePath } = ensureEngagementBadgesExist();
 
-    // Beat 1: Question Hook + Comment CTA (spoken BEFORE countdown starts)
     const b1Spoken = `TNPSC 1-Mark: ${quiz.questionTa}. உங்கள் விடை A, B, C அல்லது D? 5 நொடிகளில் கமெண்ட் பண்ணுங்க!`;
+    const b3Spoken = `சரியான விடை: ஆப்ஷன் ${quiz.correctKey}, ${correctOption.text}! ${vData.whichBook}.`;
+    const pointerShort = (vData.examPointersTa?.[0] || quiz.explanationTa || '').slice(0, 140);
+    const b4SpokenYT = `${pointerShort} வீடியோ பிடிச்சிருந்தா லைக் செய்து சப்ஸ்கிரைப் பண்ணுங்க!`;
+    const b4SpokenMeta = `${pointerShort} லைக், ஃபாலோ மற்றும் ஷேர் பண்ணுங்க!`;
+
     const b1Audio = path.join(sessionDir, 'comb_audio_1.mp3');
-    await synthesizeSpeech(b1Spoken, b1Audio);
-    const b1Dur = Math.max(5, Math.ceil(getAudioDuration(b1Audio)));
+    const b3RawAudio = path.join(sessionDir, 'comb_audio_3_raw.mp3');
+    const b3Audio = path.join(sessionDir, 'comb_audio_3.mp3');
+    const b4AudioYT = path.join(sessionDir, 'comb_audio_4_yt.mp3');
+    const b4AudioMeta = path.join(sessionDir, 'comb_audio_4_meta.mp3');
+
+    // Synthesize ALL beats with ONE single voice engine (never mixes Gemini + Edge mid-video)
+    const ttsInfo = await synthesizeConsistentSpeechBatch([
+      { text: b1Spoken, outputPath: b1Audio },
+      { text: b3Spoken, outputPath: b3RawAudio },
+      { text: b4SpokenYT, outputPath: b4AudioYT },
+      { text: b4SpokenMeta, outputPath: b4AudioMeta },
+    ], { geminiVoice: 'karthik', edgeVoice: 'ta-IN-ValluvarNeural', rate: '+5%' });
+    console.log(`[QUIZ VOICE ✓] All beats locked to uniform ${ttsInfo.engine} (${ttsInfo.voice}) @ 44.1kHz stereo`);
+
+    mixRevealChimeWithVoice(b3RawAudio, b3Audio);
+
+    const b1Dur = Math.max(5, Math.ceil(getAudioDuration(b1Audio) + 0.3));
+    const b3Dur = Math.max(5, Math.ceil(getAudioDuration(b3Audio) + 0.3));
+    const b4DurYT = Math.max(4, Math.ceil(getAudioDuration(b4AudioYT) + 0.35));
+    const b4DurMeta = Math.max(4, Math.ceil(getAudioDuration(b4AudioMeta) + 0.35));
+
     const b1Path = path.join(sessionDir, 'comb_slide_1.png');
     renderHtmlToImage(generateQuestionSlideHtml({
       quiz, brandLogoDataUri,
@@ -905,6 +930,7 @@ async function main() {
     // Beat 2: 5 sequential 1-second countdown frames (5 -> 4 -> 3 -> 2 -> 1) with real tick SFX & zero talking
     const countdownScenesYT = [];
     const countdownScenesMeta = [];
+    const nervousPosePath = path.resolve('scripts/youtube/assets/stickman/poses/pose-nervous.png');
     for (let sec = 5; sec >= 1; sec--) {
       const tickAccent = sec <= 2 ? '#DC2626' : (sec === 3 ? '#EA580C' : '#2563EB');
       const tickLabel = sec <= 2 ? 'விரைவில் கமெண்ட் செய்யுங்கள்!' : 'விநாடி மிச்சம்...';
@@ -933,6 +959,10 @@ async function main() {
         platform: 'meta',
       }), tickPathMeta, { width: 1080, height: 1920 });
 
+      const tickOverlay = [
+        { path: nervousPosePath, height: 185, x: sec % 2 === 0 ? '855' : '875', y: '1430 + 10*sin(2*PI*t/0.5)' },
+      ];
+
       countdownScenesYT.push({
         imagePath: tickPathYT,
         slidePath: tickPathYT,
@@ -940,6 +970,7 @@ async function main() {
         durationSec: 1.0,
         hasMotion: false,
         noFadeIn: true,
+        overlays: tickOverlay,
       });
       countdownScenesMeta.push({
         imagePath: tickPathMeta,
@@ -948,46 +979,49 @@ async function main() {
         durationSec: 1.0,
         hasMotion: false,
         noFadeIn: true,
+        overlays: tickOverlay,
       });
     }
 
-    // Beat 3: Answer Highlight Reveal + Celebratory Chime
-    const b3Spoken = `சரியான விடை: ஆப்ஷன் ${quiz.correctKey}, ${correctOption.text}! ${vData.whichBook}.`;
-    const b3RawAudio = path.join(sessionDir, 'comb_audio_3_raw.mp3');
-    const b3Audio = path.join(sessionDir, 'comb_audio_3.mp3');
-    await synthesizeSpeech(b3Spoken, b3RawAudio);
-    mixRevealChimeWithVoice(b3RawAudio, b3Audio);
-    const b3Dur = Math.max(5, Math.ceil(getAudioDuration(b3Audio)));
     const b3Path = path.join(sessionDir, 'comb_slide_3.png');
     renderHtmlToImage(generateAnswerRevealSlideHtml({ quiz, brandLogoDataUri }), b3Path, { width: 1080, height: 1920 });
 
-    // Beat 4: Quick Samacheer Exam Pointer + Follow/Subscribe CTA
-    const pointerShort = (vData.examPointersTa?.[0] || quiz.explanationTa || '').slice(0, 140);
-    const b4SpokenYT = `${pointerShort} தினசரி மாதிரி வினாவுக்கு சப்ஸ்கிரைப் பண்ணுங்க!`;
-    const b4AudioYT = path.join(sessionDir, 'comb_audio_4_yt.mp3');
-    await synthesizeSpeech(b4SpokenYT, b4AudioYT);
-    const b4DurYT = Math.max(4, Math.ceil(getAudioDuration(b4AudioYT)));
     const b4PathYT = path.join(sessionDir, 'comb_slide_4_yt.png');
     renderHtmlToImage(generateMasterclassNotesSlideHtml({ quiz, brandLogoDataUri, platform: 'youtube' }), b4PathYT, { width: 1080, height: 1920 });
 
-    const b4SpokenMeta = `${pointerShort} தினசரி வினாடி-வினா பெற ஃபாலோ பண்ணுங்க!`;
-    const b4AudioMeta = path.join(sessionDir, 'comb_audio_4_meta.mp3');
-    await synthesizeSpeech(b4SpokenMeta, b4AudioMeta);
-    const b4DurMeta = Math.max(4, Math.ceil(getAudioDuration(b4AudioMeta)));
     const b4PathMeta = path.join(sessionDir, 'comb_slide_4_meta.png');
     renderHtmlToImage(generateMasterclassNotesSlideHtml({ quiz, brandLogoDataUri, platform: 'meta' }), b4PathMeta, { width: 1080, height: 1920 });
 
+    const STICKMAN_DIR = path.resolve('scripts/youtube/assets/stickman');
+    const POSES_DIR = path.join(STICKMAN_DIR, 'poses');
+    const qOverlays = [
+      { path: path.join(POSES_DIR, 'pose-thinking.png'), height: 185, x: '820', y: '1435 + 10*sin(2*PI*t/1.6)', slideInBottom: true },
+    ];
+    const sharedNotesStickman = [
+      { path: path.join(POSES_DIR, 'pose-celebrating.png'), height: 310, x: '240', y: '1175 + 14*sin(2*PI*t/1.4)', slideInBottom: true },
+      { path: path.join(STICKMAN_DIR, 'idea-bulb-crayon.png'), height: 190, x: '670', y: '1220 + 10*cos(2*PI*t/1.8)', slideInBottom: true },
+      { path: path.join(STICKMAN_DIR, 'sparkle-star-crayon.png'), height: 105, x: '520', y: '1150 + 8*sin(2*PI*t/1.3)' },
+    ];
+    const notesOverlaysYT = [
+      ...sharedNotesStickman,
+      { path: ytBadgePath, width: 510, x: '(W-w)/2', y: '1555 + 8*sin(2*PI*t/1.4)', slideInBottom: true },
+    ];
+    const notesOverlaysMeta = [
+      ...sharedNotesStickman,
+      { path: metaBadgePath, width: 640, x: '(W-w)/2', y: '1555 + 8*sin(2*PI*t/1.4)', slideInBottom: true },
+    ];
+
     scenes = [
-      { imagePath: b1Path, slidePath: b1Path, audioPath: b1Audio, durationSec: b1Dur },
+      { imagePath: b1Path, slidePath: b1Path, audioPath: b1Audio, durationSec: b1Dur, overlays: qOverlays },
       ...countdownScenesYT,
       { imagePath: b3Path, slidePath: b3Path, audioPath: b3Audio, durationSec: b3Dur },
-      { imagePath: b4PathYT, slidePath: b4PathYT, audioPath: b4AudioYT, durationSec: b4DurYT }
+      { imagePath: b4PathYT, slidePath: b4PathYT, audioPath: b4AudioYT, durationSec: b4DurYT, overlays: notesOverlaysYT }
     ];
     metaScenes = [
-      { imagePath: b1PathMeta, slidePath: b1PathMeta, audioPath: b1Audio, durationSec: b1Dur },
+      { imagePath: b1PathMeta, slidePath: b1PathMeta, audioPath: b1Audio, durationSec: b1Dur, overlays: qOverlays },
       ...countdownScenesMeta,
       { imagePath: b3Path, slidePath: b3Path, audioPath: b3Audio, durationSec: b3Dur },
-      { imagePath: b4PathMeta, slidePath: b4PathMeta, audioPath: b4AudioMeta, durationSec: b4DurMeta }
+      { imagePath: b4PathMeta, slidePath: b4PathMeta, audioPath: b4AudioMeta, durationSec: b4DurMeta, overlays: notesOverlaysMeta }
     ];
 
     videoTitle = buildCleanQuizSeoTitle(quiz.questionTa, quiz.subjectLabel || 'TNPSC Group 4');

@@ -15,7 +15,8 @@ import { renderHtmlToImage } from '../engine/frame-renderer.mjs';
 import { assembleMultiSceneShortsVideo, getAudioDuration } from '../engine/video-composer.mjs';
 import { getBrandLogoDataUri } from '../engine/brand-assets.mjs';
 import { uploadToYouTube } from '../engine/youtube-client.mjs';
-import { synthesizeGeminiSpeech } from '../engine/gemini-tts.mjs';
+import { synthesizeConsistentSpeechBatch } from '../engine/gemini-tts.mjs';
+import { ensureEngagementBadgesExist } from '../engine/engagement-badges.mjs';
 import { crossPostVideoToMetaSocials } from '../engine/meta-video-poster.mjs';
 import {
   isBroadcastCompletedToday,
@@ -358,19 +359,95 @@ async function main() {
         { step: 3, spoken: `${item.spokenExam} இன்றைய கேள்வி: ${item.ctaQuestionTa}` },
       ];
 
+  const { ytBadgePath, metaBadgePath } = ensureEngagementBadgesExist();
+  const STICKMAN_DIR = path.resolve('scripts/youtube/assets/stickman');
+  const POSES_DIR = path.join(STICKMAN_DIR, 'poses');
+  const getOverlaysForStep = (step, badgePath, isMetaBadge) => {
+    const badgeWidth = isMetaBadge ? 640 : 510;
+    const badgeOverlay = { path: badgePath, width: badgeWidth, x: '(W-w)/2', y: '1555 + 8*sin(2*PI*t/1.4)', slideInBottom: true };
+
+    if (mode === 'confusion-buster') {
+      if (step === 1) {
+        return [
+          { path: path.join(POSES_DIR, 'pose-shocked-halo.png'), height: 390, x: '175', y: '1080 + 14*sin(2*PI*t/1.4)', slideInBottom: true },
+          { path: path.join(STICKMAN_DIR, 'idea-bulb-crayon.png'), height: 220, x: '660', y: '1155 + 12*cos(2*PI*t/1.8)', slideInBottom: true },
+        ];
+      }
+      if (step === 2) {
+        return [
+          { path: path.join(POSES_DIR, 'pose-explaining-halo.png'), height: 300, x: '240', y: '1210 + 12*sin(2*PI*t/1.7)', slideInBottom: true },
+          { path: path.join(STICKMAN_DIR, 'check-crayon.png'), height: 170, x: '650', y: '1265 + 10*cos(2*PI*t/1.5)', slideInBottom: true },
+          badgeOverlay,
+        ];
+      }
+      return [
+        { path: path.join(STICKMAN_DIR, 'sparkle-star-crayon.png'), height: 95, x: '60', y: '1555 + 8*sin(2*PI*t/1.5)' },
+        badgeOverlay,
+      ];
+    }
+
+    // Samacheer Box (light cream background)
+    if (step === 1) {
+      return [
+        { path: path.join(POSES_DIR, 'pose-thinking.png'), height: 390, x: '190', y: '1085 + 14*sin(2*PI*t/1.7)', slideInBottom: true },
+        { path: path.join(STICKMAN_DIR, 'book-study-crayon.png'), height: 240, x: '615', y: '1175 + 12*cos(2*PI*t/1.9)', slideInBottom: true },
+      ];
+    }
+    if (step === 2) {
+      return [
+        { path: path.join(POSES_DIR, 'pose-celebrating.png'), height: 310, x: '220', y: '1165 + 14*sin(2*PI*t/1.5)', slideInBottom: true },
+        { path: path.join(STICKMAN_DIR, 'idea-bulb-crayon.png'), height: 185, x: '655', y: '1220 + 12*cos(2*PI*t/1.8)', slideInBottom: true },
+        badgeOverlay,
+      ];
+    }
+    return [
+      { path: path.join(STICKMAN_DIR, 'sparkle-star-crayon.png'), height: 90, x: '55', y: '1560 + 8*sin(2*PI*t/1.5)' },
+      badgeOverlay,
+    ];
+  };
+
+  // Synthesize ALL beats with ONE single consistent voice engine + stereo 44.1kHz audio
+  const speechItems = beats.map(b => ({
+    text: b.spoken,
+    outputPath: path.join(sessionDir, `audio_${b.step}.mp3`),
+  }));
+  const ttsInfo = await synthesizeConsistentSpeechBatch(speechItems, {
+    geminiVoice: 'kavitha',
+    edgeVoice: 'ta-IN-PallaviNeural',
+    rate: '+5%',
+  });
+  console.log(`[SAMACHEER VOICE ✓] All beats locked to uniform ${ttsInfo.engine} (${ttsInfo.voice}) @ 44.1kHz stereo`);
+
   const scenes = [];
+  const metaScenes = [];
   for (const beat of beats) {
     const slidePath = path.join(sessionDir, `slide_${beat.step}.png`);
     renderHtmlToImage(renderSlide({ item, step: beat.step, brandLogoDataUri }), slidePath, { width: 1080, height: 1920 });
 
     const audioPath = path.join(sessionDir, `audio_${beat.step}.mp3`);
-    await synthesizeSpeech(beat.spoken, audioPath);
-    const dur = Math.max(4, Math.ceil(getAudioDuration(audioPath)));
-    scenes.push({ imagePath: slidePath, slidePath, audioPath, durationSec: dur });
+    const dur = Math.max(4, Math.ceil(getAudioDuration(audioPath) + 0.3));
+    scenes.push({
+      imagePath: slidePath,
+      slidePath,
+      audioPath,
+      durationSec: dur,
+      overlays: getOverlaysForStep(beat.step, ytBadgePath, false),
+    });
+    metaScenes.push({
+      imagePath: slidePath,
+      slidePath,
+      audioPath,
+      durationSec: dur,
+      overlays: getOverlaysForStep(beat.step, metaBadgePath, true),
+    });
   }
 
   const outputPath = path.join(sessionDir, `VizhiTN_${mode}_${todayIst}.mp4`);
-  assembleMultiSceneShortsVideo({ scenes, outputPath });
+  const metaOutputPath = path.join(sessionDir, `VizhiTN_${mode}_${todayIst}_meta.mp4`);
+  if (!metaOnly) {
+    assembleMultiSceneShortsVideo({ scenes, outputPath });
+  }
+  assembleMultiSceneShortsVideo({ scenes: metaScenes, outputPath: metaOutputPath });
 
   const thumbPath = path.join(sessionDir, 'thumb_cover.png');
   renderHtmlToImage(renderSlide({ item, step: 3, brandLogoDataUri }), thumbPath, { width: 1080, height: 1920 });
@@ -382,7 +459,8 @@ async function main() {
   if (skipUpload) {
     console.log('\n--- [DRY RUN PREVIEW] ---');
     console.log(`Title: ${cleanTitle}`);
-    console.log(`Video File: ${outputPath}`);
+    if (!metaOnly) console.log(`YouTube Video: ${outputPath}`);
+    console.log(`Meta Reels Video: ${metaOutputPath}`);
     console.log('[SUCCESS ✓] Samacheer study reel verified successfully.');
     return;
   }
@@ -411,7 +489,7 @@ async function main() {
   }
 
   const metaRes = await crossPostVideoToMetaSocials({
-    videoFilePath: outputPath,
+    videoFilePath: metaOutputPath,
     thumbnailFilePath: thumbPath,
     title: cleanTitle.replace(/#Shorts/gi, '').trim(),
     caption,
