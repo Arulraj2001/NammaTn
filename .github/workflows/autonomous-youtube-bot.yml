@@ -18,7 +18,6 @@ on:
           - quiz-morning-a
           - quiz-evening-q
           - quiz-evening-a
-          - rights-shorts
           - scheme-shorts
           - auto
         default: 'quiz-challenge'

@@ -95,9 +95,7 @@ async function handleSlot(format, isDryRun, force) {
     'quiz-evening-a': { script: 'scripts/youtube/pipelines/generate-quiz-shorts.mjs', extraArgs: ['--slot=quiz-evening-a', '--mode=explanation'] },
 
     // Other supported pipelines
-    'rights-shorts': { script: 'scripts/youtube/pipelines/generate-rights-shorts.mjs', extraArgs: [] },
-    'scheme-shorts': { script: 'scripts/youtube/pipelines/generate-scheme-shorts.mjs', extraArgs: [] },
-    'podcast': { script: 'scripts/youtube/pipelines/generate-podcast.mjs', extraArgs: [] }
+    'scheme-shorts': { script: 'scripts/youtube/pipelines/generate-scheme-shorts.mjs', extraArgs: [] }
   };
 
   const entry = scriptMap[format];
