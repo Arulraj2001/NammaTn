@@ -87,6 +87,9 @@ async function handleTrigger(request) {
     if (explicitPipeline) inputs.pipeline_type = String(explicitPipeline);
   } else if (workflowFile === 'autonomous-mindset-bot.yml') {
     if (slot) inputs.slot = String(slot);
+    if (metaOnlyParam !== null && metaOnlyParam !== undefined && metaOnlyParam !== '') {
+      inputs.meta_only = String(metaOnlyParam) === 'true' ? 'true' : 'false';
+    }
   } else if (workflowFile === 'autonomous-watchdog.yml') {
     const win = searchParams.get('window') || body.window || slot;
     if (win) inputs.window = String(win);

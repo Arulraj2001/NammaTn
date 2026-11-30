@@ -77,7 +77,7 @@ async function synthesizeSpeech(text, outputPath, voice = 'ta-IN-ValluvarNeural'
 /**
  * Slide 1 (Question Mode): Question + Options + 5s Countdown Timer
  */
-function generateQuestionSlideHtml({ quiz, brandLogoDataUri }) {
+function generateQuestionSlideHtml({ quiz, brandLogoDataUri, timerNum = '5', timerLabel = 'விநாடி', footerPrompt = 'உங்கள் விடை என்ன? உடனே கமெண்ட் பண்ணுங்க!' }) {
   const targetCrayonUri = getStickmanAssetDataUri('target-crayon.png');
   const clockCrayonUri = getStickmanAssetDataUri('clock-crayon.png');
   const bookCrayonUri = getStickmanAssetDataUri('book-study-crayon.png');
@@ -228,8 +228,8 @@ function generateQuestionSlideHtml({ quiz, brandLogoDataUri }) {
   <div class="timer-area">
     <div class="timer-card">
       ${clockCrayonUri ? `<img src="${clockCrayonUri}" class="clock-icon" alt="Clock">` : ''}
-      <span class="timer-num">5</span>
-      <span class="timer-label">விநாடி</span>
+      <span class="timer-num">${timerNum}</span>
+      <span class="timer-label">${timerLabel}</span>
     </div>
   </div>
 
@@ -238,7 +238,7 @@ function generateQuestionSlideHtml({ quiz, brandLogoDataUri }) {
   </div>
 
   <div class="footer-bar">
-    <div class="footer-left">🔔 உங்கள் விடை என்ன? உடனே கமெண்ட் பண்ணுங்க!</div>
+    <div class="footer-left">🔔 ${footerPrompt}</div>
     <div class="footer-right">Subscribe</div>
   </div>
 </body>
@@ -725,15 +725,85 @@ function generateMasterclassNotesSlideHtml({ quiz, brandLogoDataUri, platform = 
 </html>`;
 }
 
+function buildCleanQuizSeoTitle(questionTa = '', subject = 'TNPSC') {
+  const cleanQ = String(questionTa || '').replace(/\s+/g, ' ').trim();
+  const suffix = ` | ${subject.toUpperCase().includes('TNPSC') ? 'TNPSC' : `TNPSC ${subject}`} #Shorts`;
+  const maxQ = Math.max(24, 92 - suffix.length);
+  let qPart = cleanQ;
+  if (qPart.length > maxQ) {
+    const sliced = qPart.slice(0, maxQ);
+    const sp = sliced.lastIndexOf(' ');
+    qPart = (sp > 20 ? sliced.slice(0, sp) : sliced).trim();
+  }
+  return `${qPart}${suffix}`;
+}
+
+async function generateFreshQuizViaGemini(recentlyUsed = new Set()) {
+  const apiKey = process.env.NEW_GEMINI_API_KEY || process.env.YOUTUBE_GEMINI_API_KEY || process.env.GEMINI_API_KEY;
+  if (!apiKey) return null;
+
+  const recentSample = [...recentlyUsed].slice(-25).join(', ');
+  const prompt = `You are a TNPSC Group 4 & Group 2 Samacheer Kalvi Exam Question Setter.
+Generate ONE 100% factual, textbook-verified TNPSC 1-Mark Multiple Choice Question in Tamil (from Samacheer Kalvi 6th-12th History/Unit 8/Unit 9/Polity/Geography/Science/General Tamil).
+MUST NOT repeat any of these recently used IDs/topics: ${recentSample || 'none'}.
+
+Return STRICT JSON ONLY:
+{
+  "id": "ai-quiz-short-unique-kebab-slug",
+  "subject": "polity | tamil-history | economy | geography | science",
+  "subjectLabel": "e.g. இந்திய அரசியலமைப்பு (Polity)",
+  "subjectColor": "#2563EB",
+  "questionTa": "Clear single-sentence Tamil question",
+  "options": [
+    { "key": "A", "text": "Option A" },
+    { "key": "B", "text": "Option B" },
+    { "key": "C", "text": "Option C" },
+    { "key": "D", "text": "Option D" }
+  ],
+  "correctKey": "B",
+  "explanationTa": "Short factual 1-sentence Tamil explanation",
+  "verifiedData": {
+    "who": "Person / Institution",
+    "when": "Exact Year / Article",
+    "whichBook": "Exact Samacheer Kalvi Std & Term/Unit",
+    "pyqReference": "TNPSC Group 4 / 2 PYQ Reference",
+    "examPointersTa": ["Factual exam point 1 in Tamil", "Factual exam point 2 in Tamil"]
+  },
+  "topTrendingTags": ["TNPSCGroup4", "SamacheerKalvi", "TamilNaduGK", "OneMark", "Shorts"]
+}`;
+
+  for (const model of ['gemini-3.5-flash', 'gemini-flash-lite-latest', 'gemini-2.5-flash-lite']) {
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(15000),
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.2, responseMimeType: 'application/json' }
+        })
+      });
+      if (!res.ok) continue;
+      const json = await res.json();
+      const raw = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const parsed = JSON.parse(raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim());
+      if (parsed?.id && parsed?.questionTa && Array.isArray(parsed?.options) && parsed.options.length === 4 && !recentlyUsed.has(parsed.id)) {
+        return parsed;
+      }
+    } catch (_) {}
+  }
+  return null;
+}
+
 // --- MAIN RUNNER ---
 async function main() {
   console.log('====================================================');
-  console.log('VizhiTN "One-Mark Sure Shot" Dual-Pipeline Shorts Engine');
+  console.log('VizhiTN "One-Mark Sure Shot" High-Retention Quiz Engine');
   console.log('====================================================');
 
   const isDryRun = process.argv.includes('--dry-run');
-  const modeArg = process.argv.find(a => a.startsWith('--mode='))?.split('=')[1] || 'question';
-  const slotArg = process.argv.find(a => a.startsWith('--slot='))?.split('=')[1] || 'quiz-morning-q';
+  const modeArg = process.argv.find(a => a.startsWith('--mode='))?.split('=')[1] || 'combined';
+  const slotArg = process.argv.find(a => a.startsWith('--slot='))?.split('=')[1] || 'quiz-challenge';
   const quizIdArg = process.argv.find(a => a.startsWith('--quiz='))?.split('=')[1];
 
   // 1. Anti-Duplication Slot Guard: Check if this slot was already published today
@@ -746,11 +816,16 @@ async function main() {
     }
   }
 
-  // 2. Fetch recently published questions to prevent question recycling across 30 days
-  const recentlyUsed = await getRecentlyUsedQuestionIds(30);
-  const quiz = quizIdArg ? getQuizQuestionById(quizIdArg) : getQuizQuestionForSlot(slotArg, null, recentlyUsed);
+  // 2. Fetch recently published questions (60-day lock) -> fallback to fresh AI PYQ -> skip cleanly if none
+  const recentlyUsed = await getRecentlyUsedQuestionIds(60);
+  let quiz = quizIdArg ? getQuizQuestionById(quizIdArg) : getQuizQuestionForSlot(slotArg, null, recentlyUsed);
+  if (!quiz && !quizIdArg) {
+    console.log('[QUIZ AI GEN] Static catalog exhausted in 60-day window. Generating fresh Samacheer PYQ via Gemini...');
+    quiz = await generateFreshQuizViaGemini(recentlyUsed);
+  }
   if (!quiz) {
-    throw new Error(`Quiz question not found for slot "${slotArg}"`);
+    console.log('[QUIZ SKIP ✓] All catalog questions were recently broadcast and AI generation unavailable. Exiting without duplicates.');
+    return;
   }
 
   console.log(`[QUIZ MODE] Running in "${modeArg.toUpperCase()}" mode for slot "${slotArg}"`);
@@ -779,7 +854,79 @@ async function main() {
   let videoTags = [];
   let pinnedCommentText = '';
 
-  if (modeArg === 'question') {
+  if (modeArg === 'combined') {
+    // ══════════════════════════════════════════════════════════
+    // COMBINED HIGH-RETENTION MODE: HOOK + 5s TIMER + ANSWER + NOTE (22-26s)
+    // ══════════════════════════════════════════════════════════
+    console.log('[MODE: COMBINED] Building 4-beat high-retention Quiz + Reveal Short...');
+    const correctOption = quiz.options.find(o => o.key === quiz.correctKey);
+
+    // Beat 1: Immediate Question Hook (no slow generic preamble)
+    const b1Spoken = `TNPSC 1-Mark: ${quiz.questionTa}`;
+    const b1Audio = path.join(sessionDir, 'comb_audio_1.mp3');
+    await synthesizeSpeech(b1Spoken, b1Audio);
+    const b1Dur = Math.max(5, Math.ceil(getAudioDuration(b1Audio)));
+    const b1Path = path.join(sessionDir, 'comb_slide_1.png');
+    renderHtmlToImage(generateQuestionSlideHtml({
+      quiz, brandLogoDataUri,
+      timerNum: '5', timerLabel: 'விநாடி',
+      footerPrompt: '💬 A / B / C / D — உங்கள் விடையை கமெண்ட் பண்ணுங்க!'
+    }), b1Path, { width: 1080, height: 1920 });
+
+    // Beat 2: 5s Active Countdown Comment Prompt (drives comment engagement before reveal)
+    const b2Spoken = `உங்கள் விடை A, B, C அல்லது D? உடனே கமெண்ட் பண்ணுங்க!`;
+    const b2Audio = path.join(sessionDir, 'comb_audio_2.mp3');
+    await synthesizeSpeech(b2Spoken, b2Audio);
+    const b2Dur = Math.max(4, Math.ceil(getAudioDuration(b2Audio)));
+    const b2Path = path.join(sessionDir, 'comb_slide_2.png');
+    renderHtmlToImage(generateQuestionSlideHtml({
+      quiz, brandLogoDataUri,
+      timerNum: '⏱️ 3..2..1', timerLabel: 'கமெண்ட் செய்யுங்கள்!',
+      footerPrompt: '⏳ இதோ சரியான விடை...'
+    }), b2Path, { width: 1080, height: 1920 });
+
+    // Beat 3: Answer Highlight Reveal
+    const b3Spoken = `சரியான விடை: ஆப்ஷன் ${quiz.correctKey}, ${correctOption.text}! ${vData.whichBook}.`;
+    const b3Audio = path.join(sessionDir, 'comb_audio_3.mp3');
+    await synthesizeSpeech(b3Spoken, b3Audio);
+    const b3Dur = Math.max(5, Math.ceil(getAudioDuration(b3Audio)));
+    const b3Path = path.join(sessionDir, 'comb_slide_3.png');
+    renderHtmlToImage(generateAnswerRevealSlideHtml({ quiz, brandLogoDataUri }), b3Path, { width: 1080, height: 1920 });
+
+    // Beat 4: Quick Samacheer Exam Pointer + Follow/Subscribe CTA
+    const pointerShort = (vData.examPointersTa?.[0] || quiz.explanationTa || '').slice(0, 140);
+    const b4SpokenYT = `${pointerShort} தினசரி மாதிரி வினாவுக்கு சப்ஸ்கிரைப் பண்ணுங்க!`;
+    const b4AudioYT = path.join(sessionDir, 'comb_audio_4_yt.mp3');
+    await synthesizeSpeech(b4SpokenYT, b4AudioYT);
+    const b4DurYT = Math.max(4, Math.ceil(getAudioDuration(b4AudioYT)));
+    const b4PathYT = path.join(sessionDir, 'comb_slide_4_yt.png');
+    renderHtmlToImage(generateMasterclassNotesSlideHtml({ quiz, brandLogoDataUri, platform: 'youtube' }), b4PathYT, { width: 1080, height: 1920 });
+
+    const b4SpokenMeta = `${pointerShort} தினசரி வினாடி-வினா பெற ஃபாலோ பண்ணுங்க!`;
+    const b4AudioMeta = path.join(sessionDir, 'comb_audio_4_meta.mp3');
+    await synthesizeSpeech(b4SpokenMeta, b4AudioMeta);
+    const b4DurMeta = Math.max(4, Math.ceil(getAudioDuration(b4AudioMeta)));
+    const b4PathMeta = path.join(sessionDir, 'comb_slide_4_meta.png');
+    renderHtmlToImage(generateMasterclassNotesSlideHtml({ quiz, brandLogoDataUri, platform: 'meta' }), b4PathMeta, { width: 1080, height: 1920 });
+
+    scenes = [
+      { imagePath: b1Path, slidePath: b1Path, audioPath: b1Audio, durationSec: b1Dur },
+      { imagePath: b2Path, slidePath: b2Path, audioPath: b2Audio, durationSec: b2Dur },
+      { imagePath: b3Path, slidePath: b3Path, audioPath: b3Audio, durationSec: b3Dur },
+      { imagePath: b4PathYT, slidePath: b4PathYT, audioPath: b4AudioYT, durationSec: b4DurYT }
+    ];
+    metaScenes = [
+      { imagePath: b1Path, slidePath: b1Path, audioPath: b1Audio, durationSec: b1Dur },
+      { imagePath: b2Path, slidePath: b2Path, audioPath: b2Audio, durationSec: b2Dur },
+      { imagePath: b3Path, slidePath: b3Path, audioPath: b3Audio, durationSec: b3Dur },
+      { imagePath: b4PathMeta, slidePath: b4PathMeta, audioPath: b4AudioMeta, durationSec: b4DurMeta }
+    ];
+
+    videoTitle = buildCleanQuizSeoTitle(quiz.questionTa, quiz.subjectLabel || 'TNPSC Group 4');
+    videoDescription = `🎯 கேள்வி: ${quiz.questionTa}\n\n💬 A / B / C / D — விடை தெரியும் முன் கமெண்ட் செய்யுங்கள்!\n\n✅ விடை: ஆப்ஷன் ${quiz.correctKey} - ${correctOption.text}\n📚 சமச்சீர் குறிப்பு: ${vData.whichBook}\n📌 முந்தைய தேர்வு: ${vData.pyqReference}\n• ${pointerShort}\n\n${(quiz.topTrendingTags || []).map(t => (t.startsWith('#') ? t : `#${t}`)).join(' ')} #TNPSC #TNPSCGroup4 #Shorts #VizhiTN`;
+    videoTags = (quiz.topTrendingTags || ['TNPSC Quiz', 'TNPSC Group 4', 'Samacheer Kalvi', 'Tamil Nadu GK', 'Shorts']).map(t => t.replace(/^#+/, ''));
+    pinnedCommentText = `🎯 விடை: ஆப்ஷன் ${quiz.correctKey} (${correctOption.text})\n📚 ${vData.whichBook}\n📌 ${vData.pyqReference}`;
+  } else if (modeArg === 'question') {
     // ══════════════════════════════════════════════════════════
     // MODE 1: THE HIGH-ENGAGEMENT QUESTION SHORT (NO REVEAL!)
     // ══════════════════════════════════════════════════════════
@@ -969,10 +1116,11 @@ async function main() {
   // Record broadcast success to prevent duplicate uploads
   try {
     const nowIst = getNowIst();
+    const timeIst = `${String(nowIst.hours).padStart(2, '0')}:${String(nowIst.minutes).padStart(2, '0')}`;
     await recordBroadcastSuccess({
       broadcastDate: nowIst.date,
       format: slotArg,
-      timeIst: nowIst.time,
+      timeIst,
       title: videoTitle,
       youtubeVideoId: res?.videoId || null,
       youtubeUrl: res?.videoUrl || null,

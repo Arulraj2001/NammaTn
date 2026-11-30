@@ -222,8 +222,12 @@ async function main() {
     }
   }
 
-  const usedTopicIds = await getRecentlyUsedTopicIds(30);
+  const usedTopicIds = await getRecentlyUsedTopicIds(60);
   const item = getMathsShortcutForRun(usedTopicIds);
+  if (!item) {
+    console.log('[MATHS SKIP ✓] All 12 Maths shortcuts were broadcast in the last 60 days. Skipping to prevent duplicate uploads.');
+    return;
+  }
   console.log(`[SELECTED] ${item.id}: ${item.topicTa}`);
 
   const sessionDir = path.resolve(`scripts/youtube/assets/maths_${Date.now()}`);
@@ -248,7 +252,7 @@ async function main() {
   const outputVideoPath = path.join(sessionDir, `TNPSC_Maths_${item.id}.mp4`);
   assembleMultiSceneShortsVideo({ scenes, outputPath: outputVideoPath });
 
-  const title = `5-Sec Maths Trick: ${item.topicTa} | TNPSC Group 4 #Shorts`;
+  const title = `${item.topicTa} | 5-Sec TNPSC Maths Trick #Shorts`;
   const caption = `⚡ ${item.topicTa} (${item.pyqRef})\n\n❓ ${item.questionTa}\n✅ Shortcut: ${item.shortcutFormulaTa}\n🎯 விடை: ${item.answerTa}\n\n📌 Exam Revision-க்கு உடனே Save பண்ணி வச்சுக்கோங்க!\n\n${item.tags.join(' ')} #VizhiTN`;
 
   if (skipUpload) {

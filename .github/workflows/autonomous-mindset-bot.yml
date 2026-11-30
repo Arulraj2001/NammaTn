@@ -2,10 +2,8 @@ name: VizhiTN Autonomous Student Mindset & Discipline Bot
 
 on:
   schedule:
-    # Slot 1: Morning Focus Priming — 00:45 UTC = 06:15 AM IST (Primes students before morning study block)
-    - cron: '45 0 * * *'
-    # Slot 2: Afternoon Slump Destroyer — 09:03 UTC = 02:33 PM IST (offset off :00 congestion)
-    - cron: '3 9 * * *'
+    # Throttled to Wed & Sun 15:00 UTC = 08:30 PM IST (prevents daily repetition & Shorts flooding)
+    - cron: '0 15 * * 0,3'
 
   workflow_dispatch:
     inputs:
@@ -18,9 +16,13 @@ on:
           - afternoon
         default: 'auto'
       topic_index:
-        description: 'Specific Topic Index (0-7, leave blank for auto-rotation)'
+        description: 'Specific Topic Index (0-13, leave blank for auto-rotation)'
         type: string
         default: ''
+      meta_only:
+        description: 'Skip YouTube and post to Instagram + Facebook Reels only'
+        type: boolean
+        default: false
       dry_run:
         description: 'Dry Run Mode (true = render video only, no YouTube/Meta upload)'
         type: boolean
@@ -96,21 +98,18 @@ jobs:
           SCHEDULE="${{ github.event.schedule }}"
           if [ -n "$INPUT_SLOT" ] && [ "$INPUT_SLOT" != "auto" ]; then
             TARGET_SLOT="$INPUT_SLOT"
-          elif [ "$SCHEDULE" = "45 0 * * *" ]; then
-            TARGET_SLOT="morning"
-          elif [ "$SCHEDULE" = "3 9 * * *" ]; then
-            TARGET_SLOT="afternoon"
           else
-            TARGET_SLOT="auto"
+            TARGET_SLOT="evening"
           fi
 
           SLOT_ARG="--slot=$TARGET_SLOT"
           DRY_RUN_ARG="${{ github.event.inputs.dry_run == 'true' && '--dry-run' || '' }}"
+          META_ONLY_ARG="${{ github.event.inputs.meta_only == 'true' && '--meta-only' || '' }}"
           TOPIC_ARG=""
           if [ -n "${{ github.event.inputs.topic_index }}" ]; then
             TOPIC_ARG="--topic=${{ github.event.inputs.topic_index }}"
           fi
           
-          echo "Executing Mindset Engine with: $SLOT_ARG $DRY_RUN_ARG $TOPIC_ARG"
-          node scripts/youtube/pipelines/generate-mindset-shorts.mjs $SLOT_ARG $DRY_RUN_ARG $TOPIC_ARG
+          echo "Executing Mindset Engine with: $SLOT_ARG $META_ONLY_ARG $DRY_RUN_ARG $TOPIC_ARG"
+          node scripts/youtube/pipelines/generate-mindset-shorts.mjs $SLOT_ARG $META_ONLY_ARG $DRY_RUN_ARG $TOPIC_ARG
 

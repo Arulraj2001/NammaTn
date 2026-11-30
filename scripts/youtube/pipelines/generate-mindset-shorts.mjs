@@ -118,7 +118,8 @@ export async function runMindsetShortsPipeline({
   slot = 'auto',
   topicIndex = null,
   isDryRun = false,
-  skipSocial = false
+  skipSocial = false,
+  metaOnly = false
 } = {}) {
   console.log('\n===============================================================');
   console.log('  VizhiTN Student Discipline & Psychological Shorts Engine     ');
@@ -136,9 +137,13 @@ export async function runMindsetShortsPipeline({
     }
   }
 
-  // 2. Fetch recently used topics to avoid repeating within 30 days
-  const recentlyUsedTopics = await getRecentlyUsedTopicIds(30);
+  // 2. Fetch recently used topics to avoid repeating within 60 days
+  const recentlyUsedTopics = await getRecentlyUsedTopicIds(60);
   const topic = getMindsetTopicForSlot(slot, topicIndex, recentlyUsedTopics);
+  if (!topic) {
+    console.log('[MINDSET SKIP ✓] All Mindset topics were broadcast in the last 60 days. Skipping cleanly to avoid duplicates.');
+    return { success: true, skipped: true };
+  }
   console.log(`[TOPIC SELECTED] ID: ${topic.id}`);
   console.log(`Title: ${topic.titleTa}`);
   console.log(`Category: ${topic.category} | Target: ${topic.targetExam}`);
@@ -147,12 +152,13 @@ export async function runMindsetShortsPipeline({
   fs.mkdirSync(sessionDir, { recursive: true });
 
   try {
-    // 1. Fetch Pixabay B-roll images
+    // 1. Fetch 3 distinct Pixabay B-roll images for 3 visual beats
     console.log('\n[STEP 1] Fetching atmospheric study images from Pixabay...');
-    const bgImages = await fetchPixabayMindsetImages(topic.pixabayQueries, 2);
+    const bgImages = await fetchPixabayMindsetImages(topic.pixabayQueries, 3);
     const bg1 = bgImages[0] || null;
     const bg2 = bgImages[1] || bgImages[0] || null;
-    console.log(`[IMAGES READY] Scene 1: ${bg1 ? path.basename(bg1) : 'Default Gradient'}, Scene 2: ${bg2 ? path.basename(bg2) : 'Default Gradient'}`);
+    const bg3 = bgImages[2] || bgImages[1] || bgImages[0] || null;
+    console.log(`[IMAGES READY] 3 visual beats loaded.`);
 
     // 1B. Fetch Studio-Recorded Cinematic Background Score from Jamendo
     console.log('\n[STEP 1B] Fetching studio-recorded cinematic background music from Jamendo...');
@@ -161,75 +167,63 @@ export async function runMindsetShortsPipeline({
       console.log(`[MUSIC READY ✓] Background score: ${path.basename(musicBedPath)}`);
     }
 
-    // 2. Synthesize Speech Audio (Scene 1: Hook, Scene 2: Insight & Action)
-    console.log('\n[STEP 2] Synthesizing commanding Tamil speech with Edge-TTS (ta-IN-ValluvarNeural)...');
-    
-    // Scene 1 Audio: Hook (Punchy, direct, deduplicated)
-    const cleanHook = topic.hookTa.startsWith(topic.titleTa)
-      ? topic.hookTa
-      : `${topic.titleTa}. ${topic.hookTa}`;
-    const s1Text = cleanHook;
+    // 2. Synthesize Speech Audio across 3 fast retention beats (~22-28s total)
+    console.log('\n[STEP 2] Synthesizing commanding Tamil speech (3-beat fast retention cut)...');
+    const s1Text = topic.hookTa;
     const s1Audio = path.join(sessionDir, 's1_hook.mp3');
     await synthesizeMindsetSpeech(s1Text, s1Audio);
-    const s1Duration = getAudioDuration(s1Audio) || 6;
-    console.log(`[AUDIO 1 OK] Scene 1 Hook Duration: ${s1Duration.toFixed(1)}s`);
+    const s1Duration = Math.max(4, getAudioDuration(s1Audio) || 5);
 
-    // Scene 2 Audio: The Deep Insight + Action Step
-    const s2Text = `${topic.scriptTa} நினைவில் வையுங்கள்... ${topic.actionStepTa}`;
-    const s2Audio = path.join(sessionDir, 's2_action.mp3');
+    const scriptSentences = String(topic.scriptTa || '').split(/(?<=[.!?\u0BE4])\s+/).filter(Boolean);
+    const s2Text = scriptSentences.slice(0, 2).join(' ') || topic.scriptTa;
+    const s2Audio = path.join(sessionDir, 's2_truth.mp3');
     await synthesizeMindsetSpeech(s2Text, s2Audio);
-    const s2Duration = getAudioDuration(s2Audio) || 24;
-    console.log(`[AUDIO 2 OK] Scene 2 Insight Duration: ${s2Duration.toFixed(1)}s`);
+    const s2Duration = Math.max(6, getAudioDuration(s2Audio) || 10);
 
-    const totalDuration = s1Duration + s2Duration;
-    console.log(`[TOTAL ESTIMATED DURATION] ~${totalDuration.toFixed(1)}s`);
+    const s3Text = `இன்றே செய்ய வேண்டியது: ${topic.actionStepTa}`;
+    const s3Audio = path.join(sessionDir, 's3_action.mp3');
+    await synthesizeMindsetSpeech(s3Text, s3Audio);
+    const s3Duration = Math.max(5, getAudioDuration(s3Audio) || 7);
 
-    // 3. Render 1080x1920 PNG Slide Frames
-    console.log('\n[STEP 3] Rendering 1080x1920 vertical canvas frames via Chrome headless...');
+    const totalDuration = s1Duration + s2Duration + s3Duration;
+    console.log(`[TOTAL ESTIMATED DURATION] ~${totalDuration.toFixed(1)}s (3 beats)`);
+
+    // 3. Render 1080x1920 PNG Slide Frames across 3 distinct visual beats
+    console.log('\n[STEP 3] Rendering 3 vertical canvas frames via Chrome headless...');
     const brandLogoUri = getBrandLogoDataUri();
 
     const s1Html = generateMindsetHookSlideHtml({ topic, bgImagePath: bg1, brandLogoDataUri: brandLogoUri });
     const s1FramePath = path.join(sessionDir, 'frame_scene_1.png');
     renderHtmlToImage(s1Html, s1FramePath, { width: 1080, height: 1920 });
-    console.log(`[FRAME 1 OK] Rendered: ${path.basename(s1FramePath)}`);
 
-    const s2Html = generateMindsetActionSlideHtml({ topic, bgImagePath: bg2, brandLogoDataUri: brandLogoUri });
+    const s2Topic = { ...topic, titleTa: s2Text.slice(0, 110) };
+    const s2Html = generateMindsetHookSlideHtml({ topic: s2Topic, bgImagePath: bg2, brandLogoDataUri: brandLogoUri });
     const s2FramePath = path.join(sessionDir, 'frame_scene_2.png');
     renderHtmlToImage(s2Html, s2FramePath, { width: 1080, height: 1920 });
-    console.log(`[FRAME 2 OK] Rendered: ${path.basename(s2FramePath)}`);
 
-    // 4. Assemble Multi-Scene Video via FFmpeg (Tightly timed transition without artificial delay)
-    console.log('\n[STEP 4] Assembling 9:16 vertical Short with FFmpeg & Ken Burns zoom...');
+    const s3Html = generateMindsetActionSlideHtml({ topic, bgImagePath: bg3, brandLogoDataUri: brandLogoUri });
+    const s3FramePath = path.join(sessionDir, 'frame_scene_3.png');
+    renderHtmlToImage(s3Html, s3FramePath, { width: 1080, height: 1920 });
+
+    // 4. Assemble 3-Scene Short
     const scenes = [
-      {
-        imagePath: s1FramePath,
-        slidePath: s1FramePath,
-        audioPath: s1Audio,
-        durationSec: Number(s1Duration.toFixed(2))
-      },
-      {
-        imagePath: s2FramePath,
-        slidePath: s2FramePath,
-        audioPath: s2Audio,
-        durationSec: Number(s2Duration.toFixed(2))
-      }
+      { imagePath: s1FramePath, slidePath: s1FramePath, audioPath: s1Audio, durationSec: Number(s1Duration.toFixed(2)) },
+      { imagePath: s2FramePath, slidePath: s2FramePath, audioPath: s2Audio, durationSec: Number(s2Duration.toFixed(2)) },
+      { imagePath: s3FramePath, slidePath: s3FramePath, audioPath: s3Audio, durationSec: Number(s3Duration.toFixed(2)) }
     ];
 
     const outputVideoPath = path.join(sessionDir, `TNPSC_Mindset_${topic.id}.mp4`);
     assembleMultiSceneShortsVideo({ scenes, outputPath: outputVideoPath, musicBedPath });
     console.log(`[VIDEO ASSEMBLED ✓] Output: ${outputVideoPath} (${(fs.statSync(outputVideoPath).size / (1024*1024)).toFixed(2)} MB)`);
 
-    // 5. Metadata Preparation with High-CTR Curiosity Hooks
-    const mindsetTitleHooks = [
-      `${topic.titleTa}! ⚡ TNPSC தேர்வில் ஜெயிக்க இந்த 1 ரகசியம் #Shorts`,
-      `படிக்கும் போது இந்த தவறை மட்டும் செய்யாதீங்க! ❌ ${topic.titleTa} #Shorts`,
-      `99% மாணவர்கள் தோற்க காரணம் இதுதான்! 🎯 ${topic.titleTa} #Shorts`
-    ];
-    const mHookIndex = Math.abs((topic.id || '0').split('').reduce((acc, c) => acc + c.charCodeAt(0), 0)) % mindsetTitleHooks.length;
-    const videoTitle = mindsetTitleHooks[mHookIndex];
+    // 5. Keyword-first clean SEO title (no repetitive boilerplate)
+    const cleanTitleTa = topic.titleTa.replace(/\s+/g, ' ').trim();
+    const videoTitle = cleanTitleTa.length > 62
+      ? `${cleanTitleTa.slice(0, 62).replace(/\s+\S*$/, '')} #Shorts`
+      : `${cleanTitleTa} | TNPSC Strategy #Shorts`;
     const videoDescription = `${topic.titleTa} | TNPSC Group 4 & Competitive Exam Discipline\n\n🎯 ${topic.hookTa}\n\n🧠 உளவியல் உண்மை:\n${topic.scriptTa}\n\n⚡ செயல் திட்டம்:\n👉 ${topic.actionStepTa}\n\n🔔 அடுத்த சுய ஒழுக்க உத்தி பெற உடனே Subscribe செய்யுங்கள்!\n\n${(topic.tags || []).join(' ')}`;
-    const videoTags = topic.tags?.map(t => t.replace('#', '')) || ['TNPSC', 'TNPSCGroup4', 'StudyDiscipline', 'TamilMotivation', 'Shorts'];
-    const pinnedComment = `📌 *இன்றைய சுய ஒழுக்க சவால்:*\n\n👉 ${topic.actionStepTa}\n\nஇதை செய்து முடித்தவர்கள் "COMPLETED" என்று கமெண்ட் செய்யுங்கள்! 🔥 அடுத்த உத்திக்கு Subscribe செய்யுங்கள்! 🔔`;
+    const videoTags = topic.tags?.map(t => t.replace(/^#+/, '')) || ['TNPSC', 'TNPSCGroup4', 'StudyDiscipline', 'TamilMotivation', 'Shorts'];
+    const pinnedComment = `📌 *இன்றைய சுய ஒழுக்க சவால்:*\n\n👉 ${topic.actionStepTa}\n\nஇதை செய்து முடித்தவர்கள் "COMPLETED" என்று கமெண்ட் செய்யுங்கள்! 🔥`;
 
     const instaCaption = buildInstaMindsetCaption(topic);
 
@@ -240,29 +234,32 @@ export async function runMindsetShortsPipeline({
     if (!skipSocial) {
       console.log('\n[STEP 5] Dispatching across YouTube Shorts, Instagram Reels & Facebook...');
 
-      // 6A. YouTube Shorts
-      try {
-        console.log('[DISTRIBUTION] Uploading to YouTube Shorts...');
-        ytResult = await uploadToYouTube({
-          videoFilePath: outputVideoPath,
-          title: videoTitle,
-          description: videoDescription,
-          tags: videoTags,
-          isShort: true,
-          isDryRun
-        });
+      if (!metaOnly) {
+        try {
+          console.log('[DISTRIBUTION] Uploading to YouTube Shorts...');
+          ytResult = await uploadToYouTube({
+            videoFilePath: outputVideoPath,
+            title: videoTitle,
+            description: videoDescription,
+            tags: videoTags,
+            isShort: true,
+            isDryRun
+          });
 
-        if (ytResult && ytResult.id && !isDryRun) {
-          console.log(`[YOUTUBE SUCCESS ✓] Published: https://youtube.com/shorts/${ytResult.id}`);
-          try {
-            await postPinnedComment(ytResult.id, pinnedComment);
-            console.log('[YOUTUBE COMMENT ✓] Pinned action step comment posted!');
-          } catch (cErr) {
-            console.warn(`[COMMENT WARN] Could not pin comment: ${cErr.message}`);
+          const ytId = ytResult?.videoId || ytResult?.id;
+          if (ytId && !isDryRun) {
+            console.log(`[YOUTUBE SUCCESS ✓] Published: https://youtube.com/shorts/${ytId}`);
+            try {
+              await postPinnedComment(ytId, pinnedComment);
+            } catch (cErr) {
+              console.warn(`[COMMENT WARN] Could not pin comment: ${cErr.message}`);
+            }
           }
+        } catch (ytErr) {
+          console.warn(`[YOUTUBE ERROR] Failed: ${ytErr.message}`);
         }
-      } catch (ytErr) {
-        console.warn(`[YOUTUBE ERROR] Failed: ${ytErr.message}`);
+      } else {
+        console.log('[META-ONLY] Skipped YouTube upload to stay within daily Shorts volume cap.');
       }
 
       // 6B. Meta Socials (Instagram Reels & Facebook Page Video)
@@ -282,22 +279,25 @@ export async function runMindsetShortsPipeline({
       }
 
       // 6C. Anti-Duplication Ledger Recording
-      if (!isDryRun && (ytResult?.id || metaResult?.facebook?.id || metaResult?.instagram?.id)) {
+      const ytId = ytResult?.videoId || ytResult?.id || null;
+      if (!isDryRun && (ytId || metaResult?.facebook?.id || metaResult?.instagram?.id)) {
         try {
           const nowIst = getNowIst();
+          const timeIst = `${String(nowIst.hours).padStart(2, '0')}:${String(nowIst.minutes).padStart(2, '0')}`;
           await recordBroadcastSuccess({
             broadcastDate: nowIst.date,
             format: mindsetFormat,
-            timeIst: nowIst.time,
+            timeIst,
             title: videoTitle,
-            youtubeVideoId: ytResult?.id || null,
-            youtubeUrl: ytResult?.id ? `https://youtube.com/shorts/${ytResult.id}` : null,
+            youtubeVideoId: ytId,
+            youtubeUrl: ytId ? `https://youtube.com/shorts/${ytId}` : null,
             metaVideoId: metaResult?.facebook?.id || null,
             metaReelId: metaResult?.instagram?.id || null,
             metadata: {
               topicId: topic.id,
               slot,
-              category: topic.category
+              category: topic.category,
+              metaOnly
             }
           });
           console.log(`[LEDGER GUARD ✓] Mindset broadcast logged: "${mindsetFormat}" (${topic.id}) to Cloudflare R2.`);
@@ -321,6 +321,7 @@ export async function runMindsetShortsPipeline({
       outputVideoPath,
       s1FramePath,
       s2FramePath,
+      s3FramePath,
       ytResult,
       metaResult
     };
@@ -337,12 +338,13 @@ if (isMain) {
   const args = process.argv.slice(2);
   const isDryRun = args.includes('--dry-run');
   const skipSocial = args.includes('--skip-social');
+  const metaOnly = args.includes('--meta-only');
   
   const slotArg = args.find(a => a.startsWith('--slot='))?.split('=')[1] || 'auto';
   const topicArg = args.find(a => a.startsWith('--topic='))?.split('=')[1];
   const topicIndex = topicArg !== undefined ? parseInt(topicArg, 10) : null;
 
-  runMindsetShortsPipeline({ slot: slotArg, topicIndex, isDryRun, skipSocial })
+  runMindsetShortsPipeline({ slot: slotArg, topicIndex, isDryRun, skipSocial, metaOnly })
     .then(() => process.exit(0))
     .catch((err) => {
       console.error('[FATAL PIPELINE ERROR]', err);

@@ -130,17 +130,69 @@ export const STUDENT_PSYCHOLOGY_TOPICS = [
     tags: ['#Focus', '#StudyMotivation', '#StopComparing', '#TNPSC', '#TamilMotivation', '#Shorts']
   },
   {
-    id: 'mindset-10-mock-test-fear',
+    id: 'mindset-10-revision-pyramid',
     category: 'active-recall',
-    titleTa: 'மாதிரி தேர்வு எழுத பயப்படுகிறீர்களா?',
-    titleEn: 'Overcoming the Fear of Failing Mock Tests',
-    hookTa: 'மார்க் கம்மியா வந்துடுமோன்னு பயந்து... இன்னும் மாடல் டெஸ்ட் எழுதாம தள்ளிப் போடுறீங்களா?',
-    hookEn: 'Postponing full-length mock tests because you fear scoring low? That fear is costing you the rank.',
-    scriptTa: 'மாதிரித் தேர்வில் எடுக்கும் குறைவான மதிப்பெண் உங்கள் தோல்வி அல்ல... உண்மையான தேர்வில் நீங்கள் செய்யவிருந்த தவறுகளின் முன்கூட்டிய எச்சரிக்கை! வீட்டில் செய்யும் 100 தவறுகள், உங்களை தேர்வு மையத்தில் ஒரு அதிகாரியாக மாற்றும்! தவறுகளை கண்டு ஓடாதீர்கள்... அதை ஆராய்ந்து திருத்துங்கள்! இன்றே ஒரு OMR ஷீட்டை எடுத்து டெஸ்ட் எழுதுங்கள்!',
-    actionStepTa: 'இன்றே முந்தைய ஆண்டு வினாத்தாளில் இருந்து 25 கேள்விகளுக்கு OMR-ல் விடையளித்து தவறுகளை சரிபாருங்கள்.',
-    targetExam: 'TNPSC Group 4 / Police SI',
-    pixabayQueries: ['exam answer sheet pen', 'pencil ticking checklist paper', 'vintage stopwatch timer metal'],
-    tags: ['#MockTest', '#OMRSheet', '#TNPSCGroup4', '#ExamConfidence', '#TamilMotivation', '#Shorts']
+    titleTa: 'படித்தது மறக்காமல் இருக்க 1-3-7 Revision விதி!',
+    titleEn: 'The 1-3-7 Spaced Revision Law for Samacheer Books',
+    hookTa: 'புதிய பாடத்தை படிக்கிற ஆர்வத்துல... போன வாரம் படிச்சதை ரிவிஷன் பண்ண மறந்துட்டீங்களா?',
+    hookEn: 'Chasing new chapters while forgetting last week syllabus? That breaks your rank.',
+    scriptTa: 'ரிவிஷன் இல்லாத படிப்பு... ஓட்டை வாளியில் தண்ணீர் ஊற்றுவது போன்றது! இன்று ஒரு பாடம் படித்தால், நாளை காலை 10 நிமிடம், 3-வது நாள் 5 நிமிடம், 7-வது நாள் மீண்டும் ஒரு ரிவிஷன் செய்யுங்கள். இந்த 1-3-7 சுழற்சி முடிந்தால்... அந்த தகவல் தேர்வில் கடைசி நொடி வரை மறக்காது! புது பாடம் குறைவானாலும் பரவாயில்லை... படித்ததை கோட்டையாக்குங்கள்!',
+    actionStepTa: 'இன்றைய 30 நிமிடத்தை புதிய பாடம் இல்லாமல், 3 நாட்களுக்கு முன் படித்த பாடத்தை ரிவிஷன் செய்ய ஒதுக்குங்கள்.',
+    targetExam: 'TNPSC Group 4 & Group 2',
+    pixabayQueries: ['notebook checklist calendar study', 'library books stack organized', 'calm student reviewing notes'],
+    tags: ['#SpacedRepetition', '#TNPSCRevision', '#Group4Prep', '#StudyStrategy', '#Shorts']
+  },
+  {
+    id: 'mindset-11-morning-golden-hour',
+    category: 'time-mastery',
+    titleTa: 'காலை 5-7 மணி: தேர்வை வெல்லும் தங்க நேரம்!',
+    titleEn: 'Why Morning 5-7 AM Decides Your TNPSC Cutoff',
+    hookTa: 'பகலில் நூறு வேலை... மாலையில் சோர்வு... ஆனா காலை 5 மணிக்கு மட்டும் உலகமே அமைதியா இருக்கும்!',
+    hookEn: 'Noisy daytime kills deep focus. Use the quiet 5 to 7 AM window for hardest topics.',
+    scriptTa: 'அரசியல் அமைப்பு, திருக்குறள், கணக்கு போன்ற கடினமான பகுதிகளை இரவில் சோர்வோடு படிக்காதீர்கள்! காலை 5 முதல் 7 மணி வரை உள்ள இரண்டு மணி நேர அமைதியில் உங்கள் மூளை இரட்டிப்பு வேகத்தில் கிரகிக்கும். ஒரு மாதம் இதைத் தொடர்ந்து செய்தால்... போட்டியாளர்களை விட 60 மணி நேரம் முழு ஆழமான படிப்பில் முன்னேறி விடுவீர்கள்!',
+    actionStepTa: 'இன்று இரவு அலாரத்தை 5:15 மணிக்கு வைத்துவிட்டு, தூங்கும் முன் நாளை காலை படிக்க வேண்டிய 1 புத்தகத்தை டேபிளில் வையுங்கள்.',
+    targetExam: 'TNPSC Group 1, 2 & 4',
+    pixabayQueries: ['early morning study desk sunrise', 'alarm clock morning desk', 'coffee book morning light'],
+    tags: ['#MorningStudy', '#TNPSCTopper', '#StudyRoutine', '#Group4Exam', '#Shorts']
+  },
+  {
+    id: 'mindset-12-notes-trap',
+    category: 'execution-focus',
+    titleTa: 'கலர் பேனாவில் நோட்ஸ் எடுப்பதே வேலையா? இது தவறு!',
+    titleEn: 'Stop Copying Whole Textbooks into Fancy Notebooks',
+    hookTa: 'சமச்சீர் புத்தகத்தில் இருக்கிற வரியை அப்படியே நோட்டில் காப்பி அடிச்சு... நேரம் முழுதும் போகுதா?',
+    hookEn: 'Rewriting printed textbooks verbatim wastes weeks without boosting marks.',
+    scriptTa: 'கலர் கலரா நோட்ஸ் எழுதி அழகுபடுத்த உங்களுக்கு தனி மதிப்பெண் கிடைக்காது! புத்தகத்திலேயே முக்கிய ஆண்டுகள், பெயர்கள், சட்டப்பிரிவுகளை வட்டமிடுங்கள். நோட்டில் எழுத வேண்டியது நீங்க மறக்கிற 10% தகவல்கள் மட்டும்தான்! எழுத்து வேலையை குறைத்து... கேள்விகளை பயிற்சி செய்யும் நேரத்தை இரட்டிப்பாக்குங்கள்!',
+    actionStepTa: 'இனி முழு பாடத்தையும் எழுதாமல், ஒரே பக்கத்தில் முக்கிய ஆண்டுகள் மற்றும் பெயர்கள் மட்டும் மைக்ரோ-நோட்ஸ் எடுங்கள்.',
+    targetExam: 'TNPSC Group 4 & VAO',
+    pixabayQueries: ['color pens notebook messy desk', 'bullet notes summary paper', 'focused exam practice'],
+    tags: ['#MicroNotes', '#TNPSCStrategy', '#SmartStudy', '#SamacheerKalvi', '#Shorts']
+  },
+  {
+    id: 'mindset-13-pyq-compass',
+    category: 'exam-intelligence',
+    titleTa: 'PYQ பார்க்காமல் படிப்பது... திசைகாட்டி இல்லாமல் பயணம்!',
+    titleEn: 'Never Open a Chapter Without Checking Previous Year Questions',
+    hookTa: 'ஒரு பாடத்தை ஆரம்பிக்கும் முன்... பழைய தேர்வுக் கேள்விகளைப் பார்த்திருக்கீங்களா?',
+    hookEn: 'Reading chapters blindly without checking PYQs wastes energy on low-yield lines.',
+    scriptTa: 'TNPSC எந்தப் பகுதியிலிருந்து கேள்வி எடுக்கிறது என்ற ரகசியம்... கடந்த 5 ஆண்டு பழைய வினாத்தாள்களில் ஒளிந்துள்ளது! எந்த பாடத்தை படிப்பதற்கு முன்பும், அதிலிருந்து வந்த 10 பழைய வினாக்களைப் பாருங்கள். அப்போது புத்தகம் படிக்கும் போதே உங்கள் கண்கள் சரியான தேர்வுப் பாயிண்டுகளை தானாகப் பிடிக்கும்!',
+    actionStepTa: 'இன்று நீங்கள் தொடங்கும் பாடத்தின் 10 பழைய TNPSC வினாக்களை முதலில் பார்த்துவிட்டு பாடத்தைப் படியுங்கள்.',
+    targetExam: 'TNPSC Group 2, 4 & SI',
+    pixabayQueries: ['magnifying glass exam paper', 'compass direction map study', 'checklist preparation desk'],
+    tags: ['#TNPSCPYQ', '#ExamIntelligence', '#Group4Preparation', '#SamacheerNotes', '#Shorts']
+  },
+  {
+    id: 'mindset-14-sunday-audit',
+    category: 'consistency',
+    titleTa: 'வார இறுதி 1 மணி நேர Audit: உங்கள் 10 மார்க் கூடும்!',
+    titleEn: 'The Sunday 60-Minute Weak-Area Audit Protocol',
+    hookTa: 'திங்கள் முதல் சனி வரை ஓயாமல் படிச்சீங்க... ஆனா எது உங்களுக்கு மறந்துச்சுன்னு செக் பண்ணீங்களா?',
+    hookEn: 'Six days of study without a Sunday review leaks half your weekly effort.',
+    scriptTa: 'புதிய பாடங்கள் சேர்ந்து கொண்டே போனால் பழையது கரைந்துவிடும்! வாரத்திற்கு ஒரு நாள் — ஞாயிறு மாலை ஒரு மணி நேரம் புதிய பாடம் எதுவும் படிக்காதீர்கள். அந்த வாரம் நீங்கள் செய்த தவறுகள், மறந்த ஆண்டுகள், தப்பான கணக்குகள் அனைத்தையும் மறுபரிசீலனை செய்யுங்கள். இந்த ஒரு மணி நேர தணிக்கைதான்... கட்-ஆஃப் தாண்ட உதவும்!',
+    actionStepTa: 'இந்த வாரம் நீங்கள் தவறு செய்த 10 கேள்விகளை ஒரு தனி "Mistake Notebook"-ல் எழுதி வையுங்கள்.',
+    targetExam: 'All TN Competitive Exams',
+    pixabayQueries: ['weekly planner desk pen', 'journal review quiet evening', 'checklist progress chart'],
+    tags: ['#WeeklyReview', '#MistakeNotebook', '#TNPSCGroup4', '#ExamDiscipline', '#Shorts']
   }
 ];
 
@@ -149,10 +201,10 @@ export function getMindsetTopicForSlot(slot = 'auto', topicIndex = null, recentl
     return STUDENT_PSYCHOLOGY_TOPICS[topicIndex];
   }
 
-  // Filter out topics broadcast in the last 30 days
-  let pool = STUDENT_PSYCHOLOGY_TOPICS.filter(t => !recentlyUsed.has(t.id));
+  // Strictly exclude topics broadcast recently — return null if exhausted instead of repeating
+  const pool = STUDENT_PSYCHOLOGY_TOPICS.filter(t => !recentlyUsed.has(t.id));
   if (pool.length === 0) {
-    pool = STUDENT_PSYCHOLOGY_TOPICS;
+    return null;
   }
 
   const now = new Date();
@@ -163,7 +215,7 @@ export function getMindsetTopicForSlot(slot = 'auto', topicIndex = null, recentl
 
   let offset = 0;
   if (slot === 'evening' || slot === 'afternoon') {
-    offset = 4;
+    offset = 3;
   }
 
   const index = (dayOfYear + offset) % pool.length;

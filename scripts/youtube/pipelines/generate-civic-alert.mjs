@@ -23,6 +23,7 @@ import { synthesizeGeminiSpeech } from '../engine/gemini-tts.mjs';
 import { crossPostVideoToMetaSocials } from '../engine/meta-video-poster.mjs';
 import { recordBroadcastSuccess, isBroadcastCompletedToday } from '../engine/broadcast-logger.mjs';
 import { getTodayIst, getNowIst } from '../engine/calendar-reader.mjs';
+import { isAlreadyDispatched, recordDispatch } from '../../lib/dispatch-ledger.mjs';
 
 try {
   if (typeof process.loadEnvFile === 'function') {
@@ -84,59 +85,52 @@ async function synthesizeSpeech(text, outputPath, voice = 'ta-IN-PallaviNeural')
  */
 async function getLeadCivicPost() {
   if (!supabase) {
-    console.warn('[CIVIC DB] Supabase client not initialized. Using fallback mock alert.');
+    console.warn('[CIVIC DB] Supabase client not initialized.');
     return null;
   }
 
   try {
-    // 1. Priority 1: Emergency & School/College Holiday Alert
-    console.log('[CIVIC DB] Checking for active emergency or school holiday alert...');
-    const { data: holidayPosts } = await supabase
+    const since24h = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+    console.log('[CIVIC DB] Checking for fresh (<24h) unbroadcasted emergency/utility alerts...');
+    const { data: recentAlerts, error } = await supabase
       .from('post')
       .select('*')
       .eq('status', 'active')
-      .or('category_slug.eq.education,category_slug.eq.public-safety')
+      .eq('post_type', 'alert')
+      .in('category_slug', ['education', 'public-safety', 'electricity', 'transport', 'water-sanitation'])
+      .gte('created_date', since24h)
       .order('created_date', { ascending: false })
-      .limit(3);
+      .limit(15);
 
-    const activeHoliday = (holidayPosts || []).find(p => 
-      (p.title_ta || '').includes('விடுமுறை') || 
-      (p.title_ta || '').includes('மழை') || 
-      (p.title_ta || '').includes('அலர்ட்')
-    );
+    if (error) throw error;
 
+    const freshUnposted = (recentAlerts || []).filter(p => p?.slug && !isAlreadyDispatched('youtube-civic-alert', p.slug));
+    if (freshUnposted.length === 0) {
+      console.log('[CIVIC DB] Zero fresh unbroadcasted alerts in last 24h.');
+      return null;
+    }
+
+    // 1. Priority 1: Genuine School/College Holiday notice (strictly holiday keywords, never weather fog)
+    const activeHoliday = freshUnposted.find(p => {
+      const t = `${p.title_ta || ''} ${p.title_en || ''}`.toLowerCase();
+      return t.includes('விடுமுறை') || t.includes('holiday');
+    });
     if (activeHoliday) {
-      console.log(`[CIVIC DB ✓] Found active emergency/holiday alert: "${activeHoliday.title_ta}"`);
+      console.log(`[CIVIC DB ✓] Found fresh holiday alert: "${activeHoliday.title_ta || activeHoliday.title_en}"`);
       return { ...activeHoliday, alertType: 'holiday' };
     }
 
-    // 2. Priority 2: TANGEDCO Power Cut Alert
-    console.log('[CIVIC DB] Checking for active TANGEDCO scheduled power cut...');
-    const { data: powerPosts } = await supabase
-      .from('post')
-      .select('*')
-      .eq('status', 'active')
-      .eq('category_slug', 'electricity')
-      .order('created_date', { ascending: false })
-      .limit(1);
-
-    if (powerPosts && powerPosts.length > 0) {
-      console.log(`[CIVIC DB ✓] Found active TANGEDCO power cut: "${powerPosts[0].title_ta}"`);
-      return { ...powerPosts[0], alertType: 'electricity' };
+    // 2. Priority 2: Fresh TANGEDCO Power Cut Alert
+    const activePower = freshUnposted.find(p => p.category_slug === 'electricity');
+    if (activePower) {
+      console.log(`[CIVIC DB ✓] Found fresh TANGEDCO power cut: "${activePower.title_ta || activePower.title_en}"`);
+      return { ...activePower, alertType: 'electricity' };
     }
 
-    // 3. Priority 3: Latest active civic notice
-    const { data: latestActive } = await supabase
-      .from('post')
-      .select('*')
-      .eq('status', 'active')
-      .order('created_date', { ascending: false })
-      .limit(1);
-
-    if (latestActive && latestActive.length > 0) {
-      console.log(`[CIVIC DB ✓] Found active civic post: "${latestActive[0].title_ta}"`);
-      return { ...latestActive[0], alertType: 'general' };
-    }
+    // 3. Priority 3: Latest fresh civic alert (transport / water / safety)
+    const lead = freshUnposted[0];
+    console.log(`[CIVIC DB ✓] Found fresh civic alert: "${lead.title_ta || lead.title_en}"`);
+    return { ...lead, alertType: 'general' };
   } catch (err) {
     console.warn('[CIVIC DB ERROR]:', err.message);
   }
@@ -302,16 +296,11 @@ async function main() {
     }
   }
 
-  const leadPost = await getLeadCivicPost() || {
-    title_ta: 'தாம்பரம் பகுதியில் இன்று மின்தடை அறிவிப்பு',
-    area_name: 'தாம்பரம், பல்லாவரம்',
-    district_slug: 'chennai',
-    category_slug: 'electricity',
-    alertType: 'electricity',
-    assigned_department: 'TANGEDCO (Helpline: 1912)',
-    location_text: 'காமராஜர் நெடுஞ்சாலை, பாலாஜி நகர், பெருங்களத்தூர்',
-    content_ta: 'மின்வாரிய பராமரிப்பு பணி காரணமாக இன்று காலை 9:00 மணி முதல் மதியம் 2:00 மணி வரை மின்சாரம் நிறுத்தப்படும்.'
-  };
+  const leadPost = await getLeadCivicPost();
+  if (!leadPost) {
+    console.log('[CIVIC SKIP ✓] No fresh (<24h) unbroadcasted civic alert in Supabase. Skipping cleanly to prevent stale/duplicate Shorts.');
+    return;
+  }
 
   const isElectricity = leadPost.alertType === 'electricity' || leadPost.category_slug === 'electricity';
   const isHoliday = leadPost.alertType === 'holiday';
@@ -333,56 +322,51 @@ async function main() {
   let videoTitle = '';
   let videoDesc = '';
 
+  const districtArea = leadPost.area_name || leadPost.district_slug || 'தமிழ்நாடு';
+  const rawTitleTa = (leadPost.title_ta || leadPost.title_en || '').replace(/\s+/g, ' ').trim();
+  const shortTitleTa = rawTitleTa.length > 72 ? rawTitleTa.slice(0, 72).replace(/\s+\S*$/, '') : rawTitleTa;
+
   if (isElectricity) {
-    const districtArea = leadPost.area_name || leadPost.district_slug || 'சென்னை & முக்கிய பகுதிகள்';
-    const todayDateStr = new Intl.DateTimeFormat('ta-IN', { day: 'numeric', month: 'short' }).format(new Date());
-    videoTitle = `⚡ ${districtArea} மின்தடை இன்று (${todayDateStr})! பாதிக்கப்பட்ட தெருக்கள் பட்டியல் #Shorts`;
-    s1Spoken = `மின்வாரிய அவசர அறிவிப்பு! இன்று தமிழ்நாட்டின் முக்கிய மாவட்டங்களில் துணை மின்நிலைய பராமரிப்பு பணி காரணமாக மின்தடை அறிவிக்கப்பட்டுள்ளது. உங்கள் ஊர் இதில் இருக்கான்னு உடனே தெரிஞ்சுக்கோங்க!`;
+    videoTitle = `${shortTitleTa} #Shorts`;
+    s1Spoken = `${districtArea} மின்தடை அறிவிப்பு! ${leadPost.area_name || leadPost.district_slug} பகுதியில் இன்று பராமரிப்பு பணி காரணமாக மின்சாரம் நிறுத்தப்படுகிறது.`;
     s1Items = [
-      { icon: '📍', label: 'முக்கிய மாவட்டங்கள்', value: `${leadPost.area_name || 'சென்னை, கோவை, மதுரை'} மற்றும் சுற்றியுள்ள பகுதிகள்` },
-      { icon: '⚡', label: 'துறை', value: 'தமிழ்நாடு மின்வாரியம் (TANGEDCO)' },
-      { icon: '⚠️', label: 'காரணம்', value: 'மாதாந்திர துணை மின்நிலைய பராமரிப்பு பணி' }
+      { icon: '📍', label: 'பாதிக்கப்படும் பகுதி', value: districtArea },
+      { icon: '⚡', label: 'துறை', value: leadPost.assigned_department || 'TANGEDCO (1912)' },
+      { icon: '⚠️', label: 'காரணம்', value: 'துணை மின்நிலைய பராமரிப்பு பணி' }
     ];
 
-    s2Spoken = `மின்தடை நேரம்: காலை 9:00 மணி முதல் மதியம் 2:00 மணி வரை. பாதிக்கப்படும் முக்கிய இடங்கள்: ${leadPost.location_text || leadPost.area_name}. மின் விநியோகம் பணிகள் முடிந்தவுடன் முன்கூட்டியே வழங்கப்படும்.`;
+    s2Spoken = `பாதிக்கப்படும் முக்கிய இடங்கள்: ${leadPost.location_text || districtArea}. மின்தடை உதவிக்கு 1912 அழைக்கவும்.`;
     s2Items = [
-      { icon: '⏰', label: 'மின்தடை நேரம்', value: 'காலை 9:00 மணி முதல் மதியம் 2:00 மணி வரை' },
-      { icon: '🚧', label: 'குறிப்பிட்ட பகுதிகள்', value: leadPost.location_text || leadPost.area_name },
-      { icon: '💡', label: 'முழு விவரம்', value: 'முழு தெருக்கள் பட்டியல் VizhiTN வாட்ஸ்அப் சேனலில்' }
+      { icon: '🚧', label: 'குறிப்பிட்ட இடங்கள்', value: leadPost.location_text || districtArea },
+      { icon: '📢', label: 'விவரம்', value: (leadPost.content_ta || rawTitleTa).slice(0, 120) },
+      { icon: '📞', label: 'மின்னகம் 24x7', value: '1912 / 94987 94987' }
     ];
 
-    s3Spoken = `மின்தடை மற்றும் மின் கம்பிகள் அறுந்து விழுந்தால் அவசர உதவி பெற, மின்வாரியத்தின் மின்னகம் 24 மணி நேர உதவி எண் 1912-ஐ அழைக்கவும். இந்த தகவலை உடனே பகிருங்கள்.`;
+    s3Spoken = `உங்கள் பகுதி மக்களுக்கு இந்த மின்தடை தகவலை உடனே பகிருங்கள். தினசரி உள்ளூர் அலர்ட்களுக்கு சப்ஸ்கிரைப் பண்ணுங்க!`;
     s3Items = [
-      { icon: '📞', label: 'மின்னகம் 24x7 அவசர எண்', value: '1912 (கட்டணமில்லா சேவை)' },
-      { icon: '📱', label: 'வாட்ஸ்அப் உதவி எண்', value: '94987 94987' },
-      { icon: '🏛️', label: 'மாநில கட்டுப்பாட்டு அறை', value: '1100 (முதல்வர் உதவி மையம்)' }
+      { icon: '📞', label: 'மின்னகம் அவசர எண்', value: '1912 (கட்டணமில்லா சேவை)' },
+      { icon: '🏛️', label: 'முதல்வர் உதவி மையம்', value: '1100' }
     ];
 
   } else {
-    // School Holiday / Emergency Weather Alert
-    const todayDateStr = new Intl.DateTimeFormat('ta-IN', { day: 'numeric', month: 'short' }).format(new Date());
-    const holidayDistricts = leadPost.area_name || 'சென்னை & முக்கிய மாவட்டங்கள்';
-    videoTitle = `🚨 ${holidayDistricts} பள்ளி கல்லூரிகளுக்கு இன்று (${todayDateStr}) விடுமுறை! #Shorts`;
-    s1Spoken = `அவசர எச்சரிக்கை! வானிலை ஆய்வு மைய அறிவிப்பு மற்றும் பலத்த மழை காரணமாக தமிழ்நாட்டில் பள்ளி கல்லூரிகளுக்கு விடுமுறை அறிவிக்கப்பட்டுள்ளது. எந்தெந்த மாவட்டங்கள் என்று பார்ப்போம்!`;
+    videoTitle = `${shortTitleTa} #Shorts`;
+    s1Spoken = `${districtArea} மக்களுக்கு முக்கிய அறிவிப்பு! ${shortTitleTa}. முழு விவரத்தை உடனே பாருங்கள்.`;
     s1Items = [
-      { icon: '🏛️', label: 'அறிவிப்பு', value: 'பள்ளி மற்றும் கல்லூரிகளுக்கு விடுமுறை' },
-      { icon: '📍', label: 'பாதிக்கப்பட்ட மாவட்டங்கள்', value: `${leadPost.area_name || 'சென்னை, காஞ்சிபுரம், திருவள்ளூர்'} உள்ளிட்ட பகுதிகள்` },
-      { icon: '🌧️', label: 'காரணம்', value: 'கனமழை மற்றும் வானிலை எச்சரிக்கை' }
+      { icon: '📢', label: 'அறிவிப்பு', value: isHoliday ? 'பள்ளி & கல்லூரி விடுமுறை / எச்சரிக்கை' : 'அவசர உள்ளூர் அறிவிப்பு' },
+      { icon: '📍', label: 'பகுதி / மாவட்டம்', value: districtArea },
+      { icon: '🏛️', label: 'துறை', value: leadPost.assigned_department || 'மாவட்ட நிர்வாகம்' }
     ];
 
-    s2Spoken = `மாவட்ட ஆட்சியரின் உத்தரவின்படி பள்ளிகளுக்கு இன்று விடுமுறை அறிவிக்கப்பட்டுள்ளது. பொதுமக்கள் மற்றும் மாணவர்கள் தேவையின்றி வெளியே செல்வதைத் தவிர்க்கவும்.`;
+    s2Spoken = `${(leadPost.content_ta || rawTitleTa).slice(0, 180)}. பாதுகாப்பாக பயணிக்கவும்.`;
     s2Items = [
-      { icon: '🏫', label: 'கல்வி நிறுவனங்கள்', value: 'பள்ளிகள் மற்றும் கல்லூரிகள் இயங்காது' },
-      { icon: '🚗', label: 'போக்குவரத்து ஆலோசனை', value: 'தேவையற்ற பயணங்களைத் தவிர்க்கவும்' },
-      { icon: '📢', label: 'அதிகாரப்பூர்வ உத்தரவு', value: 'மாவட்ட ஆட்சியர் அலுவலக செய்திக்குறிப்பு' }
+      { icon: '📌', label: 'விவரம்', value: (leadPost.content_ta || rawTitleTa).slice(0, 130) },
+      { icon: '📍', label: 'இடம்', value: leadPost.location_text || districtArea }
     ];
 
-    s3Spoken = `அவசர உதவிக்கு மாநில பேரிடர் மேலாண்மை எண் 1070, மாவட்ட கட்டுப்பாட்டு எண் 1077, மற்றும் சென்னை மாநகராட்சி 1913-ஐ தொடர்பு கொள்ளவும்.`;
+    s3Spoken = `அவசர உதவிக்கு 1070, 1077 அல்லது 1913 அழைக்கவும். உடனடி மாவட்ட தகவல்களுக்கு சப்ஸ்கிரைப் பண்ணுங்க!`;
     s3Items = [
-      { icon: '🚨', label: 'மாநில பேரிடர் மேலாண்மை', value: '1070' },
-      { icon: '🏢', label: 'மாவட்ட ஆட்சியர் கட்டுப்பாடு', value: '1077' },
-      { icon: '🌊', label: 'சென்னை மாநகராட்சி வெள்ள உதவி', value: '1913' },
-      { icon: '⚡', label: 'மின்வாரிய அவசர உதவி', value: '1912' }
+      { icon: '🚨', label: 'பேரிடர் மேலாண்மை', value: '1070 / 1077' },
+      { icon: '🌊', label: 'மாநகராட்சி / மின்வாரியம்', value: '1913 / 1912' }
     ];
   }
 
@@ -483,6 +467,13 @@ async function main() {
 
   // Anti-Duplication Ledger Recording
   try {
+    if (leadPost.slug) {
+      await recordDispatch('youtube-civic-alert', leadPost.slug, {
+        title: videoTitle,
+        district: leadPost.district_slug || '',
+        category: leadPost.category_slug || 'alert',
+      });
+    }
     const nowIst = getNowIst();
     const timeIst = `${String(nowIst.hours).padStart(2, '0')}:${String(nowIst.minutes).padStart(2, '0')}`;
     await recordBroadcastSuccess({
@@ -495,6 +486,7 @@ async function main() {
       metaVideoId: metaRes?.facebook?.id || null,
       metaReelId: metaRes?.instagram?.id || null,
       metadata: {
+        slug: leadPost.slug || null,
         district: leadPost.district_slug,
         area: leadPost.area_name,
         category: leadPost.category_slug

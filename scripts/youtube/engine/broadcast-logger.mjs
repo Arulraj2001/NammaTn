@@ -52,7 +52,7 @@ export async function loadHistory() {
  * Returns a Set of Question IDs that were already published within the past N days.
  * Prevents question recycling/duplication across automated cycles.
  */
-export async function getRecentlyUsedQuestionIds(days = 30) {
+export async function getRecentlyUsedQuestionIds(days = 60) {
   const history = await loadHistory();
   const cutoffDate = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
   const used = new Set();
@@ -68,9 +68,9 @@ export async function getRecentlyUsedQuestionIds(days = 30) {
 }
 
 /**
- * Returns a Set of Mindset Topic IDs published in the past N days.
+ * Returns a Set of Topic IDs published in the past N days.
  */
-export async function getRecentlyUsedTopicIds(days = 30) {
+export async function getRecentlyUsedTopicIds(days = 60) {
   const history = await loadHistory();
   const cutoffDate = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
   const used = new Set();
@@ -83,6 +83,21 @@ export async function getRecentlyUsedTopicIds(days = 30) {
   }
 
   return used;
+}
+
+/**
+ * Checks whether a normalized topic title was already published within the past N days.
+ */
+export async function isTitleRecentlyBroadcasted(title = '', days = 45) {
+  const clean = String(title || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  if (!clean) return false;
+  const history = await loadHistory();
+  const cutoffDate = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  return history.some(item => {
+    if (!item.broadcast_date || item.broadcast_date < cutoffDate) return false;
+    const prev = String(item.title || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    return prev === clean || (clean.length > 24 && prev.includes(clean.slice(0, 32)));
+  });
 }
 
 /**

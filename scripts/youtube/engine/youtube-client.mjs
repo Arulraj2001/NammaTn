@@ -106,12 +106,15 @@ export async function uploadToYouTube({
   console.log('[YOUTUBE] Requesting fresh OAuth2 token...');
   const accessToken = await getFreshAccessToken();
 
-  // Sanitize title to fit YouTube's strict 100-character and character restrictions
+  // Sanitize title to fit YouTube's strict 100-char limit cleanly at a word boundary
   let safeTitle = (title || 'VizhiTN Tamil Nadu Special Report')
     .replace(/[<>]/g, '')
+    .replace(/\s+/g, ' ')
     .trim();
   if (safeTitle.length > 95) {
-    safeTitle = safeTitle.slice(0, 92).trim() + '...';
+    const sliced = safeTitle.slice(0, 94);
+    const lastSpace = sliced.lastIndexOf(' ');
+    safeTitle = (lastSpace > 45 ? sliced.slice(0, lastSpace) : sliced).trim();
   }
 
   // Sanitize description: YouTube strictly forbids < and > and caps at 5000 chars
@@ -120,10 +123,17 @@ export async function uploadToYouTube({
     .trim()
     .slice(0, 4850);
 
-  // Sanitize tags: strip <>, filter empty, cap individual tag length
+  // Sanitize tags: strip leading '#' (hashtags belong in description), strip <>, deduplicate
+  const seenTags = new Set();
   let safeTags = (tags || [])
-    .map(t => String(t || '').replace(/[<>]/g, '').trim())
-    .filter(Boolean)
+    .map(t => String(t || '').replace(/[<>]/g, '').replace(/^#+/, '').trim())
+    .filter(t => {
+      if (!t || t.length > 35) return false;
+      const key = t.toLowerCase();
+      if (seenTags.has(key)) return false;
+      seenTags.add(key);
+      return true;
+    })
     .slice(0, 25);
 
   // 1. Initialize Resumable Upload Session with 2026 Synthetic Media Tag

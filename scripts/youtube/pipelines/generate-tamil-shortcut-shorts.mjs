@@ -206,8 +206,12 @@ async function main() {
     }
   }
 
-  const usedTopicIds = await getRecentlyUsedTopicIds(30);
+  const usedTopicIds = await getRecentlyUsedTopicIds(60);
   const item = getTamilShortcutForRun(usedTopicIds);
+  if (!item) {
+    console.log('[TAMIL SKIP ✓] All 10 Podhu Tamil shortcuts were broadcast in the last 60 days. Skipping to prevent duplicate uploads.');
+    return;
+  }
   console.log(`[SELECTED] ${item.id}: ${item.topicTa}`);
 
   const sessionDir = path.resolve(`scripts/youtube/assets/tamil_${Date.now()}`);
@@ -232,7 +236,7 @@ async function main() {
   const outputVideoPath = path.join(sessionDir, `TNPSC_Tamil_${item.id}.mp4`);
   assembleMultiSceneShortsVideo({ scenes, outputPath: outputVideoPath });
 
-  const title = `Podhu Tamil Trick: ${item.topicTa} | TNPSC Group 4 #Shorts`;
+  const title = `${item.topicTa} | TNPSC Podhu Tamil Shortcut #Shorts`;
   const caption = `📖 ${item.topicTa} (${item.bookCitation})\n\n💡 கோட்: ${item.mnemonicTa}\n📌 ${item.breakdownTa}\n\n🔖 பொதுத்தமிழ் 100/100 ரிவிஷனுக்கு Save பண்ணுங்க!\n\n${item.tags.join(' ')} #VizhiTN`;
 
   if (skipUpload) {

@@ -604,6 +604,222 @@ export const TNPSC_QUIZ_BANK = [
       ]
     },
     topTrendingTags: ['#RBI', '#IndianEconomy', '#HiltonYoung', '#TNPSC', '#BankingGK', '#Shorts']
+  },
+  {
+    id: 'tnpsc-unit8-tirukkural-translator-gp-pope',
+    subject: 'tamil-history',
+    subjectLabel: 'தமிழ் இலக்கியம் & Unit 8',
+    subjectColor: '#8B5CF6',
+    syllabusUnit: 'Unit 8: Tamil Literature & Translations',
+    questionTa: 'திருக்குறளை ஆங்கிலத்தில் முழுமையாக மொழிபெயர்த்து 1886-ல் வெளியிட்டவர் யார்?',
+    options: [
+      { key: 'A', text: 'கால்டுவெல்' },
+      { key: 'B', text: 'ஜி.யு. போப்' },
+      { key: 'C', text: 'வீரமாமுனிவர்' },
+      { key: 'D', text: 'சீகன்பால்கு' }
+    ],
+    correctKey: 'B',
+    explanationTa: '1886-ல் ஜி.யு. போப் திருக்குறளை முழுமையாக ஆங்கிலத்தில் மொழிபெயர்த்து வெளியிட்டார்.',
+    verifiedData: {
+      who: 'ஜி.யு. போப் (G.U. Pope - ஜார்ஜ் உக்லோ போப்)',
+      when: '1886 ஆம் ஆண்டு',
+      whichBook: '9-ம் வகுப்பு சமச்சீர் தமிழ் & Unit 8 குறிப்புகள்',
+      pyqReference: 'TNPSC Group 4 (2022) மற்றும் Group 2 நேரடி வினா!',
+      examPointersTa: [
+        'வீரமாமுனிவர் அறத்துப்பால், பொருட்பாலை இலத்தீனில் மொழிபெயர்த்தார்; ஜி.யு. போப் ஆங்கிலத்தில் முழுமையாக மொழிபெயர்த்தார்.',
+        'தனது கல்லறையில் "இங்கே ஒரு தமிழ் மாணவன் உறங்கிக்கொண்டிருக்கிறான்" என எழுதச் சொன்னவர் ஜி.யு. போப்.'
+      ]
+    },
+    topTrendingTags: ['GUPope', 'Thirukkural', 'TNPSCGroup4', 'Unit8', 'PodhuTamil', 'Shorts']
+  },
+  {
+    id: 'tnpsc-polity-money-bill-article',
+    subject: 'polity',
+    subjectLabel: 'இந்திய அரசியலமைப்பு (Polity)',
+    subjectColor: '#2563EB',
+    syllabusUnit: 'Unit 5: Union Executive & Parliament',
+    questionTa: 'இந்திய அரசியலமைப்பில் "பண மசோதா" (Money Bill) பற்றி கூறும் சட்டப்பிரிவு எது?',
+    options: [
+      { key: 'A', text: 'பிரிவு 108' },
+      { key: 'B', text: 'பிரிவு 110' },
+      { key: 'C', text: 'பிரிவு 112' },
+      { key: 'D', text: 'பிரிவு 123' }
+    ],
+    correctKey: 'B',
+    explanationTa: 'சட்டப்பிரிவு 110 பண மசோதாவை வரையறுக்கிறது; மக்களவை சபாநாயகரே இதை உறுதி செய்வார்.',
+    verifiedData: {
+      who: 'இந்திய நாடாளுமன்றம் & மக்களவை சபாநாயகர்',
+      when: 'பிரிவு 110 (பிரிவு 112 = ஆண்டு நிதிநிலை அறிக்கை/Budget)',
+      whichBook: '10-ம் & 12-ம் வகுப்பு குடிமையியல், அலகு 2 (நடுவண் அரசு)',
+      pyqReference: 'TNPSC Group 2 (2023) & Group 4 Repeated Polity Question!',
+      examPointersTa: [
+        'பண மசோதாவை மக்களவையில் மட்டுமே அறிமுகப்படுத்த முடியும்; குடியரசுத் தலைவர் முன் அனுமதி அவசியம்.',
+        'பிரிவு 108 = கூட்டுக் கூட்டம்; பிரிவு 110 = பண மசோதா; பிரிவு 112 = பட்ஜெட்; பிரிவு 123 = அவசரச் சட்டம்.'
+      ]
+    },
+    topTrendingTags: ['MoneyBill', 'Article110', 'IndianPolity', 'TNPSCGroup4', 'SamacheerKalvi', 'Shorts']
+  },
+  {
+    id: 'tnpsc-geo-mettudam-kaveri',
+    subject: 'geography',
+    subjectLabel: 'தமிழ்நாடு புவியியல்',
+    subjectColor: '#10B981',
+    syllabusUnit: 'Unit 3: Rivers & Dams of Tamil Nadu',
+    questionTa: 'மேட்டூர் அணை (ஸ்டான்லி நீர்த்தேக்கம்) எந்த ஆண்டு கட்டி முடிக்கப்பட்டு திறக்கப்பட்டது?',
+    options: [
+      { key: 'A', text: '1925' },
+      { key: 'B', text: '1934' },
+      { key: 'C', text: '1947' },
+      { key: 'D', text: '1952' }
+    ],
+    correctKey: 'B',
+    explanationTa: '1925-ல் தொடங்கப்பட்ட மேட்டூர் அணை 1934 ஆம் ஆண்டு ஆகஸ்ட் 21-ல் திறக்கப்பட்டது.',
+    verifiedData: {
+      who: 'சேலம் மாவட்டம் - காவிரி ஆற்றின் குறுக்கே கட்டப்பட்ட மேட்டூர் அணை',
+      when: '1934 ஆம் ஆண்டு (1925-ல் பணி தொடக்கம்)',
+      whichBook: '10-ம் வகுப்பு புவியியல், அலகு 6 (தமிழ்நாடு இயற்கைப் பிரிவுகள்)',
+      pyqReference: 'TNPSC Group 4 (2019, 2023) Direct Geography PYQ!',
+      examPointersTa: [
+        '120 அடி முழு கொள்ளளவு கொண்ட மேட்டூர் அணை டெல்டா பாசனத்தின் உயிர்நாடி.',
+        'இதற்கு மெட்ராஸ் மாகாண ஆளுநர் ஜார்ஜ் பிரடெரிக் ஸ்டான்லி பெயரில் ஸ்டான்லி நீர்த்தேக்கம் எனப் பெயர்.'
+      ]
+    },
+    topTrendingTags: ['MetturDam', 'TamilNaduGeography', 'Kaveri', 'TNPSCGroup4', 'Shorts']
+  },
+  {
+    id: 'tnpsc-unit8-marudhu-brothers',
+    subject: 'tamil-history',
+    subjectLabel: 'சுதந்திரப் போராட்டம் (Unit 8)',
+    subjectColor: '#EF4444',
+    syllabusUnit: 'Unit 8: Early Uprisings Against British',
+    questionTa: 'திருச்சிராப்பள்ளி பேரறிக்கை (1801) வெளியிட்ட சுதந்திரப் போராட்ட வீரர்கள் யார்?',
+    options: [
+      { key: 'A', text: 'வீரபாண்டிய கட்டபொம்மன்' },
+      { key: 'B', text: 'மருது சகோதரர்கள்' },
+      { key: 'C', text: 'பூலித்தேவன்' },
+      { key: 'D', text: 'தீரன் சின்னமலை' }
+    ],
+    correctKey: 'B',
+    explanationTa: '1801 ஜூன் 16-ல் பெரிய மருது & சின்ன மருது திருச்சிராப்பள்ளி சுதந்திரப் பேரறிக்கையை வெளியிட்டனர்.',
+    verifiedData: {
+      who: 'பெரிய மருது & சின்ன மருது (சிவகங்கைச் சீமை)',
+      when: '1801 ஜூன் 16 (திருச்சிராப்பள்ளி பேரறிக்கை)',
+      whichBook: '10-ம் வகுப்பு வரலாறு, அலகு 6 (ஆங்கிலேய ஆட்சிக்கு எதிரான தொடக்ககால கிளர்ச்சிகள்)',
+      pyqReference: 'TNPSC Group 2 & Group 4 Most Important Unit 8 PYQ!',
+      examPointersTa: [
+        'மருது சகோதரர்களின் தலைமையிடம் சிறுவயல்; 1801 அக்டோபர் 24-ல் திருப்பத்தூர் கோட்டையில் தூக்கிலிடப்பட்டனர்.',
+        'சின்ன மருது "சிவகங்கைச் சிங்கம்" என்று போற்றப்பட்டார்.'
+      ]
+    },
+    topTrendingTags: ['MarudhuBrothers', 'Unit8', 'TNPSCHistory', 'TNPSCGroup4', 'Shorts']
+  },
+  {
+    id: 'tnpsc-science-ph-blood',
+    subject: 'science',
+    subjectLabel: 'பொது அறிவியல் (Chemistry)',
+    subjectColor: '#06B6D4',
+    syllabusUnit: 'Unit 1: Acids, Bases & Human Body pH',
+    questionTa: 'ஆரோக்கியமான மனிதனின் இரத்தத்தின் சராசரி pH மதிப்பு என்ன?',
+    options: [
+      { key: 'A', text: '6.4 - 6.8' },
+      { key: 'B', text: '7.35 - 7.45' },
+      { key: 'C', text: '5.5 - 6.0' },
+      { key: 'D', text: '8.2 - 8.5' }
+    ],
+    correctKey: 'B',
+    explanationTa: 'மனித இரத்தம் சற்று காரத்தன்மை கொண்டது; இதன் pH மதிப்பு 7.35 முதல் 7.45 (சராசரி 7.4).',
+    verifiedData: {
+      who: 'மனித உடலியல் & S.P.L. சாரன்சன் pH அளவுகோல்',
+      when: 'இரத்த pH: 7.35 – 7.45 | வயிற்று அமிலம்: 1.5 – 2.0',
+      whichBook: '10-ம் வகுப்பு அறிவியல், அலகு 10 (வேதிவினைகளின் வகைகள்)',
+      pyqReference: 'TNPSC Group 4 & Forest Watcher Direct Science PYQ!',
+      examPointersTa: [
+        'தூய நீரின் pH = 7 (நடுநிலை); 7-க்குக் குறைவு அமிலம்; 7-க்கு மேல் காரம்.',
+        'மழை நீரின் pH மதிப்பு 5.6-க்கு கீழ் சென்றால் அது அமில மழை எனப்படும்.'
+      ]
+    },
+    topTrendingTags: ['GeneralScience', 'BloodPH', 'TNPSCGroup4', 'SamacheerScience', 'Shorts']
+  },
+  {
+    id: 'tnpsc-unit9-tidel-park-year',
+    subject: 'economy',
+    subjectLabel: 'தமிழக வளர்ச்சி (Unit 9)',
+    subjectColor: '#F59E0B',
+    syllabusUnit: 'Unit 9: IT Growth & E-Governance in TN',
+    questionTa: 'சென்னை தரமணியில் ஆசியாவின் முதல் மிகப்பெரிய டைடல் பார்க் (TIDEL Park) எந்த ஆண்டு தொடங்கப்பட்டது?',
+    options: [
+      { key: 'A', text: '1995' },
+      { key: 'B', text: '2000' },
+      { key: 'C', text: '2004' },
+      { key: 'D', text: '2008' }
+    ],
+    correctKey: 'B',
+    explanationTa: 'சென்னை தரமணியில் டைடல் பார்க் (TIDEL Park) 2000 ஆம் ஆண்டு ஜூலை 4-ம் தேதி திறக்கப்பட்டது.',
+    verifiedData: {
+      who: 'TIDCO & ELCOT கூட்டு முயற்சியில் தரமணி TIDEL Park',
+      when: '2000 ஜூலை 4',
+      whichBook: '11-ம் வகுப்பு பொருளியல் & Unit 9 தமிழ்நாடு வளர்ச்சி நிர்வாகம்',
+      pyqReference: 'TNPSC Group 2 & Group 4 Unit 9 Repeated PYQ!',
+      examPointersTa: [
+        'தமிழ்நாடு தகவல் தொழில்நுட்ப ஏற்றுமதியில் இந்தியாவின் முன்னணி மாநிலங்களில் ஒன்றாக விளங்க டைடல் பார்க் அடித்தளமிட்டது.',
+        'மதுரை, திருச்சி, கோவை, சேலம், விழுப்புரம் ஆகிய இடங்களிலும் மினி டைடல் பார்க்குகள் விரிவுபடுத்தப்பட்டுள்ளன.'
+      ]
+    },
+    topTrendingTags: ['TIDELPark', 'Unit9', 'TamilNaduEconomy', 'TNPSCGroup4', 'Shorts']
+  },
+  {
+    id: 'tnpsc-polity-voting-age-61',
+    subject: 'polity',
+    subjectLabel: 'அரசியலமைப்புத் திருத்தங்கள்',
+    subjectColor: '#2563EB',
+    syllabusUnit: 'Unit 5: Election Commission & Amendments',
+    questionTa: 'வாக்களிக்கும் வயதை 21-லிருந்து 18 ஆகக் குறைத்த அரசியலமைப்பு சட்டத்திருத்தம் எது?',
+    options: [
+      { key: 'A', text: '42-வது திருத்தம்' },
+      { key: 'B', text: '44-வது திருத்தம்' },
+      { key: 'C', text: '61-வது திருத்தம்' },
+      { key: 'D', text: '73-வது திருத்தம்' }
+    ],
+    correctKey: 'C',
+    explanationTa: '1988-ன் 61-வது அரசியலமைப்பு சட்டத்திருத்தம் (1989 அமல்) மூலம் வாக்குரிமை வயது 21-லிருந்து 18 ஆனது.',
+    verifiedData: {
+      who: 'இந்திய அரசியலமைப்பு சட்டப்பிரிவு 326 திருத்தம்',
+      when: '1988 (61-வது திருத்தம்; 1989 மார்ச் 28 முதல் அமல்)',
+      whichBook: '9-ம் & 10-ம் வகுப்பு சமச்சீர் குடிமையியல்',
+      pyqReference: 'TNPSC Group 4 (2018, 2022, 2024) Super Repeated PYQ!',
+      examPointersTa: [
+        'இந்திய தேர்தல் ஆணையம் பற்றிய சட்டப்பிரிவு 324; ஜனவரி 25 தேசிய வாக்காளர் தினம்.',
+        'தற்போது பிரிவு 326-ன் கீழ் 18 வயது நிரம்பிய அனைத்து இந்திய குடிமக்களுக்கும் வாக்குரிமை உண்டு.'
+      ]
+    },
+    topTrendingTags: ['61stAmendment', 'VotingAge', 'IndianPolity', 'TNPSCGroup4', 'Shorts']
+  },
+  {
+    id: 'tnpsc-unit8-temple-entry-madurai',
+    subject: 'tamil-history',
+    subjectLabel: 'சமூக சீர்திருத்தம் (Unit 8)',
+    subjectColor: '#8B5CF6',
+    syllabusUnit: 'Unit 8: Social Transformation in Tamil Nadu',
+    questionTa: 'மதுரை மீனாட்சி அம்மன் ஆலய நுழைவுப் போராட்டம் (1939) யாருடைய தலைமையில் நடைபெற்றது?',
+    options: [
+      { key: 'A', text: 'ஏ. வைத்தியநாத ஐயர் & கக்கன்' },
+      { key: 'B', text: 'வ.உ.சி & சுப்பிரமணிய சிவா' },
+      { key: 'C', text: 'ரெட்டைமலை சீனிவாசன்' },
+      { key: 'D', text: 'ம.பொ.சிவஞானம்' }
+    ],
+    correctKey: 'A',
+    explanationTa: '1939 ஜூலை 8-ல் ஏ. வைத்தியநாத ஐயர் & பசும்பொன் முத்துராமலிங்கத் தேவர் ஆதரவுடன் மதுரை ஆலய நுழைவு நடந்தது.',
+    verifiedData: {
+      who: 'ஏ. வைத்தியநாத ஐயர், கக்கன், பசும்பொன் முத்துராமலிங்கத் தேவர்',
+      when: '1939 ஜூலை 8',
+      whichBook: '10-ம் வகுப்பு வரலாறு, அலகு 10 (தமிழ்நாட்டில் சமூக மாற்றங்கள்)',
+      pyqReference: 'TNPSC Group 2 & Group 4 Direct Social Reform PYQ!',
+      examPointersTa: [
+        'பசும்பொன் முத்துராமலிங்கத் தேவர் ஆலய நுழைவுக்குப் பாதுகாப்பு வழங்கி முக்கியப் பங்காற்றினார்.',
+        'இதைத் தொடர்ந்து மதராஸ் மாகாணத்தில் 1939 ஆலய நுழைவு அங்கீகாரச் சட்டம் இயற்றப்பட்டது.'
+      ]
+    },
+    topTrendingTags: ['MaduraiTempleEntry', 'Unit8', 'SocialReformTN', 'TNPSCGroup4', 'Shorts']
   }
 ];
 
@@ -613,31 +829,27 @@ export function getQuizQuestionById(id) {
 
 /**
  * Returns the exact quiz question for the designated broadcast slot.
- * Ensures Morning Question (07:30 AM) and Morning Explanation (10:30 AM) share the same question!
- * Ensures Evening Question (06:30 PM) and Evening Explanation (09:00 PM) share the same question!
- * Guarantees zero question collisions and filters out recently published questions!
+ * Strictly filters out questions published in the active deduplication window and returns
+ * null when all catalog questions are exhausted so pipelines can generate fresh questions or skip.
  *
  * @param {string} slot - Broadcast slot name
  * @param {string|null} [dateStr=null] - Date in YYYY-MM-DD
  * @param {Set<string>} [recentlyUsed=new Set()] - Set of question IDs already published recently
  */
-export function getQuizQuestionForSlot(slot = 'quiz-morning-q', dateStr = null, recentlyUsed = new Set()) {
+export function getQuizQuestionForSlot(slot = 'quiz-challenge', dateStr = null, recentlyUsed = new Set()) {
   const d = dateStr ? new Date(dateStr) : new Date();
   const dayOfYear = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / (1000 * 60 * 60 * 24));
 
-  // Filter out any questions published in the past 30 days
-  let pool = TNPSC_QUIZ_BANK.filter(q => !recentlyUsed.has(q.id));
+  const pool = TNPSC_QUIZ_BANK.filter(q => !recentlyUsed.has(q.id));
   if (pool.length === 0) {
-    // If all questions were published in the window, reset pool to prevent runtime errors
-    pool = TNPSC_QUIZ_BANK;
+    return null;
   }
 
-  const isMorning = slot.includes('morning');
-  const slotOffset = isMorning ? 0 : 1;
-  const index = (dayOfYear * 2 + slotOffset) % pool.length;
+  const slotOffset = slot.includes('evening') ? 1 : 0;
+  const index = (dayOfYear + slotOffset) % pool.length;
   return pool[index];
 }
 
 export function getTodayQuizQuestion(dateStr = null) {
-  return getQuizQuestionForSlot('quiz-morning-q', dateStr);
+  return getQuizQuestionForSlot('quiz-challenge', dateStr);
 }

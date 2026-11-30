@@ -2,16 +2,11 @@ name: VizhiTN Autonomous Growth Reels & Shorts Bot
 
 on:
   schedule:
-    # 07:06 UTC = 12:36 PM IST (Pillar A: Live Verified 3-Fact TN Current Affairs; offset off :00)
-    - cron: '6 7 * * *'
-    # 10:36 UTC = 04:06 PM IST (Pillar D1: Live Verified TN Govt & Fresher Job Alert; offset off :30)
-    - cron: '36 10 * * *'
-    # 11:15 UTC = 04:45 PM IST (Pillar B: 5-Second TNPSC Maths Shortcut Trick)
-    - cron: '15 11 * * *'
-    # 11:45 UTC = 05:15 PM IST (Pillar C: Podhu Tamil Literature & Grammar Code)
-    - cron: '45 11 * * *'
-    # 12:15 UTC = 05:45 PM IST Tue/Thu/Sat (Pillar D2: TN Govt Welfare Scheme Guide)
-    - cron: '15 12 * * 2,4,6'
+    # Throttled to max 2 Growth Reels/day (rotating pillars) to preserve YouTube & Instagram reach
+    # 02:05 UTC = 07:35 AM IST (Mon/Wed/Fri/Sun: Current Affairs; Tue/Thu/Sat: Welfare Scheme Guide)
+    - cron: '5 2 * * *'
+    # 13:00 UTC = 06:30 PM IST (Mon/Thu: Maths Shortcut; Tue/Fri: Podhu Tamil Shortcut; Wed/Sat: Live Job; Sun: Current Affairs Meta)
+    - cron: '0 13 * * *'
 
   workflow_dispatch:
     inputs:
@@ -101,37 +96,29 @@ jobs:
           DOW_IST=$(TZ='Asia/Kolkata' date +%u)
 
           TARGET_PILLAR="$MANUAL_PILLAR"
-          YT_MODE="--meta-only"
+          YT_MODE=""
 
           if [ -n "$SCHEDULE" ]; then
-            if [ "$SCHEDULE" = "6 7 * * *" ]; then
-              TARGET_PILLAR="current-affairs"
-              if [ "$DOW_IST" = "1" ] || [ "$DOW_IST" = "3" ] || [ "$DOW_IST" = "5" ] || [ "$DOW_IST" = "7" ]; then
-                YT_MODE=""
+            if [ "$SCHEDULE" = "5 2 * * *" ]; then
+              if [ "$DOW_IST" = "2" ] || [ "$DOW_IST" = "4" ] || [ "$DOW_IST" = "6" ]; then
+                TARGET_PILLAR="scheme-guide"
+              else
+                TARGET_PILLAR="current-affairs"
               fi
-            elif [ "$SCHEDULE" = "36 10 * * *" ]; then
-              TARGET_PILLAR="live-job"
-              if [ "$DOW_IST" = "1" ] || [ "$DOW_IST" = "3" ] || [ "$DOW_IST" = "5" ]; then
-                YT_MODE=""
-              fi
-            elif [ "$SCHEDULE" = "15 11 * * *" ]; then
-              TARGET_PILLAR="maths-shortcut"
-              if [ "$DOW_IST" = "2" ] || [ "$DOW_IST" = "6" ]; then
-                YT_MODE=""
-              fi
-            elif [ "$SCHEDULE" = "45 11 * * *" ]; then
-              TARGET_PILLAR="tamil-shortcut"
-              if [ "$DOW_IST" = "4" ] || [ "$DOW_IST" = "7" ]; then
-                YT_MODE=""
-              fi
-            elif [ "$SCHEDULE" = "15 12 * * 2,4,6" ]; then
-              TARGET_PILLAR="scheme-guide"
-              if [ "$DOW_IST" = "2" ] || [ "$DOW_IST" = "4" ]; then
-                YT_MODE=""
+            elif [ "$SCHEDULE" = "0 13 * * *" ]; then
+              if [ "$DOW_IST" = "1" ] || [ "$DOW_IST" = "4" ]; then
+                TARGET_PILLAR="maths-shortcut"
+              elif [ "$DOW_IST" = "2" ] || [ "$DOW_IST" = "5" ]; then
+                TARGET_PILLAR="tamil-shortcut"
+              elif [ "$DOW_IST" = "3" ] || [ "$DOW_IST" = "6" ]; then
+                TARGET_PILLAR="live-job"
+              else
+                TARGET_PILLAR="maths-shortcut"
+                YT_MODE="--meta-only"
               fi
             fi
-          elif [ "${{ github.event.inputs.meta_only }}" != "true" ]; then
-            YT_MODE=""
+          elif [ "${{ github.event.inputs.meta_only }}" = "true" ]; then
+            YT_MODE="--meta-only"
           fi
 
           echo "[GROWTH BOT] Pillar=$TARGET_PILLAR | Flags=$YT_MODE $DRY_FLAG | DOW_IST=$DOW_IST"

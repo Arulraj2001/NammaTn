@@ -49,6 +49,7 @@ async function handleSlot(format, isDryRun, force) {
   const isPillarShort = [
     'civic-alert',
     'emergency-alert',
+    'quiz-challenge',
     'quiz-morning-q',
     'quiz-morning-a',
     'quiz-evening-q',
@@ -77,23 +78,20 @@ async function handleSlot(format, isDryRun, force) {
   }
 
   const scriptMap = {
-    // 1. 07:00 AM IST — Statewide Civic Lifeline Alert (Power Cuts & School Holidays + WhatsApp Channel Sync)
+    // 1. 07:03 AM IST — Statewide Civic Lifeline Alert (Fresh <24h Power Cuts & Holidays only)
     'civic-alert': { script: 'scripts/youtube/pipelines/generate-civic-alert.mjs', extraArgs: [] },
     'emergency-alert': { script: 'scripts/youtube/pipelines/generate-civic-alert.mjs', extraArgs: [] },
 
-    // 2. 07:30 AM IST — TNPSC One-Mark Sure Shot Part 1 (Morning Question, Unanswered Challenge, Comment-Driven)
+    // 2. 12:30 PM IST — Unified Interactive TNPSC 1-Mark Challenge + Countdown + Reveal (22-26s)
+    'quiz-challenge': { script: 'scripts/youtube/pipelines/generate-quiz-shorts.mjs', extraArgs: ['--slot=quiz-challenge', '--mode=combined'] },
+    'quiz-shorts': { script: 'scripts/youtube/pipelines/generate-quiz-shorts.mjs', extraArgs: ['--slot=quiz-challenge', '--mode=combined'] },
+
+    // Legacy split slots (kept only for manual workflow_dispatch runs)
     'quiz-morning-q': { script: 'scripts/youtube/pipelines/generate-quiz-shorts.mjs', extraArgs: ['--slot=quiz-morning-q', '--mode=question'] },
     'quiz-morning': { script: 'scripts/youtube/pipelines/generate-quiz-shorts.mjs', extraArgs: ['--slot=quiz-morning-q', '--mode=question'] },
-    'quiz-shorts': { script: 'scripts/youtube/pipelines/generate-quiz-shorts.mjs', extraArgs: ['--slot=quiz-morning-q', '--mode=question'] },
-
-    // 3. 10:30 AM IST — TNPSC Samacheer Masterclass (Morning Deep Explanation: Who, When, Book, PYQ)
     'quiz-morning-a': { script: 'scripts/youtube/pipelines/generate-quiz-shorts.mjs', extraArgs: ['--slot=quiz-morning-a', '--mode=explanation'] },
-
-    // 4. 06:30 PM IST — TNPSC One-Mark Sure Shot Part 2 (Evening Question, Unanswered Challenge, Comment-Driven)
     'quiz-evening-q': { script: 'scripts/youtube/pipelines/generate-quiz-shorts.mjs', extraArgs: ['--slot=quiz-evening-q', '--mode=question'] },
     'quiz-evening': { script: 'scripts/youtube/pipelines/generate-quiz-shorts.mjs', extraArgs: ['--slot=quiz-evening-q', '--mode=question'] },
-
-    // 5. 09:00 PM IST — TNPSC Samacheer Masterclass (Evening Deep Explanation: Who, When, Book, PYQ)
     'quiz-evening-a': { script: 'scripts/youtube/pipelines/generate-quiz-shorts.mjs', extraArgs: ['--slot=quiz-evening-a', '--mode=explanation'] },
 
     // Other supported pipelines

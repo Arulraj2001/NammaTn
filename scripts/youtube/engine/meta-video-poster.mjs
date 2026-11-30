@@ -39,27 +39,33 @@ function stripHtml(str = '') {
 export function formatSafeInstaCaption(rawCaption = '', title = '') {
   let clean = stripHtml(rawCaption)
     .replace(/subscribe/gi, 'Follow')
-    .replace(/சப்ஸ்கிரைப்/g, 'ஃபாலோ');
+    .replace(/சப்ஸ்கிரைப்/g, 'ஃபாலோ')
+    // Strip boilerplate prefix so the real topic/question lands above IG's 125-char fold
+    .replace(/^TNPSC\s+(?:One-Mark Sure Shot Series|Samacheer Kalvi Masterclass Notes)\s*\|\s*[^🎯\n]+/i, '')
+    .trim();
 
   // Extract up to 6 hashtags
   const hashtags = (clean.match(/#[\w\u0B80-\u0BFF]+/g) || []).slice(0, 6);
 
   // Remove existing URLs and hashtags from body
-  clean = clean.replace(/https?:\/\/\S+/gi, '').replace(/#[\w\u0B80-\u0BFF]+/g, '').trim();
+  clean = clean.replace(/https?:\/\/\S+/g, '').replace(/#[\w\u0B80-\u0BFF]+/g, '').trim();
 
-  // Clamp body if needed
-  if (clean.length > 350) {
-    clean = clean.slice(0, 340).trim() + '...';
-  }
+  const cleanTitle = stripHtml(title).replace(/#Shorts/gi, '').replace(/\s+/g, ' ').trim();
+  const bodyText = cleanTitle && clean && !clean.startsWith(cleanTitle.slice(0, 18))
+    ? `${cleanTitle}\n\n${clean}`
+    : (clean || cleanTitle);
+
+  const clampedBody = bodyText.length > 420
+    ? bodyText.slice(0, 415).trim() + '...'
+    : bodyText;
 
   const parts = [
-    clean || title,
+    clampedBody,
     '',
-    '💬 உங்கள் கருத்து என்ன? கமெண்டில் சொல்லுங்கள் 👇',
-    '📌 தொடர் வீடியோக்கள் & முழு விவரங்களுக்கு Bio லிங்கை பார்க்கவும் ↗️',
-    '👉 தமிழ்நாடு முக்கிய தகவல்களுக்கு @vizhi_tn பக்கத்தை Follow செய்யுங்கள்!',
+    '💬 உங்கள் விடை / கருத்து என்ன? கமெண்டில் சொல்லுங்கள் 👇',
+    '🔖 ரிவிஷனுக்கு Save பண்ணி வச்சுக்கோங்க! @vizhi_tn',
     '',
-    hashtags.length > 0 ? hashtags.join(' ') : '#VizhiTN #TamilNadu #TamilReels #ReelsIndia #Shorts'
+    hashtags.length > 0 ? hashtags.join(' ') : '#VizhiTN #TNPSCGroup4 #TamilNadu #TamilReels'
   ].filter(Boolean);
 
   const res = parts.join('\n');
@@ -198,18 +204,20 @@ export async function crossPostVideoToMetaSocials({
       console.log(`[META FB SUCCESS] Facebook Video Published! Video ID: ${fbData.id}`);
       results.facebook = fbData;
 
-      // Attach high-converting custom thumbnail cover to Facebook video
-      if (fbData.id && publicCoverUrl) {
+      // Attach high-converting custom thumbnail cover to Facebook video (multipart `source` required by Graph API v21)
+      if (fbData.id && thumbnailFilePath && fs.existsSync(thumbnailFilePath)) {
         try {
           console.log(`[META FB] Setting preferred custom cover thumbnail on video ${fbData.id}...`);
+          const form = new FormData();
+          const thumbBuf = fs.readFileSync(thumbnailFilePath);
+          const ext = thumbnailFilePath.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg';
+          form.append('source', new Blob([thumbBuf], { type: ext }), path.basename(thumbnailFilePath));
+          form.append('is_preferred', 'true');
+          form.append('access_token', activePageToken);
+
           const thumbRes = await fetch(`${GRAPH_API_BASE}/${fbData.id}/thumbnails`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              thumbnail_url: publicCoverUrl,
-              is_preferred: true,
-              access_token: activePageToken
-            })
+            body: form
           });
           const thumbData = await thumbRes.json();
           if (thumbData.success || thumbData.id) {
