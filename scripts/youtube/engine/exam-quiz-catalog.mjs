@@ -820,6 +820,549 @@ export const TNPSC_QUIZ_BANK = [
       ]
     },
     topTrendingTags: ['MaduraiTempleEntry', 'Unit8', 'SocialReformTN', 'TNPSCGroup4', 'Shorts']
+  },
+  // ── UNIT 9: TAMIL NADU GOVERNMENT SCHEMES AS EXAM MCQs ──────────────
+  {
+    id: 'tnpsc-unit9-makkalai-thedi-maruthuvam',
+    subject: 'unit9-schemes',
+    subjectLabel: 'தமிழக அரசுத் திட்டங்கள் (Unit 9)',
+    subjectColor: '#10B981',
+    syllabusUnit: 'Unit 9: Development Administration in Tamil Nadu',
+    questionTa: '"மக்களைத் தேடி மருத்துவம்" திட்டம் ஆகஸ்ட் 5, 2021 அன்று முதலில் எந்த மாவட்டத்தில் தொடங்கப்பட்டது?',
+    options: [
+      { key: 'A', text: 'கிருஷ்ணகிரி (சாமனப்பள்ளி)' },
+      { key: 'B', text: 'மதுரை (ஆதிமூலம்)' },
+      { key: 'C', text: 'காஞ்சிபுரம்' },
+      { key: 'D', text: 'வேலூர்' }
+    ],
+    correctKey: 'A',
+    explanationTa: 'ஆகஸ்ட் 5, 2021 அன்று கிருஷ்ணகிரி மாவட்டம் சூளகிரி ஒன்றியம் சாமனப்பள்ளி கிராமத்தில் மக்களைத் தேடி மருத்துவம் தொடங்கப்பட்டது.',
+    verifiedData: {
+      who: 'தமிழ்நாடு அரசு (மக்கள் நல்வாழ்வு மற்றும் குடும்ப நலத்துறை)',
+      when: '2021 ஆகஸ்ட் 5 (சாமனப்பள்ளி, கிருஷ்ணகிரி)',
+      whichBook: 'TNPSC Unit 9: தமிழ்நாடு வளர்ச்சி நிர்வாகம் & சுகாதாரத் திட்டங்கள்',
+      pyqReference: 'TNPSC Group 2 & Group 4 Unit 9 Expected Scheme MCQ!',
+      examPointersTa: [
+        'தொற்றா நோய்களுக்கான (சர்க்கரை நோய், ரத்த அழுத்தம்) மருந்துகள் வீடு தேடி வழங்கப்படுகின்றன.',
+        'இத்திட்டம் ஐ.நா.வின் (UN Interagency Task Force Award) சர்வதேச விருது பெற்றது!'
+      ]
+    },
+    topTrendingTags: ['MakkalaiThediMaruthuvam', 'TNPSCUnit9', 'TNSchemes', 'TNPSCGroup4', 'Shorts']
+  },
+  {
+    id: 'tnpsc-unit9-magalir-urimai-thittam',
+    subject: 'unit9-schemes',
+    subjectLabel: 'தமிழக அரசுத் திட்டங்கள் (Unit 9)',
+    subjectColor: '#10B981',
+    syllabusUnit: 'Unit 9: Social Welfare & Women Empowerment',
+    questionTa: 'மாதம் ₹1,000 வழங்கும் "கலைஞர் மகளிர் உரிமைத் திட்டம்" செப்டம்பர் 15, 2023 அன்று எங்கு தொடங்கப்பட்டது?',
+    options: [
+      { key: 'A', text: 'சென்னை' },
+      { key: 'B', text: 'காஞ்சிபுரம்' },
+      { key: 'C', text: 'மதுரை' },
+      { key: 'D', text: 'திருச்சி' }
+    ],
+    correctKey: 'B',
+    explanationTa: 'அறிஞர் அண்ணா பிறந்தநாளான செப்டம்பர் 15, 2023 அன்று காஞ்சிபுரத்தில் கலைஞர் மகளிர் உரிமைத் திட்டம் தொடங்கப்பட்டது.',
+    verifiedData: {
+      who: 'தமிழ்நாடு அரசு (சமூக நலன் & சிறப்புத் திட்ட செயலாக்கத் துறை)',
+      when: '2023 செப்டம்பர் 15 (காஞ்சிபுரம் — அண்ணா பிறந்தநாள்)',
+      whichBook: 'TNPSC Unit 9: தமிழ்நாடு சமூக நலத் திட்டங்கள்',
+      pyqReference: 'TNPSC Group 4 & Group 2 Unit 9 Current Schemes MCQ!',
+      examPointersTa: [
+        'குடும்பத் தலைவிகளின் வங்கிக் கணக்கில் மாதம் ₹1,000 நேரடியாக வரவு வைக்கப்படுகிறது.',
+        'அறிஞர் அண்ணா பிறந்த ஊரான காஞ்சிபுரத்தில் இத்திட்டம் தொடங்கி வைக்கப்பட்டது.'
+      ]
+    },
+    topTrendingTags: ['KalaignarMagalirUrimai', 'TNPSCUnit9', 'TNSchemes', 'TNPSCGroup2', 'Shorts']
+  },
+  {
+    id: 'tnpsc-unit9-pudhumai-penn-2022',
+    subject: 'unit9-schemes',
+    subjectLabel: 'தமிழக அரசுத் திட்டங்கள் (Unit 9)',
+    subjectColor: '#10B981',
+    syllabusUnit: 'Unit 9: Education & Social Justice Schemes',
+    questionTa: 'கல்லூரி மாணவிகளுக்கு மாதம் ₹1,000 வழங்கும் "புதுமைப் பெண் திட்டம்" எந்தப் பெயரில் 2022-ல் தொடங்கப்பட்டது?',
+    options: [
+      { key: 'A', text: 'டாக்டர் முத்துலட்சுமி ரெட்டி திட்டம்' },
+      { key: 'B', text: 'மூவலூர் இராமாமிர்தம் அம்மையார் உயர்கல்வி உறுதித் திட்டம்' },
+      { key: 'C', text: 'அஞ்சுகம் அம்மையார் திட்டம்' },
+      { key: 'D', text: 'தர்மாம்பாள் அம்மையார் திட்டம்' }
+    ],
+    correctKey: 'B',
+    explanationTa: 'செப்டம்பர் 5, 2022-ல் சென்னையில் மூவலூர் இராமாமிர்தம் அம்மையார் உயர்கல்வி உறுதித் திட்டம் (புதுமைப் பெண்) தொடங்கப்பட்டது.',
+    verifiedData: {
+      who: 'சமூக நலன் மற்றும் மகளிர் உரிமைத் துறை',
+      when: '2022 செப்டம்பர் 5 (பாரதி மகளிர் கல்லூரி, சென்னை)',
+      whichBook: '10-ம் வகுப்பு சமூக அறிவியல் + TNPSC Unit 9 கொள்கை விளக்கக் குறிப்பு',
+      pyqReference: 'TNPSC Group 1 / Group 2 / Group 4 Frequently Asked Scheme MCQ!',
+      examPointersTa: [
+        '6 முதல் 12-ம் வகுப்பு வரை அரசுப் பள்ளியில் படித்த கல்லூரி மாணவிகளுக்கு மாதம் ₹1,000.',
+        'ஆசிரியர் தினமான செப்டம்பர் 5 அன்று சென்னையில் தொடங்கப்பட்டது (தற்போது அரசு உதவி பெறும் பள்ளிகளுக்கும் விரிவாக்கம்).'
+      ]
+    },
+    topTrendingTags: ['PudhumaiPenn', 'TNPSCUnit9', 'MoovalurRamamirtham', 'TNPSCGroup4', 'Shorts']
+  },
+  {
+    id: 'tnpsc-unit9-tamil-pudhalvan-2024',
+    subject: 'unit9-schemes',
+    subjectLabel: 'தமிழக அரசுத் திட்டங்கள் (Unit 9)',
+    subjectColor: '#10B981',
+    syllabusUnit: 'Unit 9: Higher Education & Youth Welfare',
+    questionTa: 'கல்லூரி மாணவர்களுக்கு மாதம் ₹1,000 வழங்கும் "தமிழ்ப் புதல்வன் திட்டம்" ஆகஸ்ட் 9, 2024 அன்று எங்கு தொடங்கப்பட்டது?',
+    options: [
+      { key: 'A', text: 'கோயம்புத்தூர்' },
+      { key: 'B', text: 'சேலம்' },
+      { key: 'C', text: 'சென்னை' },
+      { key: 'D', text: 'மதுரை' }
+    ],
+    correctKey: 'A',
+    explanationTa: 'ஆகஸ்ட் 9, 2024 அன்று கோயம்புத்தூர் அரசு கலைக் கல்லூரியில் தமிழ்ப் புதல்வன் திட்டம் தொடங்கப்பட்டது.',
+    verifiedData: {
+      who: 'தமிழ்நாடு அரசு (உயர்கல்வி & சிறப்புத் திட்ட செயலாக்கத் துறை)',
+      when: '2024 ஆகஸ்ட் 9 (கோயம்புத்தூர்)',
+      whichBook: 'TNPSC Unit 9: தமிழ்நாடு பட்ஜெட் 2024-25 & நலத்திட்டங்கள்',
+      pyqReference: 'TNPSC Group 2 / Group 4 New Launch Unit 9 Exam Question!',
+      examPointersTa: [
+        '6 முதல் 12-ம் வகுப்பு வரை அரசுப் பள்ளி / அரசு உதவி பெறும் தமிழ் வழி மாணவர்களுக்கு மாதம் ₹1,000.',
+        'புதுமைப் பெண் திட்டம் (2022 சென்னை) போல மாணவர்களுக்காக தமிழ்ப் புதல்வன் (2024 கோவை) தொடங்கப்பட்டது.'
+      ]
+    },
+    topTrendingTags: ['TamilPudhalvan', 'TNPSCUnit9', 'TNSchemes2024', 'TNPSCGroup4', 'Shorts']
+  },
+  {
+    id: 'tnpsc-unit9-kalai-unavu-madurai',
+    subject: 'unit9-schemes',
+    subjectLabel: 'தமிழக அரசுத் திட்டங்கள் (Unit 9)',
+    subjectColor: '#10B981',
+    syllabusUnit: 'Unit 9: Nutrition & School Education in TN',
+    questionTa: '1 முதல் 5-ம் வகுப்பு அரசுப் பள்ளி மாணவர்களுக்கான "முதலமைச்சரின் காலை உணவுத் திட்டம்" முதலில் எங்கு தொடங்கப்பட்டது?',
+    options: [
+      { key: 'A', text: 'திருவண்ணாமலை' },
+      { key: 'B', text: 'மதுரை (ஆதிமூலம் மாநகராட்சிப் பள்ளி)' },
+      { key: 'C', text: 'நாகப்பட்டினம் (திருக்குவளை)' },
+      { key: 'D', text: 'தஞ்சாவூர்' }
+    ],
+    correctKey: 'B',
+    explanationTa: 'செப்டம்பர் 15, 2022 அன்று மதுரை ஆதிமூலம் மாநகராட்சிப் பள்ளியில் காலை உணவுத் திட்டம் தொடங்கப்பட்டது.',
+    verifiedData: {
+      who: 'தமிழ்நாடு அரசு (சமூக நலன் & பள்ளிக்கல்வித் துறை)',
+      when: '2022 செப்டம்பர் 15 (மதுரை — மாநிலம் முழுவதும் 2023 ஆகஸ்ட் 25 திருக்குவளை விரிவாக்கம்)',
+      whichBook: 'TNPSC Unit 9: தமிழ்நாடு சத்துணவு & நலத்திட்ட வரலாறு',
+      pyqReference: 'TNPSC Group 2 & Group 4 Repeated Scheme Date & Venue Question!',
+      examPointersTa: [
+        'முதல் கட்டம்: செப் 15, 2022 மதுரையில் தொடக்கம்; திருக்குவளையில் (ஆக 25, 2023) அனைத்துப் பள்ளிகளுக்கும் விரிவாக்கம்.',
+        'மதிய உணவு (காமராஜர் 1956), சத்துணவு (எம்.ஜி.ஆர் 1982) வரிசையில் காலை உணவுத் திட்டம் முக்கிய மைல்கல்.'
+      ]
+    },
+    topTrendingTags: ['BreakfastSchemeTN', 'TNPSCUnit9', 'TNPSCGroup4', 'EducationTN', 'Shorts']
+  },
+  {
+    id: 'tnpsc-unit9-naan-mudhalvan-2022',
+    subject: 'unit9-schemes',
+    subjectLabel: 'தமிழக அரசுத் திட்டங்கள் (Unit 9)',
+    subjectColor: '#10B981',
+    syllabusUnit: 'Unit 9: Skill Development & Youth Employment',
+    questionTa: 'தமிழ்நாடு இளைஞர்களுக்குத் திறன் மேம்பாடு மற்றும் UPSC/SSC பயிற்சி வழங்கும் "நான் முதல்வன்" திட்டம் தொடங்கப்பட்ட தேதி?',
+    options: [
+      { key: 'A', text: '2022 மார்ச் 1' },
+      { key: 'B', text: '2023 ஜனவரி 26' },
+      { key: 'C', text: '2021 மே 7' },
+      { key: 'D', text: '2022 ஆகஸ்ட் 15' }
+    ],
+    correctKey: 'A',
+    explanationTa: 'மார்ச் 1, 2022 அன்று தமிழ்நாடு திறன் மேம்பாட்டுக் கழகம் மூலம் "நான் முதல்வன்" திட்டம் தொடங்கப்பட்டது.',
+    verifiedData: {
+      who: 'தமிழ்நாடு திறன் மேம்பாட்டுக் கழகம் (TNSDC)',
+      when: '2022 மார்ச் 1',
+      whichBook: 'TNPSC Unit 9: தமிழ்நாடு திறன் மேம்பாடு & மனிதவள மேம்பாடு',
+      pyqReference: 'TNPSC Group 2 & Group 4 Direct Unit 9 Question!',
+      examPointersTa: [
+        'பள்ளி, கல்லூரி மாணவர்களுக்கு தொழில்நுட்பத் திறன் & போட்டித் தேர்வு (UPSC/TNPSC/SSC) ஊக்கத்தொகை வழங்கப்படுகிறது.',
+        'இத்திட்டத்தின் கீழ் UPSC முதல்நிலைத் தேர்ச்சி பெறுபவர்களுக்கு ₹25,000 / ₹7,500 மாதாந்திர உதவித்தொகை.'
+      ]
+    },
+    topTrendingTags: ['NaanMudhalvan', 'TNPSCUnit9', 'SkillTN', 'TNPSCGroup4', 'Shorts']
+  },
+  {
+    id: 'tnpsc-unit9-illam-thedi-kalvi-2021',
+    subject: 'unit9-schemes',
+    subjectLabel: 'தமிழக அரசுத் திட்டங்கள் (Unit 9)',
+    subjectColor: '#10B981',
+    syllabusUnit: 'Unit 9: Literacy & School Education',
+    questionTa: 'கொரோனா கற்றல் இடைவெளியை நீக்க "இல்லம் தேடிக் கல்வி" திட்டம் 2021-ல் முதலில் எந்த மாவட்டத்தில் தொடங்கப்பட்டது?',
+    options: [
+      { key: 'A', text: 'விழுப்புரம் (முதலியார்குப்பம்)' },
+      { key: 'B', text: 'கடலூர்' },
+      { key: 'C', text: 'தர்மபுரி' },
+      { key: 'D', text: 'நாமக்கல்' }
+    ],
+    correctKey: 'A',
+    explanationTa: 'அக்டோபர் 27, 2021 அன்று விழுப்புரம் மாவட்டம் மரக்காணம் அருகே முதலியார்குப்பத்தில் இல்லம் தேடிக் கல்வி தொடங்கப்பட்டது.',
+    verifiedData: {
+      who: 'பள்ளிக்கல்வித் துறை, தமிழ்நாடு அரசு',
+      when: '2021 அக்டோபர் 27 (முதலியார்குப்பம், விழுப்புரம்)',
+      whichBook: 'TNPSC Unit 9: தமிழ்நாடு கல்வித் திட்டங்கள்',
+      pyqReference: 'TNPSC Group 1 & Group 2 Unit 9 Expected Question!',
+      examPointersTa: [
+        '1 முதல் 8-ம் வகுப்பு மாணவர்களுக்கு மாலை நேரங்களில் தன்னார்வலர்கள் மூலம் அடிப்படைக் கல்வி.',
+        'முதலில் 12 மாவட்டங்களில் சோதனை அடிப்படையில் தொடங்கி மாநிலம் முழுவதும் விரிவுபடுத்தப்பட்டது.'
+      ]
+    },
+    topTrendingTags: ['IllamThediKalvi', 'TNPSCUnit9', 'TNEducation', 'TNPSCGroup4', 'Shorts']
+  },
+  {
+    id: 'tnpsc-unit9-innuyir-kappom-2021',
+    subject: 'unit9-schemes',
+    subjectLabel: 'தமிழக அரசுத் திட்டங்கள் (Unit 9)',
+    subjectColor: '#10B981',
+    syllabusUnit: 'Unit 9: Health & Road Safety Governance',
+    questionTa: 'சாலை விபத்தில் சிக்கியவர்களுக்கு முதல் 48 மணி நேரம் இலவச சிகிச்சை அளிக்கும் "இன்னுயிர் காப்போம் - நம்மைக் காக்கும் 48" தொடங்கப்பட்ட இடம்?',
+    options: [
+      { key: 'A', text: 'மேல்மருவத்தூர் (செங்கல்பட்டு)' },
+      { key: 'B', text: 'தாம்பரம்' },
+      { key: 'C', text: 'கிருஷ்ணகிரி' },
+      { key: 'D', text: 'திண்டுக்கல்' }
+    ],
+    correctKey: 'A',
+    explanationTa: 'டிசம்பர் 18, 2021 அன்று செங்கல்பட்டு மாவட்டம் மேல்மருவத்தூரில் இன்னுயிர் காப்போம் 48 திட்டம் தொடங்கப்பட்டது.',
+    verifiedData: {
+      who: 'மக்கள் நல்வாழ்வுத் துறை, தமிழ்நாடு அரசு',
+      when: '2021 டிசம்பர் 18 (மேல்மருவத்தூர், செங்கல்பட்டு)',
+      whichBook: 'TNPSC Unit 9: தமிழ்நாடு சுகாதாரம் & சமூக பாதுகாப்புத் திட்டங்கள்',
+      pyqReference: 'TNPSC Group 2 & Police SI Important Welfare Question!',
+      examPointersTa: [
+        'சாலை விபத்து ஏற்பட்ட முதல் 48 மணி நேர அவசர சிகிச்சைக்கு ₹1 லட்சம் (உயர்த்தப்பட்டு ₹2 லட்சம் வரை) இலவசம்.',
+        'தற்போது முதலமைச்சரின் விரிவான மருத்துவக் காப்பீட்டுத் திட்டத்துடன் இணைக்கப்பட்டுள்ளது.'
+      ]
+    },
+    topTrendingTags: ['InnuyirKappom', 'TNPSCUnit9', 'TNSchemes', 'TNPSCGroup4', 'Shorts']
+  },
+  {
+    id: 'tnpsc-unit9-ungalai-thedi-ungal-ooril',
+    subject: 'unit9-schemes',
+    subjectLabel: 'தமிழக அரசுத் திட்டங்கள் (Unit 9)',
+    subjectColor: '#10B981',
+    syllabusUnit: 'Unit 9: E-Governance & District Administration',
+    questionTa: 'மாவட்ட ஆட்சியர்கள் மாதந்தோறும் ஒரு வட்டத்தில் தங்கி அரசின் சேவைகளைக் கள ஆய்வு செய்யும் தமிழ்நாடு அரசின் திட்டம் எது?',
+    options: [
+      { key: 'A', text: 'உங்களைத் தேடி, உங்கள் ஊரில்' },
+      { key: 'B', text: 'உங்கள் தொகுதியில் முதலமைச்சர்' },
+      { key: 'C', text: 'நமக்கு நாமே திட்டம்' },
+      { key: 'D', text: 'அண்ணா மறுமலர்ச்சித் திட்டம்' }
+    ],
+    correctKey: 'A',
+    explanationTa: 'ஜனவரி 2024-ல் தொடங்கப்பட்ட "உங்களைத் தேடி, உங்கள் ஊரில்" திட்டத்தில் மாவட்ட ஆட்சியர்கள் 24 மணி நேரம் வட்டத்தில் தங்கி ஆய்வு செய்கின்றனர்.',
+    verifiedData: {
+      who: 'தமிழ்நாடு அரசு (வருவாய் & மாவட்ட நிர்வாகம்)',
+      when: '2024 (மாதந்தோறும் 3-வது / 4-வது புதன்கிழமை)',
+      whichBook: 'TNPSC Unit 9: தமிழ்நாடு பொது நிர்வாகம் & மக்கள் குறைதீர் திட்டங்கள்',
+      pyqReference: 'TNPSC Group 2 / Group 4 Latest Governance MCQ!',
+      examPointersTa: [
+        'மாவட்ட ஆட்சியர் மற்றும் மாவட்ட அதிகாரிகள் 24 மணி நேரம் வட்டத்தில் தங்கி நலத்திட்டங்களை நேரடியாக ஆய்வு செய்வர்.',
+        '"உங்கள் தொகுதியில் முதலமைச்சர்" துறை 2021 மே மாதம் மனுக்களுக்கு 100 நாளில் தீர்வு காண உருவாக்கப்பட்டது.'
+      ]
+    },
+    topTrendingTags: ['UngalaiThediUngalOoril', 'TNPSCUnit9', 'TamilNaduAdmin', 'TNPSCGroup4', 'Shorts']
+  },
+  {
+    id: 'tnpsc-unit9-tn-planning-commission',
+    subject: 'unit9-schemes',
+    subjectLabel: 'தமிழக வளர்ச்சி நிர்வாகம் (Unit 9)',
+    subjectColor: '#10B981',
+    syllabusUnit: 'Unit 9: Planning & Economy of Tamil Nadu',
+    questionTa: 'தமிழ்நாடு மாநிலத் திட்டக் குழு (State Planning Commission) எந்த ஆண்டு உருவாக்கப்பட்டது?',
+    options: [
+      { key: 'A', text: '1971 மே 25' },
+      { key: 'B', text: '1950 மார்ச் 15' },
+      { key: 'C', text: '1991 ஜூலை 24' },
+      { key: 'D', text: '2015 ஜனவரி 1' }
+    ],
+    correctKey: 'A',
+    explanationTa: 'மே 25, 1971 அன்று தமிழ்நாடு மாநிலத் திட்டக் குழு உருவாக்கப்பட்டது; முதலமைச்சரே இதன் தலைவர் ஆவார்.',
+    verifiedData: {
+      who: 'தமிழ்நாடு முதலமைச்சர் (Ex-Officio தலைவர்)',
+      when: '1971 மே 25',
+      whichBook: '11-ம் வகுப்பு பொருளாதாரம் (தமிழ்நாடு பொருளாதாரம்) & Unit 9',
+      pyqReference: 'TNPSC Group 2 Prelims Repeated Polity/Unit 9 PYQ!',
+      examPointersTa: [
+        'மத்தியத் திட்டக் குழு = 1950 மார்ச் 15 | நிதி ஆயோக் = 2015 ஜனவரி 1.',
+        'மாநிலத் திட்டக் குழு தமிழ்நாட்டின் மனிதவள மேம்பாடு & ஐந்தாண்டு/வளர்ச்சி இலக்குகளைத் திட்டமிடுகிறது.'
+      ]
+    },
+    topTrendingTags: ['TNPlanningCommission', 'TNPSCUnit9', 'TamilNaduEconomy', 'TNPSCGroup2', 'Shorts']
+  },
+  // ── TNPSC GENERAL ENGLISH (100-MARK PART-B GRAMMAR & POETRY TRAPS) ────
+  {
+    id: 'tnpsc-geneng-question-tag-scarcely',
+    subject: 'general-english',
+    subjectLabel: 'TNPSC General English (Grammar)',
+    subjectColor: '#0EA5E9',
+    syllabusUnit: 'Part A Grammar: Question Tags',
+    questionTa: 'Select the right question tag: "She scarcely comes late, ______?"',
+    options: [
+      { key: 'A', text: "doesn't she?" },
+      { key: 'B', text: 'does she?' },
+      { key: 'C', text: "didn't she?" },
+      { key: 'D', text: 'is she?' }
+    ],
+    correctKey: 'B',
+    explanationTa: 'Scarcely, hardly, seldom, rarely போன்றவை எதிர்மறை (Negative) சொற்கள்; எனவே Positive Tag "does she?" மட்டுமே வரும்.',
+    verifiedData: {
+      who: 'Question Tag Negative-Word Rule (Part A Grammar)',
+      when: 'General English — Present Simple Tense Rule',
+      whichBook: '10th & 11th Samacheer English Textbook (Grammar: Question Tags)',
+      pyqReference: 'TNPSC Group 4 & Group 2 General English Repeated Trap!',
+      examPointersTa: [
+        'Hardly, scarcely, barely, seldom, rarely, never வந்தால் Statement Negative ஆகும் — Positive Tag மட்டுமே போட வேண்டும்!',
+        '"comes" Simple Present + singular "she" என்பதால் "does she?" சரியான விடை.'
+      ]
+    },
+    topTrendingTags: ['TNPSCGeneralEnglish', 'QuestionTags', 'EnglishGrammarTamil', 'TNPSCGroup4', 'Shorts']
+  },
+  {
+    id: 'tnpsc-geneng-uncountable-furniture',
+    subject: 'general-english',
+    subjectLabel: 'TNPSC General English (Error Spotting)',
+    subjectColor: '#0EA5E9',
+    syllabusUnit: 'Part A Grammar: Singular & Plural Nouns',
+    questionTa: 'Identify the grammatically CORRECT sentence (TNPSC Noun Trap):',
+    options: [
+      { key: 'A', text: 'The furnitures in the room are old.' },
+      { key: 'B', text: 'He gave me many advices.' },
+      { key: 'C', text: 'The luggage was kept on the platform.' },
+      { key: 'D', text: 'The sceneries of Ooty are charming.' }
+    ],
+    correctKey: 'C',
+    explanationTa: 'Furniture, luggage, advice, scenery, information ஆகியவை Uncountable Nouns — எப்போதும் "s" சேர்க்கக் கூடாது, Singular Verb வரும்.',
+    verifiedData: {
+      who: 'Uncountable Nouns Agreement Rule',
+      when: 'Part A Grammar: Error Detection & Concord',
+      whichBook: '10th & 12th Samacheer Kalvi English Grammar',
+      pyqReference: 'TNPSC Group 4 / VAO Error Spotting Standard PYQ!',
+      examPointersTa: [
+        'Furniture, luggage, baggage, advice, information, scenery, poetry — இவற்றின் பின் "-s" வராது!',
+        'எப்போதும் Singular Verb (is / was / has) மட்டுமே பயன்படுத்த வேண்டும்.'
+      ]
+    },
+    topTrendingTags: ['TNPSCGeneralEnglish', 'ErrorSpotting', 'GrammarTamil', 'TNPSCGroup4', 'Shorts']
+  },
+  {
+    id: 'tnpsc-geneng-british-american-fall',
+    subject: 'general-english',
+    subjectLabel: 'TNPSC General English (Vocabulary)',
+    subjectColor: '#0EA5E9',
+    syllabusUnit: 'Part A Vocabulary: British vs American English',
+    questionTa: 'Choose the exact American English word for British English "Autumn" & "Pavement":',
+    options: [
+      { key: 'A', text: 'Winter & Highway' },
+      { key: 'B', text: 'Fall & Sidewalk' },
+      { key: 'C', text: 'Spring & Track' },
+      { key: 'D', text: 'Rain & Roadway' }
+    ],
+    correctKey: 'B',
+    explanationTa: 'British English "Autumn" = American "Fall" | British "Pavement" = American "Sidewalk" (Lift = Elevator, Lorry = Truck).',
+    verifiedData: {
+      who: 'British English vs American English Pair',
+      when: 'Part A Vocabulary (Item 9)',
+      whichBook: '8th, 9th & 10th Samacheer English Vocabulary Section',
+      pyqReference: 'TNPSC Group 4 General English Sure-Shot 2-Mark Topic!',
+      examPointersTa: [
+        'Lift -> Elevator | Flat -> Apartment | Chemist -> Druggist | Sweets -> Candies | Biscuit -> Cookie.',
+        'Torch -> Flashlight | Tin -> Can | Tap -> Faucet | Holiday -> Vacation.'
+      ]
+    },
+    topTrendingTags: ['BritishVsAmericanEnglish', 'TNPSCGeneralEnglish', 'TNPSCGroup4', 'SamacheerEnglish', 'Shorts']
+  },
+  {
+    id: 'tnpsc-geneng-figure-speech-simile',
+    subject: 'general-english',
+    subjectLabel: 'TNPSC General English (Poetry)',
+    subjectColor: '#0EA5E9',
+    syllabusUnit: 'Part B Literature: Figures of Speech',
+    questionTa: 'Identify the Figure of Speech: "O my Luve is like a red, red rose"',
+    options: [
+      { key: 'A', text: 'Simile' },
+      { key: 'B', text: 'Metaphor' },
+      { key: 'C', text: 'Oxymoron' },
+      { key: 'D', text: 'Onomatopoeia' }
+    ],
+    correctKey: 'A',
+    explanationTa: '"like" அல்லது "as" என்ற சொல் வந்தால் அது Simile (உவமை அணி); "like/as" இல்லாமல் நேரடியாக ஒப்பிட்டால் Metaphor!',
+    verifiedData: {
+      who: 'Robert Burns ("A Red, Red Rose") — Simile',
+      when: 'Part B Poetry: Appreciating Figures of Speech',
+      whichBook: '9th & 10th Samacheer English Poetry Appreciation',
+      pyqReference: 'TNPSC Group 2 & Group 4 Every-Year Poetry Figure of Speech PYQ!',
+      examPointersTa: [
+        'Simile = Direct comparison using "like" or "as" (e.g., "brave as a lion").',
+        'Metaphor = Implied comparison without "like/as" (e.g., "He is a lion in battle").'
+      ]
+    },
+    topTrendingTags: ['FiguresOfSpeech', 'TNPSCGeneralEnglish', 'SimileVsMetaphor', 'TNPSCGroup4', 'Shorts']
+  },
+  {
+    id: 'tnpsc-geneng-prefix-irresponsible',
+    subject: 'general-english',
+    subjectLabel: 'TNPSC General English (Prefix)',
+    subjectColor: '#0EA5E9',
+    syllabusUnit: 'Part A Vocabulary: Prefix & Suffix',
+    questionTa: 'Which prefix forms the correct opposite for words starting with "r" (responsible, regular, rational)?',
+    options: [
+      { key: 'A', text: 'un-' },
+      { key: 'B', text: 'im-' },
+      { key: 'C', text: 'ir-' },
+      { key: 'D', text: 'dis-' }
+    ],
+    correctKey: 'C',
+    explanationTa: 'பொதுவாக "r" எழுத்தில் தொடங்கும் சொற்களுக்கு (regular, responsible, relevant) "ir-" Prefix வரும் (irregular, irresponsible)!',
+    verifiedData: {
+      who: 'Prefix Spelling Pattern Rule (Part A)',
+      when: 'General English Vocabulary (Item 4)',
+      whichBook: '8th, 9th & 10th Samacheer Kalvi English (Prefix/Suffix)',
+      pyqReference: 'TNPSC Group 4 Direct Prefix MCQ!',
+      examPointersTa: [
+        'r- words -> ir- (irregular, irrelevant) | l- words -> il- (illegal, illogical).',
+        'm/p- words -> im- (impossible, immortal, impatient).'
+      ]
+    },
+    topTrendingTags: ['PrefixSuffix', 'TNPSCGeneralEnglish', 'TNPSCGroup4', 'EnglishInTamil', 'Shorts']
+  },
+  // ── UNIT 8 THIRUKKURAL, POLITY SCHEDULES & SCIENCE TRAPS ─────────────
+  {
+    id: 'tnpsc-kural-porutpal-70',
+    subject: 'thirukkural',
+    subjectLabel: 'திருக்குறள் & Unit 8',
+    subjectColor: '#D97706',
+    syllabusUnit: 'Unit 8: Thirukkural Structure & Significance',
+    questionTa: 'திருக்குறளில் உள்ள மூன்று பால்களில் "பொருட்பாலில்" எத்தனை அதிகாரங்கள் உள்ளன?',
+    options: [
+      { key: 'A', text: '38 அதிகாரங்கள்' },
+      { key: 'B', text: '70 அதிகாரங்கள்' },
+      { key: 'C', text: '25 அதிகாரங்கள்' },
+      { key: 'D', text: '40 அதிகாரங்கள்' }
+    ],
+    correctKey: 'B',
+    explanationTa: 'அறத்துப்பால் 38, பொருட்பால் 70, இன்பத்துப்பால் 25 என மொத்தம் 133 அதிகாரங்கள் (1330 குறட்பாக்கள்) உள்ளன.',
+    verifiedData: {
+      who: 'திருவள்ளுவர் (முப்பால் அமைப்பு)',
+      when: 'அறம் (38) + பொருள் (70) + இன்பம் (25) = 133 அதிகாரம்',
+      whichBook: '6-ம் முதல் 12-ம் வகுப்பு சமச்சீர் பொதுத்தமிழ் (திருக்குறள்)',
+      pyqReference: 'TNPSC Group 4 (2018, 2022) Direct PYQ!',
+      examPointersTa: [
+        'பொருட்பாலில் 3 இயல்கள் உள்ளன: அரசியல் (25), அமைச்சியல் (32), ஒழிபியல் (13).',
+        'திருக்குறளை முதலில் ஆங்கிலத்தில் முழுமையாக மொழிபெயர்த்தவர் ஜி.யு. போப் (1886).'
+      ]
+    },
+    topTrendingTags: ['Thirukkural', 'Unit8', 'PodhuTamil', 'TNPSCGroup4', 'Shorts']
+  },
+  {
+    id: 'tnpsc-polity-8th-schedule-22',
+    subject: 'polity',
+    subjectLabel: 'இந்திய அரசியலமைப்பு (Polity)',
+    subjectColor: '#8B5CF6',
+    syllabusUnit: 'Unit 5: Constitutional Schedules',
+    questionTa: 'இந்திய அரசியலமைப்பின் 8வது அட்டவணையில் தற்போது அங்கீகரிக்கப்பட்டுள்ள மொத்த மொழிகள் எத்தனை?',
+    options: [
+      { key: 'A', text: '14 மொழிகள்' },
+      { key: 'B', text: '18 மொழிகள்' },
+      { key: 'C', text: '22 மொழிகள்' },
+      { key: 'D', text: '24 மொழிகள்' }
+    ],
+    correctKey: 'C',
+    explanationTa: 'தொடக்கத்தில் 14 மொழிகள் இருந்தன; 21, 71, 92வது திருத்தங்கள் மூலம் தற்போது 22 மொழிகள் 8வது அட்டவணையில் உள்ளன.',
+    verifiedData: {
+      who: 'இந்திய அரசியலமைப்பு 8வது அட்டவணை',
+      when: '1950 (14 மொழிகள்) -> 2003 92வது திருத்தம் (22 மொழிகள்)',
+      whichBook: '10-ம் வகுப்பு குடிமையியல், அலகு 1 (இந்திய அரசியலமைப்பு)',
+      pyqReference: 'TNPSC Group 4 & Group 2 Every-Year Polity PYQ!',
+      examPointersTa: [
+        '21வது திருத்தம் (1967): சிந்தி | 71வது (1992): கொங்கணி, மணிப்பூரி, நேபாளி | 92வது (2003): போடோ, டோக்ரி, மைதிலி, சாந்தாலி.',
+        '2004 அக்டோபர் 12 அன்று இந்தியாவின் முதல் செம்மொழியாகத் தமிழ் அறிவிக்கப்பட்டது.'
+      ]
+    },
+    topTrendingTags: ['8thSchedule', 'IndianPolity', 'ClassicalTamil', 'TNPSCGroup4', 'Shorts']
+  },
+  {
+    id: 'tnpsc-polity-11th-12th-schedule',
+    subject: 'polity',
+    subjectLabel: 'உள்ளாட்சி அரசியலமைப்பு (Polity)',
+    subjectColor: '#8B5CF6',
+    syllabusUnit: 'Unit 5: Panchayati Raj & Municipalities',
+    questionTa: '73வது சட்டத் திருத்தம் (1992) மூலம் சேர்க்கப்பட்ட 11வது அட்டவணையில் கிராமப் பஞ்சாயத்திற்கு எத்தனை பணிகள் (Subjects) உள்ளன?',
+    options: [
+      { key: 'A', text: '18 பணிகள்' },
+      { key: 'B', text: '25 பணிகள்' },
+      { key: 'C', text: '29 பணிகள்' },
+      { key: 'D', text: '12 பணிகள்' }
+    ],
+    correctKey: 'C',
+    explanationTa: '73வது திருத்தம் (11வது அட்டவணை) பஞ்சாயத்துக்கு 29 பணிகளையும், 74வது திருத்தம் (12வது அட்டவணை) நகராட்சிக்கு 18 பணிகளையும் வழங்குகிறது.',
+    verifiedData: {
+      who: 'பஞ்சாயத்து ராஜ் அமைப்பு (பகுதி IX, பிரிவு 243–243O)',
+      when: '1992 (அமல்: ஏப்ரல் 24, 1993 — தேசிய பஞ்சாயத்து தினம்)',
+      whichBook: '9-ம் & 11-ம் வகுப்பு சமச்சீர் குடிமையியல் (உள்ளாட்சி அமைப்பு)',
+      pyqReference: 'TNPSC Group 2 & Group 4 Direct Polity PYQ!',
+      examPointersTa: [
+        '11வது அட்டவணை (பஞ்சாயத்து) = 29 பணிகள் | 12வது அட்டவணை (நகராட்சி) = 18 பணிகள்.',
+        'பல்வந்த்ராய் மேத்தா குழு (1957) மூன்றடுக்கு பஞ்சாயத்து முறையைப் பரிந்துரைத்தது.'
+      ]
+    },
+    topTrendingTags: ['PanchayatiRaj', '73rdAmendment', 'IndianPolity', 'TNPSCGroup4', 'Shorts']
+  },
+  {
+    id: 'tnpsc-science-vitamin-c-scurvy',
+    subject: 'science',
+    subjectLabel: 'பொது அறிவியல் (Biology)',
+    subjectColor: '#059669',
+    syllabusUnit: 'Unit 1: Nutrition & Deficiency Diseases',
+    questionTa: 'ஈறுகளில் ரத்தக் கசிவு ஏற்படும் "ஸ்கர்வி" (Scurvy) நோய் எந்த வைட்டமின் குறைபாட்டால் வருகிறது?',
+    options: [
+      { key: 'A', text: 'வைட்டமின் A (ரெட்டினால்)' },
+      { key: 'B', text: 'வைட்டமின் B1 (தயமின்)' },
+      { key: 'C', text: 'வைட்டமின் C (அஸ்கார்பிக் அமிலம்)' },
+      { key: 'D', text: 'வைட்டமின் D (கால்சிபெரால்)' }
+    ],
+    correctKey: 'C',
+    explanationTa: 'வைட்டமின் C (அஸ்கார்பிக் அமிலம்) குறைபாட்டால் ஸ்கர்வி நோய் ஏற்படுகிறது; நெல்லிக்காய் & எலுமிச்சையில் அதிகம் உள்ளது.',
+    verifiedData: {
+      who: 'வைட்டமின் C — அஸ்கார்பிக் அமிலம் (நீரில் கரையும் வைட்டமின்)',
+      when: 'சமச்சீர் உயிரியல் & ஊட்டச்சத்து அலகு',
+      whichBook: '6-ம் & 9-ம் வகுப்பு சமச்சீர் அறிவியல் (உடல்நலமும் சுகாதாரமும்)',
+      pyqReference: 'TNPSC Group 4 & Police SI Frequently Repeated Science PYQ!',
+      examPointersTa: [
+        'வைட்டமின் A = மாலைக்கண் (Night Blindness) | B1 = பெரி-பெரி | C = ஸ்கர்வி | D = ரிக்கெட்ஸ்.',
+        'நீரில் கரையும் வைட்டமின்கள்: B & C | கொழுப்பில் கரையும் வைட்டமின்கள்: A, D, E, K.'
+      ]
+    },
+    topTrendingTags: ['TNPSCScience', 'VitaminsGK', 'SamacheerScience', 'TNPSCGroup4', 'Shorts']
+  },
+  {
+    id: 'tnpsc-unit9-tn-gi-tags',
+    subject: 'unit9-schemes',
+    subjectLabel: 'தமிழ்நாடு புவிசார் குறியீடு (Unit 9)',
+    subjectColor: '#10B981',
+    syllabusUnit: 'Unit 9: Tamil Nadu Heritage & GI Products',
+    questionTa: 'தமிழ்நாட்டில் முதன்முதலில் புவிசார் குறியீடு (GI Tag) பெற்ற பொருள் எது?',
+    options: [
+      { key: 'A', text: 'சேலம் மாம்பழம்' },
+      { key: 'B', text: 'காஞ்சிபுரம் பட்டு' },
+      { key: 'C', text: 'மதுரை மல்லி' },
+      { key: 'D', text: 'திண்டுக்கல் பூட்டு' }
+    ],
+    correctKey: 'B',
+    explanationTa: '2005-06-ல் தமிழ்நாட்டில் முதன்முதலில் காஞ்சிபுரம் பட்டு மற்றும் சேலம் வெண்பட்டு ஆகியவற்றுக்குப் புவிசார் குறியீடு வழங்கப்பட்டது.',
+    verifiedData: {
+      who: 'புவிசார் குறியீடு சட்டம் 1999 (அமல் 2003 — தலைமை அலுவலகம் சென்னை)',
+      when: '2004 முதல் இந்தியாவில் GI Tag (முதல் பொருள் டார்ஜிலிங் தேநீர்; TN முதல் காஞ்சி பட்டு)',
+      whichBook: '9-ம் & 10-ம் வகுப்பு தமிழ்நாடு புவியியல் & Unit 9 GK',
+      pyqReference: 'TNPSC Group 2 & Group 4 Current + Unit 9 PYQ!',
+      examPointersTa: [
+        'இந்தியாவிலேயே அதிகப் புவிசார் குறியீடுகள் (60+) பெற்ற மாநிலங்களில் தமிழ்நாடு முன்னிலையில் உள்ளது.',
+        'பழனி பஞ்சாமிர்தம், கொடைக்கானல் மலைப்பூண்டு, ஆத்தூர் வெற்றிலை, உடன்குடி கருப்பட்டி ஆகியவை சமீபத்திய GI குறியீடுகள்!'
+      ]
+    },
+    topTrendingTags: ['GITagTamilNadu', 'TNPSCUnit9', 'KanchipuramSilk', 'TNPSCGroup4', 'Shorts']
   }
 ];
 
