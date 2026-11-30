@@ -30,7 +30,7 @@
  */
 
 import { NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
+import { createStrictAdminSupabase } from '@/lib/strictAdminSupabase';
 import { getTodayDistricts, getWeekendDistricts, getISTDateSlug } from '@/lib/autoPublish/districtRotation';
 import {
   buildPowerCutPrompt,
@@ -311,11 +311,8 @@ export async function POST(request) {
       });
     }
 
-    // 9. Connect to Supabase with service role key for server-side insert
-    const supabase = createClient(
-      process.env.NEXT_PUBLIC_VITE_SUPABASE_URL,
-      process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_VITE_SUPABASE_ANON_KEY,
-    );
+    // 9. Connect to Supabase with strict service role key for server-side insert
+    const supabase = await createStrictAdminSupabase();
 
     // 10. Deduplication — skip slugs already in DB
     const allSlugs = validPosts.map((p) => p.slug);

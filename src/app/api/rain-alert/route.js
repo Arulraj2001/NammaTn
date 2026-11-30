@@ -22,7 +22,7 @@
  */
 
 import { NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
+import { createStrictAdminSupabase } from '@/lib/strictAdminSupabase';
 
 export const dynamic = 'force-dynamic';
 import { buildRainAlertPrompt } from '@/lib/autoPublish/geminiPromptBuilder';
@@ -222,10 +222,7 @@ export async function POST(request) {
   const { source_content, source_url, district_slugs, dry_run = false } = body;
 
   try {
-    const supabase = createClient(
-      process.env.NEXT_PUBLIC_VITE_SUPABASE_URL,
-      process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_VITE_SUPABASE_ANON_KEY,
-    );
+    const supabase = await createStrictAdminSupabase();
     await expireStaleAutomatedAlerts(supabase);
 
     // Auto-fetch mode: check sources and skip if nothing new

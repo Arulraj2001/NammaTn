@@ -16,7 +16,7 @@
  */
 
 import { NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
+import { createStrictAdminSupabase } from '@/lib/strictAdminSupabase';
 import { buildRailwayBlockPrompt } from '@/lib/autoPublish/geminiPromptBuilder';
 import { validateBatch } from '@/lib/autoPublish/postValidator';
 import { notifySearchEngines } from '@/lib/seo/instantIndexing';
@@ -143,10 +143,7 @@ export async function POST(request) {
       }, { status: 422 });
     }
 
-    const supabase = createClient(
-      process.env.NEXT_PUBLIC_VITE_SUPABASE_URL,
-      process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_VITE_SUPABASE_ANON_KEY,
-    );
+    const supabase = await createStrictAdminSupabase();
 
     // Deduplication
     const { data: existing } = await supabase

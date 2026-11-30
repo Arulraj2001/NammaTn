@@ -1,17 +1,8 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
 import { isAdminAuthorized } from '@/lib/adminAuth';
+import { createStrictAdminSupabase } from '@/lib/strictAdminSupabase';
 
 export const dynamic = 'force-dynamic';
-
-function getSupabaseAdmin() {
-  const url = process.env.NEXT_PUBLIC_VITE_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_VITE_SUPABASE_ANON_KEY;
-  if (!url || !key) {
-    throw new Error('Supabase environment variables missing');
-  }
-  return createClient(url, key);
-}
 
 /**
  * Recursively list all files in Supabase Storage bucket
@@ -63,7 +54,7 @@ export async function GET(request) {
     return NextResponse.json({ error: 'Unauthorized: Admin privileges required' }, { status: 401 });
   }
   try {
-    const supabase = getSupabaseAdmin();
+    const supabase = await createStrictAdminSupabase();
 
     // 1. Fetch all storage files
     const storageFiles = await listAllBucketFiles(supabase, 'media', '');
@@ -172,7 +163,7 @@ export async function POST(request) {
     return NextResponse.json({ error: 'Unauthorized: Admin privileges required' }, { status: 401 });
   }
   try {
-    const supabase = getSupabaseAdmin();
+    const supabase = await createStrictAdminSupabase();
     const body = await request.json().catch(() => ({}));
     const { paths = [], deleteFromDb = false } = body;
 
