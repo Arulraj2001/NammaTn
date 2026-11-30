@@ -1,0 +1,415 @@
+// scripts/youtube/pipelines/generate-samacheer-reels.mjs
+/**
+ * VizhiTN Unified TNPSC Study Reel Pipeline (9:16 Portrait)
+ * Two High-Save / High-Rewatch Exam Formats:
+ *   1. --mode=samacheer-box     : 6th-12th Samacheer "உங்களுக்குத் தெரியுமா?" Box Facts
+ *   2. --mode=confusion-buster  : "90% தவறு செய்யும் Pair" Lookalike Comparison Traps
+ */
+
+import fs from 'fs';
+import path from 'path';
+import { execSync, execFileSync } from 'child_process';
+
+import { getSamacheerExamTopic } from '../engine/samacheer-exam-catalog.mjs';
+import { renderHtmlToImage } from '../engine/frame-renderer.mjs';
+import { assembleMultiSceneShortsVideo, getAudioDuration } from '../engine/video-composer.mjs';
+import { getBrandLogoDataUri } from '../engine/brand-assets.mjs';
+import { uploadToYouTube } from '../engine/youtube-client.mjs';
+import { synthesizeGeminiSpeech } from '../engine/gemini-tts.mjs';
+import { crossPostVideoToMetaSocials } from '../engine/meta-video-poster.mjs';
+import {
+  isBroadcastCompletedToday,
+  getRecentlyUsedTopicIds,
+  recordBroadcastSuccess,
+} from '../engine/broadcast-logger.mjs';
+import { getTodayIst } from '../engine/calendar-reader.mjs';
+
+try {
+  if (typeof process.loadEnvFile === 'function') {
+    process.loadEnvFile('.env.local');
+  }
+} catch (_) {}
+
+function getPythonBinary() {
+  for (const bin of ['python', 'python3']) {
+    try {
+      const ver = execSync(`${bin} --version`, { stdio: 'pipe', timeout: 5000 }).toString().trim();
+      if (ver.startsWith('Python')) return bin;
+    } catch {}
+  }
+  return 'python';
+}
+
+async function synthesizeSpeech(text, outputPath, voice = 'ta-IN-PallaviNeural') {
+  const cleanText = text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const dir = path.dirname(outputPath);
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+
+  const geminiKey = process.env.NEW_GEMINI_API_KEY || process.env.YOUTUBE_GEMINI_API_KEY || process.env.GEMINI_API_KEY;
+  if (geminiKey) {
+    try {
+      console.log(`[SAMACHEER TTS] Gemini voice: "${cleanText.slice(0, 42)}..."`);
+      await synthesizeGeminiSpeech(cleanText, outputPath, { voice: 'kavitha' });
+      if (fs.existsSync(outputPath) && fs.statSync(outputPath).size > 1000) {
+        return outputPath;
+      }
+    } catch (err) {
+      console.warn(`[SAMACHEER TTS WARN] Gemini unavailable (${err.message}). Falling back to Edge-TTS...`);
+    }
+  }
+
+  const python = getPythonBinary();
+  const tempTextFile = path.join(dir, `tts-${Date.now()}-${Math.random().toString(36).slice(2, 6)}.txt`);
+  fs.writeFileSync(tempTextFile, cleanText, 'utf-8');
+  try {
+    execFileSync(python, ['-m', 'edge_tts', '--voice', voice, '--rate=+6%', '--file', tempTextFile, '--write-media', outputPath], {
+      stdio: 'pipe',
+      timeout: 30000,
+    });
+  } finally {
+    try { if (fs.existsSync(tempTextFile)) fs.unlinkSync(tempTextFile); } catch {}
+  }
+  return outputPath;
+}
+
+function buildSamacheerBoxSlideHtml({ item, step, brandLogoDataUri }) {
+  const showFact = step >= 2;
+  const showExam = step >= 3;
+  return `<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 1080px; height: 1920px;
+      background: #FEFCE8;
+      background-image: radial-gradient(#FDE047 1.5px, transparent 1.5px);
+      background-size: 28px 28px;
+      color: #0F172A;
+      font-family: 'Noto Sans Tamil', system-ui, sans-serif;
+      display: flex; flex-direction: column;
+      padding: 68px 54px 120px 54px;
+      position: relative; overflow: hidden;
+    }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+    .brand-pill {
+      display: flex; align-items: center; gap: 12px;
+      background: #FFFFFF; border: 3px solid #E2E8F0; border-radius: 50px; padding: 10px 24px;
+    }
+    .brand-logo { height: 40px; border-radius: 50%; }
+    .brand-name { font-size: 26px; font-weight: 900; color: #0F172A; }
+    .unit-badge {
+      background: #1D4ED8; color: #FFFFFF; font-size: 24px; font-weight: 900;
+      padding: 12px 26px; border-radius: 50px;
+    }
+    .book-strip {
+      display: inline-flex; align-items: center; gap: 12px; align-self: flex-start;
+      background: #F59E0B; color: #111827; font-size: 26px; font-weight: 900;
+      padding: 12px 28px; border-radius: 16px; margin-bottom: 24px;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.25);
+    }
+    .hook-card {
+      background: #0F172A; color: #FEF08A; border-radius: 28px; padding: 38px 40px;
+      font-size: 46px; font-weight: 900; line-height: 1.32; margin-bottom: 28px;
+      border-left: 12px solid #FACC15;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16);
+    }
+    .box-card {
+      background: #FFFFFF; border: 4px solid #FACC15; border-radius: 30px; padding: 38px;
+      margin-bottom: 28px; box-shadow: 0 14px 35px rgba(202, 138, 4, 0.14);
+      opacity: ${showFact ? '1' : '0.25'};
+    }
+    .box-tag {
+      display: inline-block; background: #FEF08A; color: #854D0E;
+      font-size: 24px; font-weight: 900; padding: 8px 20px; border-radius: 12px;
+      margin-bottom: 16px; border: 2px solid #FACC15;
+    }
+    .box-headline { font-size: 38px; font-weight: 900; color: #1E3A8A; line-height: 1.35; margin-bottom: 16px; }
+    .box-body { font-size: 33px; font-weight: 700; color: #1E293B; line-height: 1.48; }
+    .exam-card {
+      background: linear-gradient(135deg, #ECFDF5, #D1FAE5);
+      border: 4px solid #10B981; border-radius: 28px; padding: 34px 38px;
+      margin-bottom: 26px; display: ${showExam ? 'block' : 'none'};
+    }
+    .exam-text { font-size: 31px; font-weight: 900; color: #064E3B; line-height: 1.45; }
+    .cta-box {
+      background: #FFFFFF; border: 3px dashed #2563EB; border-radius: 22px; padding: 24px 30px;
+      font-size: 29px; font-weight: 900; color: #1D4ED8; text-align: center;
+      display: ${showExam ? 'block' : 'none'};
+    }
+    .footer-bar {
+      position: absolute; bottom: 54px; left: 54px; right: 54px;
+      background: #0F172A; border-radius: 22px; padding: 20px 30px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .footer-left { font-size: 25px; font-weight: 800; color: #FDE047; }
+    .footer-right { background: #10B981; color: #052E16; font-size: 24px; font-weight: 900; padding: 8px 22px; border-radius: 12px; }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="brand-pill">
+      ${brandLogoDataUri ? `<img src="${brandLogoDataUri}" class="brand-logo" alt="VizhiTN">` : ''}
+      <span class="brand-name">விழி தமிழ்நாடு</span>
+    </div>
+    <div class="unit-badge">${item.unitTag}</div>
+  </div>
+
+  <div class="book-strip">📚 உங்களுக்குத் தெரியுமா? | ${item.bookRef}</div>
+
+  <div class="hook-card">${item.hookTa}</div>
+
+  <div class="box-card">
+    <div class="box-tag">💡 சமச்சீர் பாடநூல் பாக்ஸ் குறிப்பு</div>
+    <div class="box-headline">${item.headlineTa}</div>
+    <div class="box-body">${item.boxFactTa}</div>
+  </div>
+
+  <div class="exam-card">
+    <div class="exam-text">🎯 ${item.examPointTa}</div>
+  </div>
+
+  <div class="cta-box">💬 ${item.ctaQuestionTa}</div>
+
+  <div class="footer-bar">
+    <div class="footer-left">🔖 எக்ஸாம் ரிவிஷனுக்கு இப்போதே Save பண்ணுங்க!</div>
+    <div class="footer-right">SAVE + FOLLOW</div>
+  </div>
+</body>
+</html>`;
+}
+
+function buildConfusionBusterSlideHtml({ item, step, brandLogoDataUri }) {
+  const showCompare = step >= 2;
+  const showTip = step >= 3;
+  return `<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 1080px; height: 1920px;
+      background: linear-gradient(175deg, #090D16 0%, #111827 60%, #1E1B4B 100%);
+      color: #F8FAFC;
+      font-family: 'Noto Sans Tamil', system-ui, sans-serif;
+      display: flex; flex-direction: column;
+      padding: 68px 54px 120px 54px;
+      position: relative; overflow: hidden;
+    }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
+    .brand-pill {
+      display: flex; align-items: center; gap: 12px;
+      background: rgba(15, 23, 42, 0.92); border: 2px solid #475569; border-radius: 50px; padding: 10px 24px;
+    }
+    .brand-logo { height: 40px; border-radius: 50%; }
+    .brand-name { font-size: 26px; font-weight: 900; color: #F8FAFC; }
+    .trap-pill {
+      background: #DC2626; color: #FFFFFF; font-size: 24px; font-weight: 900;
+      padding: 12px 26px; border-radius: 50px;
+    }
+    .hook-card {
+      background: rgba(245, 158, 11, 0.14); border: 3px solid #F59E0B; border-radius: 28px;
+      padding: 34px 36px; margin-bottom: 28px;
+    }
+    .subject-sub { font-size: 24px; font-weight: 900; color: #FBBF24; margin-bottom: 10px; }
+    .hook-text { font-size: 44px; font-weight: 900; color: #FEF08A; line-height: 1.32; }
+    .pair-card {
+      border-radius: 28px; padding: 34px 38px; margin-bottom: 24px;
+      opacity: ${showCompare ? '1' : '0.35'};
+    }
+    .pair-left {
+      background: rgba(239, 68, 68, 0.14); border: 4px solid #EF4444;
+    }
+    .pair-right {
+      background: rgba(16, 185, 129, 0.14); border: 4px solid #10B981;
+    }
+    .pair-head-l { font-size: 28px; font-weight: 900; color: #FCA5A5; margin-bottom: 12px; }
+    .pair-head-r { font-size: 28px; font-weight: 900; color: #6EE7B7; margin-bottom: 12px; }
+    .pair-val { font-size: 35px; font-weight: 800; color: #FFFFFF; line-height: 1.42; }
+    .vs-badge {
+      align-self: center; background: #FACC15; color: #0F172A; font-size: 30px; font-weight: 900;
+      padding: 8px 34px; border-radius: 999px; margin: -10px 0 14px 0; z-index: 2;
+    }
+    .bonus-box {
+      background: rgba(59, 130, 246, 0.16); border: 3px solid #60A5FA; border-radius: 24px;
+      padding: 28px 34px; font-size: 29px; font-weight: 800; color: #DBEAFE; line-height: 1.42;
+      margin-bottom: 20px; display: ${showTip ? 'block' : 'none'};
+    }
+    .cta-box {
+      background: rgba(255, 255, 255, 0.08); border: 2px dashed #FACC15; border-radius: 22px;
+      padding: 22px 28px; font-size: 28px; font-weight: 900; color: #FDE047; text-align: center;
+      display: ${showTip ? 'block' : 'none'};
+    }
+    .footer-bar {
+      position: absolute; bottom: 54px; left: 54px; right: 54px;
+      background: #020617; border: 2px solid #334155; border-radius: 22px; padding: 20px 30px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .footer-left { font-size: 25px; font-weight: 800; color: #FDE047; }
+    .footer-right { background: #2563EB; color: #FFFFFF; font-size: 24px; font-weight: 900; padding: 8px 22px; border-radius: 12px; }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="brand-pill">
+      ${brandLogoDataUri ? `<img src="${brandLogoDataUri}" class="brand-logo" alt="VizhiTN">` : ''}
+      <span class="brand-name">விழி தமிழ்நாடு</span>
+    </div>
+    <div class="trap-pill">⚠️ 90% MISTAKE TRAP</div>
+  </div>
+
+  <div class="hook-card">
+    <div class="subject-sub">${item.subjectTag} • ${item.titleTa}</div>
+    <div class="hook-text">${item.hookTa}</div>
+  </div>
+
+  <div class="pair-card pair-left">
+    <div class="pair-head-l">🔴 1. ${item.leftLabel}</div>
+    <div class="pair-val">${item.leftValue}</div>
+  </div>
+
+  <div class="vs-badge">VS</div>
+
+  <div class="pair-card pair-right">
+    <div class="pair-head-r">🟢 2. ${item.rightLabel}</div>
+    <div class="pair-val">${item.rightValue}</div>
+  </div>
+
+  <div class="bonus-box">⚡ ${item.bonusTipTa}</div>
+
+  <div class="cta-box">💬 ${item.ctaQuestionTa}</div>
+
+  <div class="footer-bar">
+    <div class="footer-left">🔁 குழப்பம் இல்லாமல் படிக்க Save பண்ணுங்க!</div>
+    <div class="footer-right">SAVE IT</div>
+  </div>
+</body>
+</html>`;
+}
+
+async function main() {
+  const modeArg = process.argv.find(a => a.startsWith('--mode='))?.split('=')[1] || 'samacheer-box';
+  const mode = modeArg === 'confusion-buster' ? 'confusion-buster' : 'samacheer-box';
+  const isDryRun = process.argv.includes('--dry-run');
+  const metaOnly = process.argv.includes('--meta-only');
+  const skipUpload = isDryRun || process.argv.includes('--skip-upload');
+  const formatKey = mode === 'confusion-buster' ? 'confusion-buster-shorts' : 'samacheer-box-shorts';
+  const todayIst = getTodayIst();
+  const timeIst = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false });
+
+  console.log('====================================================');
+  console.log(`VizhiTN TNPSC Reel Pipeline | Mode: ${mode.toUpperCase()}`);
+  console.log(`Execution Mode: ${isDryRun ? 'DRY RUN' : (metaOnly ? 'META ONLY (IG+FB)' : 'FULL (YT + META)')}`);
+  console.log('====================================================');
+
+  if (!isDryRun) {
+    const check = await isBroadcastCompletedToday(formatKey, todayIst);
+    if (check.published) {
+      console.log(`[${mode.toUpperCase()} SKIP ✓] Already published today (${todayIst}).`);
+      return;
+    }
+  }
+
+  const usedTopics = await getRecentlyUsedTopicIds(60);
+  const item = getSamacheerExamTopic(mode, { excludeIds: usedTopics, targetDateIst: todayIst });
+  console.log(`[TOPIC SELECTED ✓] ${item.id} | ${item.headlineTa || item.titleTa}`);
+
+  const brandLogoDataUri = getBrandLogoDataUri();
+  const sessionDir = path.resolve(`scripts/youtube/assets/${mode}_${Date.now()}`);
+  if (!fs.existsSync(sessionDir)) fs.mkdirSync(sessionDir, { recursive: true });
+
+  const renderSlide = mode === 'confusion-buster' ? buildConfusionBusterSlideHtml : buildSamacheerBoxSlideHtml;
+  const beats = mode === 'confusion-buster'
+    ? [
+        { step: 1, spoken: item.spokenHook },
+        { step: 2, spoken: item.spokenCompare },
+        { step: 3, spoken: `${item.spokenTip} உங்கள் விடையை கமெண்ட் பண்ணுங்க!` },
+      ]
+    : [
+        { step: 1, spoken: item.spokenHook },
+        { step: 2, spoken: item.spokenFact },
+        { step: 3, spoken: `${item.spokenExam} கமெண்டில் விடையளிக்கவும்!` },
+      ];
+
+  const scenes = [];
+  for (const beat of beats) {
+    const slidePath = path.join(sessionDir, `slide_${beat.step}.png`);
+    renderHtmlToImage(renderSlide({ item, step: beat.step, brandLogoDataUri }), slidePath, { width: 1080, height: 1920 });
+
+    const audioPath = path.join(sessionDir, `audio_${beat.step}.mp3`);
+    await synthesizeSpeech(beat.spoken, audioPath);
+    const dur = Math.max(4, Math.ceil(getAudioDuration(audioPath)));
+    scenes.push({ imagePath: slidePath, slidePath, audioPath, durationSec: dur });
+  }
+
+  const outputPath = path.join(sessionDir, `VizhiTN_${mode}_${todayIst}.mp4`);
+  assembleMultiSceneShortsVideo({ scenes, outputPath });
+
+  const thumbPath = path.join(sessionDir, 'thumb_cover.png');
+  renderHtmlToImage(renderSlide({ item, step: 3, brandLogoDataUri }), thumbPath, { width: 1080, height: 1920 });
+
+  const cleanTitle = mode === 'confusion-buster'
+    ? `${item.titleTa} | 90% தவறு செய்யும் TNPSC Trap #Shorts`
+    : `${item.headlineTa} | சமச்சீர் Box Question #Shorts`;
+
+  if (skipUpload) {
+    console.log('\n--- [DRY RUN PREVIEW] ---');
+    console.log(`Title: ${cleanTitle}`);
+    console.log(`Video File: ${outputPath}`);
+    console.log('[SUCCESS ✓] Samacheer study reel verified successfully.');
+    return;
+  }
+
+  const tagsJoined = (item.tags || ['TNPSC', 'SamacheerKalvi', 'TNPSCGroup4']).map(t => `#${t.replace(/^#/, '')}`).join(' ');
+  const caption = mode === 'confusion-buster'
+    ? `⚠️ ${item.hookTa}\n\n🔴 ${item.leftLabel}: ${item.leftValue}\n🟢 ${item.rightLabel}: ${item.rightValue}\n\n⚡ ${item.bonusTipTa}\n\n${tagsJoined} #VizhiTN`
+    : `📚 ${item.bookRef} (${item.unitTag})\n\n${item.boxFactTa}\n\n🎯 ${item.examPointTa}\n\n${tagsJoined} #VizhiTN`;
+
+  let ytRes = { videoId: null, videoUrl: null };
+  if (!metaOnly) {
+    console.log('[YOUTUBE] Uploading Study Short...');
+    ytRes = await uploadToYouTube({
+      videoFilePath: outputPath,
+      title: cleanTitle,
+      description: caption,
+      tags: item.tags || ['TNPSC', 'SamacheerKalvi', 'TNPSCGroup4', 'TamilNadu', 'Shorts'],
+      categoryId: '27',
+      privacyStatus: 'public',
+      isShort: true,
+      autoShareToWhatsApp: false,
+    });
+    console.log(`[YOUTUBE PUBLISHED ✓] ${ytRes.videoUrl}`);
+  } else {
+    console.log('[META-ONLY] Skipped YouTube upload.');
+  }
+
+  const metaRes = await crossPostVideoToMetaSocials({
+    videoFilePath: outputPath,
+    thumbnailFilePath: thumbPath,
+    title: cleanTitle.replace(/#Shorts/gi, '').trim(),
+    caption,
+    isReel: true,
+    isDryRun: false,
+  });
+
+  await recordBroadcastSuccess({
+    broadcastDate: todayIst,
+    format: formatKey,
+    timeIst,
+    title: cleanTitle,
+    youtubeVideoId: ytRes.videoId,
+    youtubeUrl: ytRes.videoUrl,
+    metaVideoId: metaRes?.facebook?.id || null,
+    metaReelId: metaRes?.instagram?.id || null,
+    metadata: { topicId: item.id, pillar: mode, metaOnly },
+  });
+}
+
+main().catch(err => {
+  console.error('[FATAL SAMACHEER REEL ERROR]:', err);
+  process.exit(1);
+});

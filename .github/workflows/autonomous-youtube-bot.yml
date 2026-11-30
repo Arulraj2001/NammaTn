@@ -2,10 +2,8 @@ name: VizhiTN Autonomous YouTube Video Bot
 
 on:
   schedule:
-    # Throttled to prevent Shorts feed suppression: max 1 civic alert (when fresh <24h) + 1 unified quiz/day
-    # 1. Daily 01:33 UTC = 07:03 AM IST (Fresh <24h Civic Alert + IG/FB Reels — skips silently if none)
-    - cron: '33 1 * * *'
-    # 2. Daily 07:00 UTC = 12:30 PM IST (Unified Interactive TNPSC 1-Mark Challenge + Countdown + Reveal)
+    # 100% Exam Niche on Reels/Shorts: Daily 07:00 UTC = 12:30 PM IST (Interactive TNPSC 1-Mark Quiz + Real 5s Countdown + Reveal)
+    # Civic/Rain/Holiday alerts run strictly on WhatsApp Channel + Website via autonomous-civic-bot.yml
     - cron: '0 7 * * *'
 
   workflow_dispatch:

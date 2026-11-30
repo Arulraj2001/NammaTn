@@ -166,15 +166,15 @@ function buildShortSlideHtml(event, index, total, tamilDate) {
 </head>
 <body>
   <div class="top-badge">
-    <div class="pill">TN 1-MIN CIVIC UPDATE</div>
+    <div class="pill">🎯 TNPSC & SI EXAM GK</div>
     <div class="date">📅 ${tamilDate}</div>
   </div>
 
   <div class="content-box">
-    <div class="item-num">முக்கிய மக்கள் செய்தி ${index} / ${total}</div>
+    <div class="item-num">TNPSC நடப்பு நிகழ்வு ${index} / ${total}</div>
     <h1 class="headline">${event.headline_ta}</h1>
     <div class="pointer-box">
-      <div class="pointer-label">⭐ பொதுமக்கள் பார்வை (PUBLIC INFO)</div>
+      <div class="pointer-label">⭐ தேர்வுக்கு முக்கியக் குறிப்பு (EXAM POINTER)</div>
       <p class="pointer-text">${event.exam_pointer_ta}</p>
     </div>
   </div>
@@ -253,7 +253,7 @@ async function main() {
     });
   }
 
-  const outputVideoPath = path.join(sessionDir, `TN_Civic_Shorts_${pkg.date}.mp4`);
+  const outputVideoPath = path.join(sessionDir, `TNPSC_Exam_CA_${pkg.date}.mp4`);
   console.log('[COMPOSING SHORTS] Assembling 9:16 portrait video...');
   assembleMultiSceneShortsVideo({ scenes, outputPath: outputVideoPath });
   console.log(`[SHORTS VIDEO OK] Rendered: ${outputVideoPath}`);
@@ -266,7 +266,7 @@ async function main() {
     return;
   }
 
-  const captionText = `📰 இன்றைய முக்கிய 3 TNPSC & தமிழ்நாடு செய்திகள் (${shortsData.tamilDate}).\n\n📌 Daily Current Affairs ரிவிஷனுக்கு உடனே Save பண்ணி வச்சுக்கோங்க!\n\n#Shorts #TamilNaduNews #CurrentAffairsTamil #TNPSCGroup4 #TamilUpdates #VizhiTN`;
+  const captionText = `🎯 இன்றைய முக்கிய 3 TNPSC & SI தேர்வு நடப்பு நிகழ்வுகள் (${shortsData.tamilDate}).\n\n🔖 Group 1, 2, 4 & SI ரிவிஷனுக்கு உடனே Save பண்ணி வச்சுக்கோங்க!\n\n#TNPSC #TNPSCGroup4 #CurrentAffairsTamil #TNPSCExam #SamacheerKalvi #VizhiTN`;
   const firstSlidePath = scenes[0]?.slidePath || null;
 
   let ytRes = { videoId: null, videoUrl: null };
@@ -276,7 +276,7 @@ async function main() {
       videoFilePath: outputVideoPath,
       title: shortsData.title,
       description: captionText,
-      tags: ['Tamil Nadu News', 'Current Affairs Tamil', 'TNPSC Group 4', 'Tamil Nadu Shorts', 'Shorts'],
+      tags: ['TNPSC Current Affairs Tamil', 'TNPSC Group 4', 'TNPSC Group 2', 'SI Exam Tamil', 'Samacheer Kalvi', 'Shorts'],
       categoryId: '25',
       privacyStatus: 'public',
       isShort: true,

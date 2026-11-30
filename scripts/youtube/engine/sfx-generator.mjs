@@ -72,6 +72,61 @@ export function ensureSfxAssetsExist() {
 
 export const ensureProceduralSfxStems = ensureSfxAssetsExist;
 
+/**
+ * Generates an exact `secDuration`-second MP3 clock tick clip for quiz countdown frames.
+ */
+export function createCountdownTickClip(outputPath, { secDuration = 1.0, urgent = false } = {}) {
+  const ffmpeg = getFfmpegBinaryPath();
+  const dir = path.dirname(outputPath);
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+
+  const freq = urgent ? 1320 : 980;
+  const secondTone = urgent ? 1760 : 1240;
+  const expr = `(sin(2*PI*${freq}*t)*0.72 + sin(2*PI*${secondTone}*t)*0.28)*exp(-36*t)*lt(t\\,0.16)`;
+
+  execFileSync(ffmpeg, [
+    '-y',
+    '-f', 'lavfi',
+    '-i', `aevalsrc=${expr}:d=${secDuration}:s=44100:c=stereo`,
+    '-c:a', 'mp3',
+    '-b:a', '128k',
+    '-ar', '44100',
+    outputPath,
+  ], { stdio: 'pipe', timeout: 20000 });
+
+  return outputPath;
+}
+
+/**
+ * Overlays `helpline-chime.mp3` right at t=0.0s of a reveal voiceover clip.
+ */
+export function mixRevealChimeWithVoice(voiceAudioPath, outputPath) {
+  ensureSfxAssetsExist();
+  const chimePath = path.join(SFX_DIR, 'helpline-chime.mp3');
+  if (!fs.existsSync(chimePath) || !fs.existsSync(voiceAudioPath)) {
+    return voiceAudioPath;
+  }
+
+  const ffmpeg = getFfmpegBinaryPath();
+  try {
+    execFileSync(ffmpeg, [
+      '-y',
+      '-i', voiceAudioPath,
+      '-i', chimePath,
+      '-filter_complex', '[0:a]adelay=180|180,volume=1.15[v];[1:a]volume=0.85[c];[v][c]amix=inputs=2:duration=first:dropout_transition=1,alimiter=limit=0.96[aout]',
+      '-map', '[aout]',
+      '-c:a', 'mp3',
+      '-b:a', '192k',
+      '-ar', '44100',
+      outputPath,
+    ], { stdio: 'pipe', timeout: 30000 });
+    return fs.existsSync(outputPath) && fs.statSync(outputPath).size > 500 ? outputPath : voiceAudioPath;
+  } catch (err) {
+    console.warn(`[SFX MIX WARN] Reveal chime overlay failed: ${err.message}`);
+    return voiceAudioPath;
+  }
+}
+
 // Auto-run if executed directly
 if (process.argv[1]?.endsWith('sfx-generator.mjs')) {
   ensureSfxAssetsExist();

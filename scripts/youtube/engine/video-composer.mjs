@@ -233,7 +233,7 @@ export function assembleMultiSceneShortsVideo({ scenes, outputPath, thumbnailPat
         '-r', '30',
         '-c:v', 'libx264',
         '-preset', 'fast',
-        '-crf', '20',
+        '-crf', '23',
         '-c:a', 'aac',
         '-b:a', '192k',
         '-ar', '44100',
@@ -276,12 +276,11 @@ export function assembleMultiSceneShortsVideo({ scenes, outputPath, thumbnailPat
       }
 
       let args;
+      const fadeInFilter = sc.noFadeIn ? '' : ',fade=t=in:st=0:d=0.25';
+      const fadeOutFilter = isLastScene ? `,fade=t=out:st=${Math.max(0, sc.durationSec - 0.4)}:d=0.4` : '';
       if (hasBgVideo) {
         // Multi-Layer: Moving B-roll Video (bg) + HTML Card (overlay) + Kinetic Subtitles
-        const fadeOut = isLastScene
-          ? `,fade=t=out:st=${Math.max(0, sc.durationSec - 0.4)}:d=0.4`
-          : '';
-        const filter = `[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920[bg]; [bg][1:v]overlay=0:0:format=auto,fade=t=in:st=0:d=0.25${fadeOut}${subFilter},format=yuv420p[vout]`;
+        const filter = `[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920[bg]; [bg][1:v]overlay=0:0:format=auto${fadeInFilter}${fadeOutFilter}${subFilter},format=yuv420p[vout]`;
 
         args = [
           '-y',
@@ -296,7 +295,7 @@ export function assembleMultiSceneShortsVideo({ scenes, outputPath, thumbnailPat
           '-r', '30',
           '-c:v', 'libx264',
           '-preset', 'fast',
-          '-crf', '20',
+          '-crf', '23',
           '-c:a', 'aac',
           '-b:a', '192k',
           '-ar', '44100',
@@ -322,9 +321,7 @@ export function assembleMultiSceneShortsVideo({ scenes, outputPath, thumbnailPat
           ? `scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,${zoomFilter},format=yuv420p`
           : `scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,format=yuv420p`;
 
-        const fadeFilter = isLastScene
-          ? `,fade=t=in:st=0:d=0.25,fade=t=out:st=${Math.max(0, sc.durationSec - 0.4)}:d=0.4`
-          : `,fade=t=in:st=0:d=0.25`;
+        const fadeFilter = `${fadeInFilter}${fadeOutFilter}`;
 
         const inputImage = sc.imagePath || sc.slidePath;
         args = [
@@ -336,7 +333,7 @@ export function assembleMultiSceneShortsVideo({ scenes, outputPath, thumbnailPat
           '-r', '30',
           '-c:v', 'libx264',
           '-preset', 'fast',
-          '-crf', '20',
+          '-crf', '23',
           '-c:a', 'aac',
           '-b:a', '192k',
           '-ar', '44100',
@@ -364,9 +361,9 @@ export function assembleMultiSceneShortsVideo({ scenes, outputPath, thumbnailPat
     if (hasMusicBed) {
       // Loop music bed smoothly under entire narration with -vn (ignore cover art)
       // Uses 2.0x voice and 0.55x music so post-amix scaling maintains 100% voice clarity and 27.5% audible BGM across all FFmpeg versions
-      concatCmd = `"${ffmpeg}" -y -f concat -safe 0 -i "${concatListPath}" -stream_loop -1 -vn -i "${activeMusicBed}" -filter_complex "[0:a]volume=2.0[maina]; [1:a]volume=0.55[bga]; [maina][bga]amix=inputs=2:duration=first:dropout_transition=2[mixed]; [mixed]alimiter=limit=0.96[aout]" -map 0:v -map "[aout]" -c:v libx264 -preset ultrafast -crf 20 -r 30 -c:a aac -b:a 192k -ar 44100 -movflags +faststart "${outputPath}"`;
+      concatCmd = `"${ffmpeg}" -y -f concat -safe 0 -i "${concatListPath}" -stream_loop -1 -vn -i "${activeMusicBed}" -filter_complex "[0:a]volume=2.0[maina]; [1:a]volume=0.55[bga]; [maina][bga]amix=inputs=2:duration=first:dropout_transition=2[mixed]; [mixed]alimiter=limit=0.96[aout]" -map 0:v -map "[aout]" -c:v libx264 -preset fast -crf 23 -r 30 -c:a aac -b:a 192k -ar 44100 -movflags +faststart "${outputPath}"`;
     } else {
-      concatCmd = `"${ffmpeg}" -y -f concat -safe 0 -i "${concatListPath}" -c:v libx264 -preset ultrafast -crf 20 -r 30 -c:a aac -b:a 192k -ar 44100 -movflags +faststart "${outputPath}"`;
+      concatCmd = `"${ffmpeg}" -y -f concat -safe 0 -i "${concatListPath}" -c:v libx264 -preset fast -crf 23 -r 30 -c:a aac -b:a 192k -ar 44100 -movflags +faststart "${outputPath}"`;
     }
     execSync(concatCmd, { stdio: 'pipe', timeout: 120000 });
 

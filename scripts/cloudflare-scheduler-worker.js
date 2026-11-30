@@ -18,52 +18,56 @@ function getIstParts(timestampMs) {
 function getJobsForIst(hhmm, day) {
   const jobs = [];
 
-  // 1. Civic Alert Short (07:03 AM IST) — skips cleanly when no fresh <24h alert exists in DB
-  if (hhmm === '07:03') {
-    jobs.push(['autonomous-youtube-bot.yml', { pipeline_type: 'civic-alert' }]);
-  }
-
-  // 2. Morning Growth Short (07:35 AM IST) — Current Affairs (Mon/Wed/Fri/Sun) or Welfare Scheme (Tue/Thu/Sat)
+  // 1. Morning TNPSC Study Reel (07:35 AM IST)
+  //    Mon/Wed/Fri: Samacheer Box Facts | Tue/Thu/Sat: Confusion Busters | Sun: Pure Exam Current Affairs
+  //    (Citizen Guides, Rain & Holidays run strictly on WhatsApp + vizhitn.in, NOT Instagram/FB/YT Reels)
   if (hhmm === '07:35') {
-    const isSchemeDay = [2, 4, 6].includes(day);
+    let pillar = 'current-affairs';
+    if ([1, 3, 5].includes(day)) pillar = 'samacheer-box';
+    else if ([2, 4, 6].includes(day)) pillar = 'confusion-buster';
+
     jobs.push(['autonomous-growth-reels-bot.yml', {
-      pillar: isSchemeDay ? 'scheme-guide' : 'current-affairs',
+      pillar,
       meta_only: 'false',
     }]);
   }
 
-  // 3. Morning Civic Posts + WhatsApp Top 5 / Power Card (07:37 AM IST)
+  // 2. Morning Civic Posts + WhatsApp Top 5 / Power / Rain Card (07:37 AM IST)
   if (hhmm === '07:37') {
     jobs.push(['autonomous-civic-bot.yml', { pulse: 'morning' }]);
   }
 
-  // 4. TN Today Flagship Daily Article (07:45 AM IST)
+  // 3. TN Today Flagship Daily Article (07:45 AM IST)
   if (hhmm === '07:45') {
     jobs.push(['autonomous-tntoday-bot.yml', { pulse: 'auto' }]);
   }
 
-  // 5. Midday Civic Progress + WhatsApp Job Radar / Bulletin (12:07 PM IST)
+  // 4. Midday Civic Progress + WhatsApp Job Radar / Scheme Card (12:07 PM IST)
   if (hhmm === '12:07') {
     jobs.push(['autonomous-civic-bot.yml', { pulse: 'midday' }]);
   }
 
-  // 6. Midday Unified TNPSC Quiz Challenge + Countdown + Reveal Short (12:30 PM IST)
+  // 5. Midday Unified TNPSC Quiz Challenge + Real 5s Ticking Countdown + Reveal Short (12:30 PM IST)
   if (hhmm === '12:30') {
     jobs.push(['autonomous-youtube-bot.yml', { pipeline_type: 'quiz-challenge' }]);
   }
 
-  // 7. Afternoon WhatsApp 1-Tap Native Poll (03:07 PM IST)
+  // 6. Afternoon WhatsApp 1-Tap Native Poll (03:07 PM IST)
   if (hhmm === '15:07') {
     jobs.push(['autonomous-civic-bot.yml', { pulse: 'poll' }]);
   }
 
-  // 8. Evening Skill Short (06:30 PM IST) — Maths (Mon/Thu), Podhu Tamil (Tue/Fri), Live Job (Wed/Sat), Maths Meta-only (Sun)
+  // 7. Evening TNPSC Skill Reel (06:30 PM IST)
+  //    Mon/Thu: Maths Shortcut | Tue/Fri: Podhu Tamil Shortcut | Wed/Sat: Live Exam Job | Sun: Tamil Meta-only
   if (hhmm === '18:30') {
     let pillar = 'maths-shortcut';
     let metaOnly = 'false';
     if (day === 2 || day === 5) pillar = 'tamil-shortcut';
     else if (day === 3 || day === 6) pillar = 'live-job';
-    else if (day === 0) metaOnly = 'true';
+    else if (day === 0) {
+      pillar = 'tamil-shortcut';
+      metaOnly = 'true';
+    }
 
     jobs.push(['autonomous-growth-reels-bot.yml', {
       pillar,
@@ -71,14 +75,9 @@ function getJobsForIst(hhmm, day) {
     }]);
   }
 
-  // 9. Evening Civic Advance Power / Cyber Alert + WhatsApp (07:07 PM IST)
+  // 8. Evening Civic Advance Power / Rain / Cyber Alert + WhatsApp (07:07 PM IST)
   if (hhmm === '19:07') {
     jobs.push(['autonomous-civic-bot.yml', { pulse: 'evening' }]);
-  }
-
-  // 10. Student Strategy / Mindset Short — Wed & Sun only (08:30 PM IST)
-  if (hhmm === '20:30' && (day === 0 || day === 3)) {
-    jobs.push(['autonomous-mindset-bot.yml', { slot: 'evening', meta_only: 'false' }]);
   }
 
   return jobs;

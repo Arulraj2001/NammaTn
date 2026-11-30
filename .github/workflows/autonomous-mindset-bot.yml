@@ -1,10 +1,8 @@
 name: VizhiTN Autonomous Student Mindset & Discipline Bot
 
 on:
-  schedule:
-    # Throttled to Wed & Sun 15:00 UTC = 08:30 PM IST (prevents daily repetition & Shorts flooding)
-    - cron: '0 15 * * 0,3'
-
+  # Scheduled runs paused to keep IG Reels & YouTube Shorts 100% focused on TNPSC / Exam mastery.
+  # Available via manual workflow_dispatch only if ever needed.
   workflow_dispatch:
     inputs:
       slot:

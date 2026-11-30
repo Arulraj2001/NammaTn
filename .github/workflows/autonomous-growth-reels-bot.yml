@@ -2,10 +2,10 @@ name: VizhiTN Autonomous Growth Reels & Shorts Bot
 
 on:
   schedule:
-    # Throttled to max 2 Growth Reels/day (rotating pillars) to preserve YouTube & Instagram reach
-    # 02:05 UTC = 07:35 AM IST (Mon/Wed/Fri/Sun: Current Affairs; Tue/Thu/Sat: Welfare Scheme Guide)
+    # 100% TNPSC / Samacheer / Exam Niche (2 Growth Reels/day + 12:30 Quiz = max 3/day)
+    # 02:05 UTC = 07:35 AM IST (Mon/Wed/Fri: Samacheer Box Facts; Tue/Thu/Sat: Confusion Busters; Sun: Pure Exam Current Affairs)
     - cron: '5 2 * * *'
-    # 13:00 UTC = 06:30 PM IST (Mon/Thu: Maths Shortcut; Tue/Fri: Podhu Tamil Shortcut; Wed/Sat: Live Job; Sun: Current Affairs Meta)
+    # 13:00 UTC = 06:30 PM IST (Mon/Thu: Maths Shortcut; Tue/Fri: Podhu Tamil Shortcut; Wed/Sat: Live Exam Job Radar; Sun: Tamil Meta-only)
     - cron: '0 13 * * *'
 
   workflow_dispatch:
@@ -14,12 +14,14 @@ on:
         description: 'Growth Reel Pillar to run'
         type: choice
         options:
+          - samacheer-box
+          - confusion-buster
           - current-affairs
-          - live-job
           - maths-shortcut
           - tamil-shortcut
+          - live-job
           - scheme-guide
-        default: 'current-affairs'
+        default: 'samacheer-box'
       meta_only:
         description: 'Skip YouTube and post to Instagram + Facebook Reels only'
         type: boolean
@@ -100,8 +102,10 @@ jobs:
 
           if [ -n "$SCHEDULE" ]; then
             if [ "$SCHEDULE" = "5 2 * * *" ]; then
-              if [ "$DOW_IST" = "2" ] || [ "$DOW_IST" = "4" ] || [ "$DOW_IST" = "6" ]; then
-                TARGET_PILLAR="scheme-guide"
+              if [ "$DOW_IST" = "1" ] || [ "$DOW_IST" = "3" ] || [ "$DOW_IST" = "5" ]; then
+                TARGET_PILLAR="samacheer-box"
+              elif [ "$DOW_IST" = "2" ] || [ "$DOW_IST" = "4" ] || [ "$DOW_IST" = "6" ]; then
+                TARGET_PILLAR="confusion-buster"
               else
                 TARGET_PILLAR="current-affairs"
               fi
@@ -113,7 +117,7 @@ jobs:
               elif [ "$DOW_IST" = "3" ] || [ "$DOW_IST" = "6" ]; then
                 TARGET_PILLAR="live-job"
               else
-                TARGET_PILLAR="maths-shortcut"
+                TARGET_PILLAR="tamil-shortcut"
                 YT_MODE="--meta-only"
               fi
             fi
@@ -124,6 +128,12 @@ jobs:
           echo "[GROWTH BOT] Pillar=$TARGET_PILLAR | Flags=$YT_MODE $DRY_FLAG | DOW_IST=$DOW_IST"
 
           case "$TARGET_PILLAR" in
+            samacheer-box)
+              node scripts/youtube/pipelines/generate-samacheer-reels.mjs --mode=samacheer-box $YT_MODE $DRY_FLAG
+              ;;
+            confusion-buster)
+              node scripts/youtube/pipelines/generate-samacheer-reels.mjs --mode=confusion-buster $YT_MODE $DRY_FLAG
+              ;;
             current-affairs)
               node scripts/youtube/pipelines/generate-current-affairs-shorts.mjs $YT_MODE $DRY_FLAG
               ;;

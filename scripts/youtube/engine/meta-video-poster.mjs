@@ -44,8 +44,10 @@ export function formatSafeInstaCaption(rawCaption = '', title = '') {
     .replace(/^TNPSC\s+(?:One-Mark Sure Shot Series|Samacheer Kalvi Masterclass Notes)\s*\|\s*[^🎯\n]+/i, '')
     .trim();
 
-  // Extract up to 6 hashtags
-  const hashtags = (clean.match(/#[\w\u0B80-\u0BFF]+/g) || []).slice(0, 6);
+  // Extract up to 6 non-#Shorts hashtags for Meta discovery
+  const hashtags = (clean.match(/#[\w\u0B80-\u0BFF]+/g) || [])
+    .filter(h => !/^#shorts$/i.test(h))
+    .slice(0, 6);
 
   // Remove existing URLs and hashtags from body
   clean = clean.replace(/https?:\/\/\S+/g, '').replace(/#[\w\u0B80-\u0BFF]+/g, '').trim();
@@ -70,6 +72,102 @@ export function formatSafeInstaCaption(rawCaption = '', title = '') {
 
   const res = parts.join('\n');
   return res.length > 850 ? res.slice(0, 840) + '...' : res;
+}
+
+/**
+ * Format Facebook Reel caption without external URLs or Instagram-only tags.
+ */
+function formatSafeFbCaption(rawCaption = '', title = '') {
+  return formatSafeInstaCaption(rawCaption, title)
+    .replace(/@vizhi_tn/gi, 'VizhiTN')
+    .replace(/#Shorts\b/gi, '')
+    .replace(/[ \t]+\n/g, '\n')
+    .trim();
+}
+
+/**
+ * Publishes a 9:16 vertical Reel via the Facebook Page Video Reels API (`/{page-id}/video_reels`)
+ * so Facebook distributes it into the non-follower Reels discovery feed.
+ */
+async function publishFacebookReel({
+  pageId,
+  activePageToken,
+  publicVideoUrl,
+  videoFilePath,
+  title,
+  description,
+}) {
+  // Step 1: Initialize Reel upload session
+  const startRes = await fetch(`${GRAPH_API_BASE}/${pageId}/video_reels`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      upload_phase: 'start',
+      access_token: activePageToken,
+    }),
+  });
+  const startData = await startRes.json();
+  if (startData.error || !startData.video_id) {
+    throw new Error(startData.error?.message || 'Facebook Reel start phase failed');
+  }
+
+  const videoId = startData.video_id;
+  const uploadUrl = startData.upload_url || `https://rupload.facebook.com/video-upload/v21.0/${videoId}`;
+
+  // Step 2: Pull from CDN via file_url first, fallback to direct binary upload if pull fails
+  let uploaded = false;
+  if (publicVideoUrl) {
+    const pullRes = await fetch(uploadUrl, {
+      method: 'POST',
+      headers: {
+        'Authorization': `OAuth ${activePageToken}`,
+        'file_url': publicVideoUrl,
+      },
+    });
+    const pullData = await pullRes.json().catch(() => ({}));
+    if (pullRes.ok && pullData?.success !== false && !pullData?.error) {
+      uploaded = true;
+    } else {
+      console.warn(`[META FB REEL] file_url pull fell back to binary upload: ${pullData?.error?.message || pullRes.status}`);
+    }
+  }
+
+  if (!uploaded) {
+    const videoBuf = fs.readFileSync(videoFilePath);
+    const binRes = await fetch(uploadUrl, {
+      method: 'POST',
+      headers: {
+        'Authorization': `OAuth ${activePageToken}`,
+        'offset': '0',
+        'file_size': String(videoBuf.length),
+      },
+      body: videoBuf,
+    });
+    const binData = await binRes.json().catch(() => ({}));
+    if (!binRes.ok || binData?.error || binData?.success === false) {
+      throw new Error(binData?.error?.message || `Facebook Reel upload phase failed (${binRes.status})`);
+    }
+  }
+
+  // Step 3: Finalize and publish Reel into Reels discovery feed
+  const finishRes = await fetch(`${GRAPH_API_BASE}/${pageId}/video_reels`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      upload_phase: 'finish',
+      video_id: videoId,
+      video_state: 'PUBLISHED',
+      title: String(title || '').slice(0, 255),
+      description,
+      access_token: activePageToken,
+    }),
+  });
+  const finishData = await finishRes.json();
+  if (finishData.error || finishData.success === false) {
+    throw new Error(finishData.error?.message || 'Facebook Reel finish phase failed');
+  }
+
+  return { id: videoId, ...finishData };
 }
 
 /**
@@ -164,92 +262,94 @@ export async function crossPostVideoToMetaSocials({
   };
 
   try {
-    // 2. Publish to Facebook Page Video (Uses graph-video.facebook.com endpoint)
+    // 2. Publish to Facebook: use 3-step `video_reels` API for 9:16 vertical Reels, `/videos` for landscape
     if (pageId && pageToken) {
       try {
-        console.log(`[META] Publishing to Facebook Page (${pageId})...`);
-    // Retrieve page-specific access token if available
-    let activePageToken = pageToken;
-    try {
-      const pageTokenRes = await fetch(`${GRAPH_API_BASE}/${pageId}?fields=access_token&access_token=${pageToken}`);
-      const pageTokenData = await pageTokenRes.json();
-      if (pageTokenData.access_token) {
-        activePageToken = pageTokenData.access_token;
-      }
-    } catch (_) {}
-
-    const cleanFbCaption = stripHtml(caption)
-      .replace(/subscribe/gi, 'Follow')
-      .replace(/சப்ஸ்கிரைப்/g, 'ஃபாலோ');
-
-    const fbPayload = {
-      file_url: publicVideoUrl,
-      title: title,
-      description: cleanFbCaption,
-      thumb_offset: 2000, // Pick 2.0s frame instead of black frame 0 as baseline
-      access_token: activePageToken
-    };
-
-    const fbRes = await fetch(`${GRAPH_VIDEO_API_BASE}/${pageId}/videos`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(fbPayload)
-    });
-
-    const fbData = await fbRes.json();
-    if (fbData.error) {
-      console.warn(`[META FB WARN] ${fbData.error.message}`);
-      results.errors.push({ platform: 'facebook', error: fbData.error.message });
-    } else {
-      console.log(`[META FB SUCCESS] Facebook Video Published! Video ID: ${fbData.id}`);
-      results.facebook = fbData;
-
-      // Attach high-converting custom thumbnail cover to Facebook video (multipart `source` required by Graph API v21)
-      if (fbData.id && thumbnailFilePath && fs.existsSync(thumbnailFilePath)) {
+        console.log(`[META] Publishing to Facebook Page (${pageId}) via ${isReel ? 'Facebook Reels (video_reels)' : 'Feed Video'}...`);
+        let activePageToken = pageToken;
         try {
-          console.log(`[META FB] Setting preferred custom cover thumbnail on video ${fbData.id}...`);
-          const form = new FormData();
-          const thumbBuf = fs.readFileSync(thumbnailFilePath);
-          const ext = thumbnailFilePath.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg';
-          form.append('source', new Blob([thumbBuf], { type: ext }), path.basename(thumbnailFilePath));
-          form.append('is_preferred', 'true');
-          form.append('access_token', activePageToken);
-
-          const thumbRes = await fetch(`${GRAPH_API_BASE}/${fbData.id}/thumbnails`, {
-            method: 'POST',
-            body: form
-          });
-          const thumbData = await thumbRes.json();
-          if (thumbData.success || thumbData.id) {
-            console.log(`[META FB SUCCESS] Facebook custom thumbnail attached (Thumbnail ID: ${thumbData.id || 'OK'})`);
-          } else if (thumbData.error) {
-            console.warn(`[META FB THUMB WARN] ${thumbData.error.message}`);
+          const pageTokenRes = await fetch(`${GRAPH_API_BASE}/${pageId}?fields=access_token&access_token=${pageToken}`);
+          const pageTokenData = await pageTokenRes.json();
+          if (pageTokenData.access_token) {
+            activePageToken = pageTokenData.access_token;
           }
-        } catch (thumbErr) {
-          console.warn(`[META FB THUMB ERROR] Could not attach custom thumbnail: ${thumbErr.message}`);
-        }
-      }
+        } catch (_) {}
 
-      // Post high-converting TNPSC practice link in first comment to protect organic video reach
-      if (fbData.id && activePageToken) {
-        try {
-          await fetch(`${GRAPH_API_BASE}/${fbData.id}/comments`, {
+        const cleanFbCaption = isReel
+          ? formatSafeFbCaption(caption, title)
+          : stripHtml(caption).replace(/subscribe/gi, 'Follow').replace(/சப்ஸ்கிரைப்/g, 'ஃபாலோ');
+
+        let fbData = null;
+        if (isReel) {
+          try {
+            fbData = await publishFacebookReel({
+              pageId,
+              activePageToken,
+              publicVideoUrl,
+              videoFilePath,
+              title,
+              description: cleanFbCaption,
+            });
+            console.log(`[META FB SUCCESS] Facebook Reel Published! Video ID: ${fbData.id}`);
+            results.facebook = fbData;
+          } catch (reelErr) {
+            console.warn(`[META FB REEL WARN] video_reels failed (${reelErr.message}); falling back to /videos...`);
+          }
+        }
+
+        if (!fbData) {
+          const fbPayload = {
+            file_url: publicVideoUrl,
+            title,
+            description: cleanFbCaption,
+            thumb_offset: 2000,
+            access_token: activePageToken,
+          };
+          const fbRes = await fetch(`${GRAPH_VIDEO_API_BASE}/${pageId}/videos`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              message: `▶️ தமிழ்நாடு மக்கள் செய்திகள் மற்றும் அரசு வழிகாட்டல்களுக்கு VizhiTN-ஐ Follow செய்யுங்கள்:\n🔗 https://vizhitn.in/explore`,
-              access_token: activePageToken
-            })
+            body: JSON.stringify(fbPayload),
           });
-          console.log('[META FB FIRST COMMENT ✓] Added TNPSC practice link in Facebook first comment.');
-        } catch (_) {}
+          fbData = await fbRes.json();
+          if (fbData.error) {
+            console.warn(`[META FB WARN] ${fbData.error.message}`);
+            results.errors.push({ platform: 'facebook', error: fbData.error.message });
+          } else {
+            console.log(`[META FB SUCCESS] Facebook Video Published! Video ID: ${fbData.id}`);
+            results.facebook = fbData;
+          }
+        }
+
+        // Attach preferred cover thumbnail when supported
+        if (fbData?.id && !fbData.error && thumbnailFilePath && fs.existsSync(thumbnailFilePath)) {
+          try {
+            console.log(`[META FB] Setting preferred custom cover thumbnail on video ${fbData.id}...`);
+            const form = new FormData();
+            const thumbBuf = fs.readFileSync(thumbnailFilePath);
+            const ext = thumbnailFilePath.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg';
+            form.append('source', new Blob([thumbBuf], { type: ext }), path.basename(thumbnailFilePath));
+            form.append('is_preferred', 'true');
+            form.append('access_token', activePageToken);
+
+            const thumbRes = await fetch(`${GRAPH_API_BASE}/${fbData.id}/thumbnails`, {
+              method: 'POST',
+              body: form,
+            });
+            const thumbData = await thumbRes.json();
+            if (thumbData.success || thumbData.id) {
+              console.log(`[META FB SUCCESS] Facebook custom thumbnail attached (Thumbnail ID: ${thumbData.id || 'OK'})`);
+            } else if (thumbData.error) {
+              console.warn(`[META FB THUMB WARN] ${thumbData.error.message}`);
+            }
+          } catch (thumbErr) {
+            console.warn(`[META FB THUMB ERROR] Could not attach custom thumbnail: ${thumbErr.message}`);
+          }
+        }
+      } catch (err) {
+        console.warn(`[META FB ERROR] ${err.message}`);
+        results.errors.push({ platform: 'facebook', error: err.message });
       }
     }
-  } catch (err) {
-    console.warn(`[META FB ERROR] ${err.message}`);
-    results.errors.push({ platform: 'facebook', error: err.message });
-  }
-}
 
   // 3. Publish to Instagram Reels (if 9:16 format)
   if (isReel && instaId) {

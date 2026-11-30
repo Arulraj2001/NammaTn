@@ -19,6 +19,7 @@ import { getBrandLogoDataUri, getStickmanAssetDataUri } from '../engine/brand-as
 import { uploadToYouTube, postPinnedComment } from '../engine/youtube-client.mjs';
 import { synthesizeGeminiSpeech } from '../engine/gemini-tts.mjs';
 import { crossPostVideoToMetaSocials } from '../engine/meta-video-poster.mjs';
+import { createCountdownTickClip, mixRevealChimeWithVoice } from '../engine/sfx-generator.mjs';
 import { recordBroadcastSuccess, isBroadcastCompletedToday, getRecentlyUsedQuestionIds } from '../engine/broadcast-logger.mjs';
 import { getTodayIst, getNowIst } from '../engine/calendar-reader.mjs';
 
@@ -77,7 +78,16 @@ async function synthesizeSpeech(text, outputPath, voice = 'ta-IN-ValluvarNeural'
 /**
  * Slide 1 (Question Mode): Question + Options + 5s Countdown Timer
  */
-function generateQuestionSlideHtml({ quiz, brandLogoDataUri, timerNum = '5', timerLabel = 'விநாடி', footerPrompt = 'உங்கள் விடை என்ன? உடனே கமெண்ட் பண்ணுங்க!' }) {
+function generateQuestionSlideHtml({
+  quiz,
+  brandLogoDataUri,
+  timerNum = '5',
+  timerLabel = 'விநாடி',
+  timerProgressPct = null,
+  timerAccent = '#EF4444',
+  footerPrompt = 'உங்கள் விடை என்ன? உடனே கமெண்ட் பண்ணுங்க!',
+  platform = 'youtube'
+}) {
   const targetCrayonUri = getStickmanAssetDataUri('target-crayon.png');
   const clockCrayonUri = getStickmanAssetDataUri('clock-crayon.png');
   const bookCrayonUri = getStickmanAssetDataUri('book-study-crayon.png');
@@ -154,20 +164,29 @@ function generateQuestionSlideHtml({ quiz, brandLogoDataUri, timerNum = '5', tim
       font-size: 46px; font-weight: 900; line-height: 1.4; color: #0F172A;
     }
     .timer-area {
-      position: absolute; top: 680px; left: 60px; right: 60px;
-      display: flex; justify-content: center; align-items: center;
+      position: absolute; top: 672px; left: 60px; right: 60px;
+      display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px;
       z-index: 10;
     }
     .timer-card {
       display: inline-flex; align-items: center; gap: 16px;
       background: #FFFFFF;
-      border: 4px solid #EF4444;
-      border-radius: 999px; padding: 12px 36px;
-      box-shadow: 0 8px 30px rgba(239, 68, 68, 0.2);
+      border: 4px solid ${timerAccent};
+      border-radius: 999px; padding: 10px 36px;
+      box-shadow: 0 8px 30px ${timerAccent}33;
     }
     .clock-icon { width: 44px; height: 44px; object-fit: contain; }
-    .timer-num { font-size: 52px; font-weight: 900; color: #DC2626; line-height: 1; }
-    .timer-label { font-size: 26px; font-weight: 800; color: #64748B; }
+    .timer-num { font-size: 56px; font-weight: 900; color: ${timerAccent}; line-height: 1; min-width: 44px; text-align: center; }
+    .timer-label { font-size: 26px; font-weight: 800; color: #334155; }
+    .timer-track {
+      width: 520px; height: 14px; border-radius: 999px;
+      background: #E2E8F0; overflow: hidden;
+      border: 2px solid #CBD5E1;
+    }
+    .timer-fill {
+      height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, ${timerAccent}, #F59E0B);
+    }
     .options-grid {
       position: absolute; top: 840px; left: 60px; right: 60px;
       display: flex; flex-direction: column; gap: 20px;
@@ -231,6 +250,10 @@ function generateQuestionSlideHtml({ quiz, brandLogoDataUri, timerNum = '5', tim
       <span class="timer-num">${timerNum}</span>
       <span class="timer-label">${timerLabel}</span>
     </div>
+    ${timerProgressPct !== null ? `
+    <div class="timer-track">
+      <div class="timer-fill" style="width: ${Math.max(0, Math.min(100, timerProgressPct))}%;"></div>
+    </div>` : ''}
   </div>
 
   <div class="options-grid">
@@ -239,7 +262,7 @@ function generateQuestionSlideHtml({ quiz, brandLogoDataUri, timerNum = '5', tim
 
   <div class="footer-bar">
     <div class="footer-left">🔔 ${footerPrompt}</div>
-    <div class="footer-right">Subscribe</div>
+    <div class="footer-right">${platform === 'meta' ? 'Follow' : 'Subscribe'}</div>
   </div>
 </body>
 </html>`;
@@ -856,39 +879,91 @@ async function main() {
 
   if (modeArg === 'combined') {
     // ══════════════════════════════════════════════════════════
-    // COMBINED HIGH-RETENTION MODE: HOOK + 5s TIMER + ANSWER + NOTE (22-26s)
+    // COMBINED HIGH-RETENTION MODE: HOOK + REAL 5..4..3..2..1 TIMER + CHIME + ANSWER + NOTE
     // ══════════════════════════════════════════════════════════
-    console.log('[MODE: COMBINED] Building 4-beat high-retention Quiz + Reveal Short...');
+    console.log('[MODE: COMBINED] Building Quiz + Real 5s Animated Countdown + Answer Reveal Short...');
     const correctOption = quiz.options.find(o => o.key === quiz.correctKey);
 
-    // Beat 1: Immediate Question Hook (no slow generic preamble)
-    const b1Spoken = `TNPSC 1-Mark: ${quiz.questionTa}`;
+    // Beat 1: Question Hook + Comment CTA (spoken BEFORE countdown starts)
+    const b1Spoken = `TNPSC 1-Mark: ${quiz.questionTa}. உங்கள் விடை A, B, C அல்லது D? 5 நொடிகளில் கமெண்ட் பண்ணுங்க!`;
     const b1Audio = path.join(sessionDir, 'comb_audio_1.mp3');
     await synthesizeSpeech(b1Spoken, b1Audio);
     const b1Dur = Math.max(5, Math.ceil(getAudioDuration(b1Audio)));
     const b1Path = path.join(sessionDir, 'comb_slide_1.png');
     renderHtmlToImage(generateQuestionSlideHtml({
       quiz, brandLogoDataUri,
-      timerNum: '5', timerLabel: 'விநாடி',
-      footerPrompt: '💬 A / B / C / D — உங்கள் விடையை கமெண்ட் பண்ணுங்க!'
+      timerNum: '5s', timerLabel: 'தயாராகுங்கள்...',
+      timerProgressPct: 100,
+      timerAccent: '#2563EB',
+      footerPrompt: '💬 A / B / C / D — உங்கள் விடையை கமெண்ட் பண்ணுங்க!',
+      platform: 'youtube',
     }), b1Path, { width: 1080, height: 1920 });
 
-    // Beat 2: 5s Active Countdown Comment Prompt (drives comment engagement before reveal)
-    const b2Spoken = `உங்கள் விடை A, B, C அல்லது D? உடனே கமெண்ட் பண்ணுங்க!`;
-    const b2Audio = path.join(sessionDir, 'comb_audio_2.mp3');
-    await synthesizeSpeech(b2Spoken, b2Audio);
-    const b2Dur = Math.max(4, Math.ceil(getAudioDuration(b2Audio)));
-    const b2Path = path.join(sessionDir, 'comb_slide_2.png');
+    const b1PathMeta = path.join(sessionDir, 'comb_slide_1_meta.png');
     renderHtmlToImage(generateQuestionSlideHtml({
       quiz, brandLogoDataUri,
-      timerNum: '⏱️ 3..2..1', timerLabel: 'கமெண்ட் செய்யுங்கள்!',
-      footerPrompt: '⏳ இதோ சரியான விடை...'
-    }), b2Path, { width: 1080, height: 1920 });
+      timerNum: '5s', timerLabel: 'தயாராகுங்கள்...',
+      timerProgressPct: 100,
+      timerAccent: '#2563EB',
+      footerPrompt: '💬 A / B / C / D — உங்கள் விடையை கமெண்ட் பண்ணுங்க!',
+      platform: 'meta',
+    }), b1PathMeta, { width: 1080, height: 1920 });
 
-    // Beat 3: Answer Highlight Reveal
+    // Beat 2: 5 sequential 1-second countdown frames (5 -> 4 -> 3 -> 2 -> 1) with real tick SFX & zero talking
+    const countdownScenesYT = [];
+    const countdownScenesMeta = [];
+    for (let sec = 5; sec >= 1; sec--) {
+      const tickAccent = sec <= 2 ? '#DC2626' : (sec === 3 ? '#EA580C' : '#2563EB');
+      const tickLabel = sec <= 2 ? 'விரைவில் கமெண்ட் செய்யுங்கள்!' : 'விநாடி மிச்சம்...';
+      const tickAudio = path.join(sessionDir, `comb_tick_${sec}.mp3`);
+      createCountdownTickClip(tickAudio, { secDuration: 1.0, urgent: sec <= 2 });
+
+      const tickPathYT = path.join(sessionDir, `comb_tick_${sec}_yt.png`);
+      renderHtmlToImage(generateQuestionSlideHtml({
+        quiz, brandLogoDataUri,
+        timerNum: String(sec),
+        timerLabel: tickLabel,
+        timerProgressPct: sec * 20,
+        timerAccent: tickAccent,
+        footerPrompt: '⏳ நேரம் முடிகிறது! A / B / C / D கமெண்ட் பண்ணுங்க!',
+        platform: 'youtube',
+      }), tickPathYT, { width: 1080, height: 1920 });
+
+      const tickPathMeta = path.join(sessionDir, `comb_tick_${sec}_meta.png`);
+      renderHtmlToImage(generateQuestionSlideHtml({
+        quiz, brandLogoDataUri,
+        timerNum: String(sec),
+        timerLabel: tickLabel,
+        timerProgressPct: sec * 20,
+        timerAccent: tickAccent,
+        footerPrompt: '⏳ நேரம் முடிகிறது! A / B / C / D கமெண்ட் பண்ணுங்க!',
+        platform: 'meta',
+      }), tickPathMeta, { width: 1080, height: 1920 });
+
+      countdownScenesYT.push({
+        imagePath: tickPathYT,
+        slidePath: tickPathYT,
+        audioPath: tickAudio,
+        durationSec: 1.0,
+        hasMotion: false,
+        noFadeIn: true,
+      });
+      countdownScenesMeta.push({
+        imagePath: tickPathMeta,
+        slidePath: tickPathMeta,
+        audioPath: tickAudio,
+        durationSec: 1.0,
+        hasMotion: false,
+        noFadeIn: true,
+      });
+    }
+
+    // Beat 3: Answer Highlight Reveal + Celebratory Chime
     const b3Spoken = `சரியான விடை: ஆப்ஷன் ${quiz.correctKey}, ${correctOption.text}! ${vData.whichBook}.`;
+    const b3RawAudio = path.join(sessionDir, 'comb_audio_3_raw.mp3');
     const b3Audio = path.join(sessionDir, 'comb_audio_3.mp3');
-    await synthesizeSpeech(b3Spoken, b3Audio);
+    await synthesizeSpeech(b3Spoken, b3RawAudio);
+    mixRevealChimeWithVoice(b3RawAudio, b3Audio);
     const b3Dur = Math.max(5, Math.ceil(getAudioDuration(b3Audio)));
     const b3Path = path.join(sessionDir, 'comb_slide_3.png');
     renderHtmlToImage(generateAnswerRevealSlideHtml({ quiz, brandLogoDataUri }), b3Path, { width: 1080, height: 1920 });
@@ -911,13 +986,13 @@ async function main() {
 
     scenes = [
       { imagePath: b1Path, slidePath: b1Path, audioPath: b1Audio, durationSec: b1Dur },
-      { imagePath: b2Path, slidePath: b2Path, audioPath: b2Audio, durationSec: b2Dur },
+      ...countdownScenesYT,
       { imagePath: b3Path, slidePath: b3Path, audioPath: b3Audio, durationSec: b3Dur },
       { imagePath: b4PathYT, slidePath: b4PathYT, audioPath: b4AudioYT, durationSec: b4DurYT }
     ];
     metaScenes = [
-      { imagePath: b1Path, slidePath: b1Path, audioPath: b1Audio, durationSec: b1Dur },
-      { imagePath: b2Path, slidePath: b2Path, audioPath: b2Audio, durationSec: b2Dur },
+      { imagePath: b1PathMeta, slidePath: b1PathMeta, audioPath: b1Audio, durationSec: b1Dur },
+      ...countdownScenesMeta,
       { imagePath: b3Path, slidePath: b3Path, audioPath: b3Audio, durationSec: b3Dur },
       { imagePath: b4PathMeta, slidePath: b4PathMeta, audioPath: b4AudioMeta, durationSec: b4DurMeta }
     ];
