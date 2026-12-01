@@ -1,10 +1,7 @@
 name: VizhiTN Autonomous TN Today Bot
 
 on:
-  schedule:
-    # 02:15 UTC = 07:45 AM IST (Daily Flagship Edition: 1 High-Impact Article / Day)
-    - cron: '15 2 * * *'
-
+  # Scheduled exclusively via Cloudflare Worker `vizhitn-scheduler` (`workflow_dispatch` @ 07:45 AM IST).
   workflow_dispatch:
     inputs:
       pulse:

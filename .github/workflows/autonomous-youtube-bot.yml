@@ -1,11 +1,8 @@
 name: VizhiTN Autonomous YouTube Video Bot
 
 on:
-  schedule:
-    # 100% Exam Niche on Reels/Shorts: Daily 07:00 UTC = 12:30 PM IST (Interactive TNPSC 1-Mark Quiz + Real 5s Countdown + Reveal)
-    # Civic/Rain/Holiday alerts run strictly on WhatsApp Channel + Website via autonomous-civic-bot.yml
-    - cron: '0 7 * * *'
-
+  # Scheduled exclusively via Cloudflare Worker `vizhitn-scheduler` (`workflow_dispatch` @ 12:30 PM IST)
+  # so GitHub's congested cron queue cannot fire delayed off-hour runs.
   workflow_dispatch:
     inputs:
       pipeline_type:

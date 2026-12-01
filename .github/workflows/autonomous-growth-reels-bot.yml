@@ -1,13 +1,8 @@
 name: VizhiTN Autonomous Growth Reels & Shorts Bot
 
 on:
-  schedule:
-    # 100% TNPSC / Samacheer / Exam Niche (2 Growth Reels/day + 12:30 Quiz = max 3/day)
-    # 02:05 UTC = 07:35 AM IST (Mon/Wed/Fri: Samacheer Box Facts; Tue/Thu/Sat: Confusion Busters; Sun: Pure Exam Current Affairs)
-    - cron: '5 2 * * *'
-    # 13:00 UTC = 06:30 PM IST (Mon/Thu: Maths Shortcut; Tue/Fri: Podhu Tamil Shortcut; Wed/Sat: Live Exam Job Radar; Sun: Tamil Meta-only)
-    - cron: '0 13 * * *'
-
+  # Scheduled exclusively via Cloudflare Worker `vizhitn-scheduler` (`workflow_dispatch` @ 07:35 AM & 06:30 PM IST)
+  # so GitHub's congested cron queue cannot fire delayed morning/midnight runs.
   workflow_dispatch:
     inputs:
       pillar:

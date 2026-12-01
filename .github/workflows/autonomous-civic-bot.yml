@@ -1,17 +1,8 @@
 name: VizhiTN Autonomous Civic Bot
 
 on:
-  schedule:
-    # Backup GitHub crons offset off :00/:30 (Primary exact-time triggers fire via Cloudflare Worker workflow_dispatch)
-    # 02:07 UTC = 07:37 AM IST (Slot 1: Morning Utility & WhatsApp Top 5 + Power Card)
-    - cron: '7 2 * * *'
-    # 06:37 UTC = 12:07 PM IST (Slot 2: Midday Schemes & WhatsApp Verified Job Radar Card)
-    - cron: '37 6 * * *'
-    # 09:37 UTC = 03:07 PM IST (Slot 3: Native 1-Tap WhatsApp Community / Exam Poll)
-    - cron: '37 9 * * *'
-    # 13:37 UTC = 07:07 PM IST (Slot 4: Evening Advisory + Tomorrow Advance Power Cut Card)
-    - cron: '37 13 * * *'
-
+  # Scheduled exclusively via Cloudflare Worker `vizhitn-scheduler` (`workflow_dispatch` @ 07:37, 12:07, 15:07, 19:07 IST)
+  # so GitHub's congested cron queue cannot run evening/midday pulses out of order at 1 AM / 9 AM IST.
   workflow_dispatch:
     inputs:
       pulse:
