@@ -49,6 +49,7 @@ async function handleSlot(format, isDryRun, force) {
   const isPillarShort = [
     'civic-alert',
     'emergency-alert',
+    'quiz-set-1',
     'quiz-challenge',
     'quiz-morning-q',
     'quiz-morning-a',
@@ -82,7 +83,10 @@ async function handleSlot(format, isDryRun, force) {
     'civic-alert': { script: 'scripts/youtube/pipelines/generate-civic-alert.mjs', extraArgs: [] },
     'emergency-alert': { script: 'scripts/youtube/pipelines/generate-civic-alert.mjs', extraArgs: [] },
 
-    // 2. 12:30 PM IST — Unified Interactive TNPSC 1-Mark Challenge + Countdown + Reveal (22-26s)
+    // 1. 07:35 AM IST — Quiz Set 1: Mass Tamil / India GK + Visual Reveal + 5s Countdown
+    'quiz-set-1': { script: 'scripts/youtube/pipelines/generate-quiz-shorts.mjs', extraArgs: ['--slot=quiz-set-1', '--mode=combined'] },
+
+    // 2. 06:30 PM IST — Quiz Set 2: Pure TNPSC 1-Mark Challenge + 5s Ticking Countdown + Reveal
     'quiz-challenge': { script: 'scripts/youtube/pipelines/generate-quiz-shorts.mjs', extraArgs: ['--slot=quiz-challenge', '--mode=combined'] },
     'quiz-shorts': { script: 'scripts/youtube/pipelines/generate-quiz-shorts.mjs', extraArgs: ['--slot=quiz-challenge', '--mode=combined'] },
 

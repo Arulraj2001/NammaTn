@@ -18,17 +18,10 @@ function getIstParts(timestampMs) {
 function getJobsForIst(hhmm, day) {
   const jobs = [];
 
-  // 1. Morning TNPSC Study Reel (07:35 AM IST)
-  //    Mon/Wed/Fri: Samacheer Box Facts | Tue/Thu/Sat: Confusion Busters | Sun: Pure Exam Current Affairs
-  //    (Citizen Guides, Rain & Holidays run strictly on WhatsApp + vizhitn.in, NOT Instagram/FB/YT Reels)
+  // 1. Morning Quiz Set 1 (07:35 AM IST): Mass Tamil/India GK + Visual Guess + 5s Timer + Reveal
   if (hhmm === '07:35') {
-    let pillar = 'current-affairs';
-    if ([1, 3, 5].includes(day)) pillar = 'samacheer-box';
-    else if ([2, 4, 6].includes(day)) pillar = 'confusion-buster';
-
-    jobs.push(['autonomous-growth-reels-bot.yml', {
-      pillar,
-      meta_only: 'false',
+    jobs.push(['autonomous-youtube-bot.yml', {
+      pipeline_type: 'quiz-set-1',
     }]);
   }
 
@@ -47,9 +40,12 @@ function getJobsForIst(hhmm, day) {
     jobs.push(['autonomous-civic-bot.yml', { pulse: 'midday' }]);
   }
 
-  // 5. Midday Unified TNPSC Quiz Challenge + Real 5s Ticking Countdown + Reveal Short (12:30 PM IST)
+  // 5. Afternoon Viral Growth Short (12:30 PM IST): Spoken Tamil Human Psychology & Mind Tricks
   if (hhmm === '12:30') {
-    jobs.push(['autonomous-youtube-bot.yml', { pipeline_type: 'quiz-challenge' }]);
+    jobs.push(['autonomous-growth-reels-bot.yml', {
+      pillar: 'psychology-facts',
+      meta_only: 'false',
+    }]);
   }
 
   // 6. Afternoon WhatsApp 1-Tap Native Poll (03:07 PM IST)
@@ -57,21 +53,10 @@ function getJobsForIst(hhmm, day) {
     jobs.push(['autonomous-civic-bot.yml', { pulse: 'poll' }]);
   }
 
-  // 7. Evening TNPSC Skill Reel (06:30 PM IST)
-  //    Mon/Thu: Maths Shortcut | Tue/Fri: Podhu Tamil Shortcut | Wed/Sat: Live Exam Job | Sun: Tamil Meta-only
+  // 7. Evening Quiz Set 2 (06:30 PM IST): Pure TNPSC High-Yield 1-Mark + 5s Timer + Reveal
   if (hhmm === '18:30') {
-    let pillar = 'maths-shortcut';
-    let metaOnly = 'false';
-    if (day === 2 || day === 5) pillar = 'tamil-shortcut';
-    else if (day === 3 || day === 6) pillar = 'live-job';
-    else if (day === 0) {
-      pillar = 'tamil-shortcut';
-      metaOnly = 'true';
-    }
-
-    jobs.push(['autonomous-growth-reels-bot.yml', {
-      pillar,
-      meta_only: metaOnly,
+    jobs.push(['autonomous-youtube-bot.yml', {
+      pipeline_type: 'quiz-challenge',
     }]);
   }
 

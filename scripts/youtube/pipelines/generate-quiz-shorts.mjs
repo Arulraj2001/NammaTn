@@ -13,6 +13,7 @@ import path from 'path';
 import { execSync } from 'child_process';
 
 import { getQuizQuestionForSlot, getQuizQuestionById, TNPSC_QUIZ_BANK } from '../engine/exam-quiz-catalog.mjs';
+import { getMassGkQuestion, MASS_GK_VISUAL_QUIZ_BANK } from '../engine/mass-gk-visual-catalog.mjs';
 import { renderHtmlToImage } from '../engine/frame-renderer.mjs';
 import { assembleMultiSceneShortsVideo, getAudioDuration } from '../engine/video-composer.mjs';
 import { getBrandLogoDataUri, getStickmanAssetDataUri } from '../engine/brand-assets.mjs';
@@ -157,11 +158,16 @@ function generateQuestionSlideHtml({
     .question-card {
       background: #FFFFFF;
       border: 4px solid #E2E8F0;
-      border-radius: 30px; padding: 38px 42px;
+      border-radius: 30px; padding: ${quiz.visualSvg ? '26px 36px' : '38px 42px'};
       box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+      display: flex; flex-direction: column; gap: 18px;
+    }
+    .visual-box {
+      display: flex; justify-content: center; align-items: center;
+      background: #F8FAFC; border: 2px solid #E2E8F0; border-radius: 20px; padding: 14px;
     }
     .question-title {
-      font-size: 44px; font-weight: 900; line-height: 1.38; color: #0F172A;
+      font-size: ${quiz.visualSvg ? '37px' : '44px'}; font-weight: 900; line-height: 1.35; color: #0F172A;
     }
     .timer-area {
       display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px;
@@ -228,15 +234,16 @@ function generateQuestionSlideHtml({
     <div class="tag-row">
       <div class="challenge-tag">
         ${targetCrayonUri ? `<img src="${targetCrayonUri}" class="target-icon" alt="Target">` : ''}
-        <span>ONE-MARK SURE SHOT</span>
+        <span>${quiz.challengeTagTa || 'ONE-MARK SURE SHOT'}</span>
       </div>
       <div class="source-tag">
         ${bookCrayonUri ? `<img src="${bookCrayonUri}" class="book-icon" alt="Book">` : ''}
-        <span>சமச்சீர் கல்வி</span>
+        <span>${quiz.sourceTagTa || 'சமச்சீர் கல்வி'}</span>
       </div>
     </div>
 
     <div class="question-card">
+      ${quiz.visualSvg ? `<div class="visual-box">${quiz.visualSvg}</div>` : ''}
       <div class="question-title">${quiz.questionTa}</div>
     </div>
 
@@ -824,8 +831,8 @@ async function main() {
   const quizIdArg = process.argv.find(a => a.startsWith('--quiz='))?.split('=')[1];
 
   // 1. Anti-Duplication Slot Guard: Check if this slot was already published today
+  const todayIst = getTodayIst();
   if (!isDryRun) {
-    const todayIst = getTodayIst();
     const slotStatus = await isBroadcastCompletedToday(slotArg, todayIst);
     if (slotStatus.published) {
       console.log(`[SLOT GUARD ✓] Slot "${slotArg}" has ALREADY been published today on ${todayIst} (${slotStatus.existingRecord?.youtube_video_id || 'logged'}). Exiting safely.`);
@@ -835,7 +842,14 @@ async function main() {
 
   // 2. Fetch recently published questions (60-day lock) -> fallback to fresh AI PYQ -> skip cleanly if none
   const recentlyUsed = await getRecentlyUsedQuestionIds(60);
-  let quiz = quizIdArg ? getQuizQuestionById(quizIdArg) : getQuizQuestionForSlot(slotArg, null, recentlyUsed);
+  let quiz = null;
+  if (quizIdArg) {
+    quiz = getQuizQuestionById(quizIdArg) || MASS_GK_VISUAL_QUIZ_BANK.find(q => q.id === quizIdArg) || null;
+  } else if (slotArg === 'quiz-set-1') {
+    quiz = getMassGkQuestion(recentlyUsed, todayIst) || getQuizQuestionForSlot(slotArg, todayIst, recentlyUsed);
+  } else {
+    quiz = getQuizQuestionForSlot(slotArg, todayIst, recentlyUsed);
+  }
   if (!quiz && !quizIdArg) {
     console.log('[QUIZ AI GEN] Static catalog exhausted in 60-day window. Generating fresh Samacheer PYQ via Gemini...');
     quiz = await generateFreshQuizViaGemini(recentlyUsed);
@@ -879,7 +893,8 @@ async function main() {
     const correctOption = quiz.options.find(o => o.key === quiz.correctKey);
     const { ytBadgePath, metaBadgePath } = ensureEngagementBadgesExist();
 
-    const b1Spoken = `TNPSC 1-Mark: ${quiz.questionTa}. உங்கள் விடை A, B, C அல்லது D? 5 நொடிகளில் கமெண்ட் பண்ணுங்க!`;
+    const hookPrefix = quiz.hookPrefixTa || 'TNPSC 1-Mark';
+    const b1Spoken = `${hookPrefix}: ${quiz.questionTa}. உங்கள் விடை A, B, C அல்லது D? 5 நொடிகளில் கமெண்ட் பண்ணுங்க!`;
     const b3Spoken = `சரியான விடை: ஆப்ஷன் ${quiz.correctKey}, ${correctOption.text}! ${vData.whichBook}.`;
     const pointerShort = (vData.examPointersTa?.[0] || quiz.explanationTa || '').slice(0, 140);
     const b4SpokenYT = `${pointerShort} வீடியோ பிடிச்சிருந்தா லைக் செய்து சப்ஸ்கிரைப் பண்ணுங்க!`;

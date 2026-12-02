@@ -1,7 +1,7 @@
 name: VizhiTN Autonomous Growth Reels & Shorts Bot
 
 on:
-  # Scheduled exclusively via Cloudflare Worker `vizhitn-scheduler` (`workflow_dispatch` @ 07:35 AM & 06:30 PM IST)
+  # Scheduled exclusively via Cloudflare Worker `vizhitn-scheduler` (`workflow_dispatch` @ 12:30 PM IST)
   # so GitHub's congested cron queue cannot fire delayed morning/midnight runs.
   workflow_dispatch:
     inputs:
@@ -9,6 +9,7 @@ on:
         description: 'Growth Reel Pillar to run'
         type: choice
         options:
+          - psychology-facts
           - samacheer-box
           - confusion-buster
           - current-affairs
@@ -16,7 +17,7 @@ on:
           - tamil-shortcut
           - live-job
           - scheme-guide
-        default: 'samacheer-box'
+        default: 'psychology-facts'
       meta_only:
         description: 'Skip YouTube and post to Instagram + Facebook Reels only'
         type: boolean
@@ -123,6 +124,9 @@ jobs:
           echo "[GROWTH BOT] Pillar=$TARGET_PILLAR | Flags=$YT_MODE $DRY_FLAG | DOW_IST=$DOW_IST"
 
           case "$TARGET_PILLAR" in
+            psychology-facts)
+              node scripts/youtube/pipelines/generate-psychology-shorts.mjs $YT_MODE $DRY_FLAG
+              ;;
             samacheer-box)
               node scripts/youtube/pipelines/generate-samacheer-reels.mjs --mode=samacheer-box $YT_MODE $DRY_FLAG
               ;;
