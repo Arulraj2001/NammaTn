@@ -22,6 +22,10 @@ on:
         description: 'Skip YouTube and post to Instagram + Facebook Reels only'
         type: boolean
         default: false
+      youtube_only:
+        description: 'Skip Instagram + Facebook and post to YouTube Shorts only'
+        type: boolean
+        default: false
       dry_run:
         description: 'Dry run (render MP4 only, no uploads)'
         type: boolean
@@ -117,6 +121,8 @@ jobs:
                 YT_MODE="--meta-only"
               fi
             fi
+          elif [ "${{ github.event.inputs.youtube_only }}" = "true" ]; then
+            YT_MODE="--youtube-only"
           elif [ "${{ github.event.inputs.meta_only }}" = "true" ]; then
             YT_MODE="--meta-only"
           fi

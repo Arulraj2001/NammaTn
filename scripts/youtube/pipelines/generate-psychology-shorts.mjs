@@ -164,15 +164,19 @@ function buildPsychologySlideHtml({ item, step, brandLogoDataUri }) {
 
 async function main() {
   const isDryRun = process.argv.includes('--dry-run');
-  const metaOnly = process.argv.includes('--meta-only');
+  const youtubeOnly = process.argv.includes('--youtube-only');
+  const metaOnly = !youtubeOnly && process.argv.includes('--meta-only');
   const skipUpload = isDryRun || process.argv.includes('--skip-upload');
   const formatKey = 'psychology-facts';
   const todayIst = getTodayIst();
   const timeIst = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false });
+  const modeLabel = isDryRun
+    ? 'DRY RUN'
+    : (youtubeOnly ? 'YOUTUBE ONLY' : (metaOnly ? 'META ONLY (IG+FB)' : 'FULL (YT + META)'));
 
   console.log('====================================================');
   console.log('VizhiTN Viral Psychology & Behavior Shorts Pipeline');
-  console.log(`Execution Mode: ${isDryRun ? 'DRY RUN' : (metaOnly ? 'META ONLY (IG+FB)' : 'FULL (YT + META)')}`);
+  console.log(`Execution Mode: ${modeLabel}`);
   console.log('====================================================');
 
   if (!isDryRun) {
@@ -263,7 +267,9 @@ async function main() {
   if (!metaOnly) {
     assembleMultiSceneShortsVideo({ scenes, outputPath });
   }
-  assembleMultiSceneShortsVideo({ scenes: metaScenes, outputPath: metaOutputPath });
+  if (!youtubeOnly) {
+    assembleMultiSceneShortsVideo({ scenes: metaScenes, outputPath: metaOutputPath });
+  }
 
   const thumbPath = path.join(sessionDir, 'thumb_cover.png');
   renderHtmlToImage(buildPsychologySlideHtml({ item, step: 3, brandLogoDataUri }), thumbPath, { width: 1080, height: 1920 });
@@ -274,7 +280,7 @@ async function main() {
     console.log('\n--- [DRY RUN PREVIEW] ---');
     console.log(`Title: ${cleanTitle}`);
     if (!metaOnly) console.log(`YouTube Video: ${outputPath}`);
-    console.log(`Meta Reels Video: ${metaOutputPath}`);
+    if (!youtubeOnly) console.log(`Meta Reels Video: ${metaOutputPath}`);
     console.log('[SUCCESS ✓] Psychology reel verified cleanly.');
     return;
   }
@@ -298,16 +304,21 @@ async function main() {
     console.log(`[YOUTUBE PUBLISHED ✓] ${ytRes.videoUrl}`);
   }
 
-  const metaRes = await crossPostVideoToMetaSocials({
-    videoFilePath: metaOutputPath,
-    thumbnailFilePath: thumbPath,
-    title: cleanTitle.replace(/#Shorts/gi, '').trim(),
-    caption,
-    isReel: true,
-    isDryRun: false,
-  });
+  let metaRes = null;
+  if (!youtubeOnly) {
+    metaRes = await crossPostVideoToMetaSocials({
+      videoFilePath: metaOutputPath,
+      thumbnailFilePath: thumbPath,
+      title: cleanTitle.replace(/#Shorts/gi, '').trim(),
+      caption,
+      isReel: true,
+      isDryRun: false,
+    });
+  } else {
+    console.log('[YOUTUBE-ONLY] Skipped Instagram & Facebook Reels cross-post.');
+  }
 
-  const verifiedIds = resolveAndValidatePublishResult({ ytRes, metaRes, metaOnly });
+  const verifiedIds = resolveAndValidatePublishResult({ ytRes, metaRes, metaOnly, youtubeOnly });
 
   await recordBroadcastSuccess({
     broadcastDate: todayIst,
@@ -318,7 +329,7 @@ async function main() {
     youtubeUrl: verifiedIds.youtubeUrl,
     metaVideoId: verifiedIds.metaVideoId,
     metaReelId: verifiedIds.metaReelId,
-    metadata: { topicId: item.id, pillar: 'psychology-facts', metaOnly },
+    metadata: { topicId: item.id, pillar: 'psychology-facts', metaOnly, youtubeOnly },
   });
 }
 

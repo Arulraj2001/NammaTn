@@ -18,49 +18,78 @@ function getIstParts(timestampMs) {
 function getJobsForIst(hhmm, day) {
   const jobs = [];
 
-  // 1. Morning Quiz Set 1 (07:35 AM IST): Mass Tamil/India GK + Visual Guess + 5s Timer + Reveal
-  if (hhmm === '07:35') {
+  // 1. Morning Quiz Set 1 (07:30 AM IST): Mass Tamil/India GK + Visual Guess + 5s Timer + Reveal (YT + IG + FB)
+  if (hhmm === '07:30') {
     jobs.push(['autonomous-youtube-bot.yml', {
       pipeline_type: 'quiz-set-1',
     }]);
   }
 
-  // 2. Morning Civic Posts + WhatsApp Top 5 / Power / Rain Card (07:37 AM IST)
+  // 2. Morning TNPSC Study Reel (07:35 AM IST): Instagram + Facebook ONLY (meta_only: true)
+  //    Mon/Wed/Fri: Samacheer Box | Tue/Thu/Sat: Confusion Busters | Sun: Exam Current Affairs
+  if (hhmm === '07:35') {
+    let pillar = 'current-affairs';
+    if ([1, 3, 5].includes(day)) pillar = 'samacheer-box';
+    else if ([2, 4, 6].includes(day)) pillar = 'confusion-buster';
+
+    jobs.push(['autonomous-growth-reels-bot.yml', {
+      pillar,
+      meta_only: 'true',
+      youtube_only: 'false',
+    }]);
+  }
+
+  // 3. Morning Civic Posts + WhatsApp Top 5 / Power / Rain Card (07:37 AM IST)
   if (hhmm === '07:37') {
     jobs.push(['autonomous-civic-bot.yml', { pulse: 'morning' }]);
   }
 
-  // 3. TN Today Flagship Daily Article (07:45 AM IST)
+  // 4. TN Today Flagship Daily Article (07:45 AM IST)
   if (hhmm === '07:45') {
     jobs.push(['autonomous-tntoday-bot.yml', { pulse: 'auto' }]);
   }
 
-  // 4. Midday Civic Progress + WhatsApp Job Radar / Scheme Card (12:07 PM IST)
+  // 5. Midday Civic Progress + WhatsApp Job Radar / Scheme Card (12:07 PM IST)
   if (hhmm === '12:07') {
     jobs.push(['autonomous-civic-bot.yml', { pulse: 'midday' }]);
   }
 
-  // 5. Afternoon Viral Growth Short (12:30 PM IST): Spoken Tamil Human Psychology & Mind Tricks
+  // 6. Afternoon YouTube Growth Short (12:30 PM IST): Psychology Facts -> YouTube Shorts ONLY
   if (hhmm === '12:30') {
     jobs.push(['autonomous-growth-reels-bot.yml', {
       pillar: 'psychology-facts',
       meta_only: 'false',
+      youtube_only: 'true',
     }]);
   }
 
-  // 6. Afternoon WhatsApp 1-Tap Native Poll (03:07 PM IST)
+  // 7. Afternoon WhatsApp 1-Tap Native Poll (03:07 PM IST)
   if (hhmm === '15:07') {
     jobs.push(['autonomous-civic-bot.yml', { pulse: 'poll' }]);
   }
 
-  // 7. Evening Quiz Set 2 (06:30 PM IST): Pure TNPSC High-Yield 1-Mark + 5s Timer + Reveal
+  // 8. Evening TNPSC Skill Reel (06:25 PM IST): Instagram + Facebook ONLY (meta_only: true)
+  //    Mon/Thu: Maths Shortcut | Tue/Fri/Sun: Podhu Tamil Shortcut | Wed/Sat: Live Exam Job (or Scheme fallback)
+  if (hhmm === '18:25') {
+    let pillar = 'maths-shortcut';
+    if (day === 2 || day === 5 || day === 0) pillar = 'tamil-shortcut';
+    else if (day === 3 || day === 6) pillar = 'live-job';
+
+    jobs.push(['autonomous-growth-reels-bot.yml', {
+      pillar,
+      meta_only: 'true',
+      youtube_only: 'false',
+    }]);
+  }
+
+  // 9. Evening Quiz Set 2 (06:30 PM IST): Pure TNPSC High-Yield 1-Mark + 5s Timer + Reveal (YT + IG + FB)
   if (hhmm === '18:30') {
     jobs.push(['autonomous-youtube-bot.yml', {
       pipeline_type: 'quiz-challenge',
     }]);
   }
 
-  // 8. Evening Civic Advance Power / Rain / Cyber Alert + WhatsApp (07:07 PM IST)
+  // 10. Evening Civic Advance Power / Rain / Cyber Alert + WhatsApp (07:07 PM IST)
   if (hhmm === '19:07') {
     jobs.push(['autonomous-civic-bot.yml', { pulse: 'evening' }]);
   }

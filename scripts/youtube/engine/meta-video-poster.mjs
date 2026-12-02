@@ -473,7 +473,7 @@ export async function crossPostVideoToMetaSocials({
  * live run fails (preventing quota-limit sentinels or failed Meta-only runs
  * from poisoning the R2 anti-duplication ledger).
  */
-export function resolveAndValidatePublishResult({ ytRes = null, metaRes = null, metaOnly = false } = {}) {
+export function resolveAndValidatePublishResult({ ytRes = null, metaRes = null, metaOnly = false, youtubeOnly = false } = {}) {
   const youtubeVideoId =
     !metaOnly &&
     ytRes &&
@@ -483,10 +483,13 @@ export function resolveAndValidatePublishResult({ ytRes = null, metaRes = null, 
       ? ytRes.videoId
       : null;
   const youtubeUrl = youtubeVideoId ? (ytRes.videoUrl || `https://youtube.com/shorts/${youtubeVideoId}`) : null;
-  const metaVideoId = metaRes?.facebook?.id || null;
-  const metaReelId = metaRes?.instagram?.id || null;
+  const metaVideoId = youtubeOnly ? null : (metaRes?.facebook?.id || null);
+  const metaReelId = youtubeOnly ? null : (metaRes?.instagram?.id || null);
 
-  if (metaOnly && !metaVideoId && !metaReelId) {
+  if (youtubeOnly && !youtubeVideoId) {
+    throw new Error('YouTube-only broadcast failed to upload.');
+  }
+  if (!youtubeOnly && metaOnly && !metaVideoId && !metaReelId) {
     throw new Error('Meta-only broadcast failed on both Facebook and Instagram.');
   }
   if (!youtubeVideoId && !metaVideoId && !metaReelId) {
