@@ -14,7 +14,7 @@ import { renderHtmlToImage } from '../engine/frame-renderer.mjs';
 import { assembleMultiSceneShortsVideo, getAudioDuration } from '../engine/video-composer.mjs';
 import { uploadToYouTube } from '../engine/youtube-client.mjs';
 import { synthesizeGeminiSpeech } from '../engine/gemini-tts.mjs';
-import { crossPostVideoToMetaSocials } from '../engine/meta-video-poster.mjs';
+import { crossPostVideoToMetaSocials, resolveAndValidatePublishResult } from '../engine/meta-video-poster.mjs';
 import { isBroadcastCompletedToday, recordBroadcastSuccess } from '../engine/broadcast-logger.mjs';
 import { getTodayIst } from '../engine/calendar-reader.mjs';
 
@@ -296,15 +296,17 @@ async function main() {
     isDryRun: false,
   });
 
+  const verifiedIds = resolveAndValidatePublishResult({ ytRes, metaRes, metaOnly });
+
   await recordBroadcastSuccess({
     broadcastDate: todayIst,
     format: formatKey,
     timeIst,
     title: shortsData.title,
-    youtubeVideoId: ytRes.videoId,
-    youtubeUrl: ytRes.videoUrl,
-    metaVideoId: metaRes?.facebook?.id || null,
-    metaReelId: metaRes?.instagram?.id || null,
+    youtubeVideoId: verifiedIds.youtubeVideoId,
+    youtubeUrl: verifiedIds.youtubeUrl,
+    metaVideoId: verifiedIds.metaVideoId,
+    metaReelId: verifiedIds.metaReelId,
     metadata: { topicId: `ca-${todayIst}`, pillar: 'current-affairs', eventCount: topEvents.length, metaOnly },
   });
 }

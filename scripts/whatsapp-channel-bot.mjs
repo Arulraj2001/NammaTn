@@ -55,8 +55,97 @@ function resolveActiveSlot(cliSlot) {
 }
 
 /**
- * Opens one Baileys session, dispatches one or more payloads (text, image+caption, or native poll),
- * with automatic text fallback if newsletter media/poll upload fails.
+ * Connects a single Baileys socket attempt, sends remaining payloads sequentially,
+ * and cleans up properly on close, error, or timeout.
+ */
+async function attemptChannelSend(authDir, remainingPayloads) {
+  const { state, saveCreds } = await useMultiFileAuthState(authDir);
+  const { version } = await fetchLatestBaileysVersion();
+
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    let isSending = false;
+    let timeout = null;
+
+    const sock = makeWASocket({
+      version,
+      auth: state,
+      logger: pino({ level: 'silent' }),
+      printQRInTerminal: false,
+      browser: ['Chrome (Linux)', 'Chrome', '128.0.0.0'],
+      connectTimeoutMs: 25000,
+      markOnlineOnConnect: false,
+      syncFullHistory: false,
+    });
+
+    const finish = (err, results = []) => {
+      if (settled) return;
+      settled = true;
+      if (timeout) clearTimeout(timeout);
+      try { sock.ev.removeAllListeners(); } catch (_) {}
+      try { sock.end(); } catch (_) {}
+      if (err) reject(err);
+      else resolve(results);
+    };
+
+    sock.ev.on('creds.update', saveCreds);
+
+    timeout = setTimeout(() => {
+      finish(new Error('Baileys socket connect/send timed out after 35s'));
+    }, 35000);
+
+    sock.ev.on('connection.update', async (update) => {
+      const { connection, lastDisconnect } = update;
+
+      if (connection === 'close' && !isSending) {
+        const statusCode = lastDisconnect?.error?.output?.statusCode;
+        const reasonMsg = lastDisconnect?.error?.message || 'Unknown disconnect';
+        const isLoggedOut = statusCode === 401 || statusCode === 403;
+        const err = new Error(`WhatsApp socket closed (code=${statusCode ?? 'none'}): ${reasonMsg}`);
+        err.fatal = isLoggedOut;
+        finish(err);
+        return;
+      }
+
+      if (connection === 'open' && !isSending) {
+        isSending = true;
+        const sentResults = [];
+        try {
+          console.log(`[WhatsAppChannel] Connected! Sending ${remainingPayloads.length} message(s) to ${VIZHITN_CHANNEL_JID}...`);
+          for (const item of remainingPayloads) {
+            try {
+              const sent = await sock.sendMessage(VIZHITN_CHANNEL_JID, item.primary);
+              console.log(`[WhatsAppChannel ✓] Sent "${item.label}" ID: ${sent?.key?.id}`);
+              sentResults.push({ label: item.label, slug: item.slug, meta: item.meta, sent });
+            } catch (sendErr) {
+              console.warn(`[WhatsAppChannel WARN] Primary send failed for "${item.label}" (${sendErr.message}).`);
+              if (item.fallbackText) {
+                try {
+                  const fallbackSent = await sock.sendMessage(VIZHITN_CHANNEL_JID, { text: item.fallbackText });
+                  console.log(`[WhatsAppChannel ✓] Fallback text delivered for "${item.label}" ID: ${fallbackSent?.key?.id}`);
+                  sentResults.push({ label: item.label, slug: item.slug, meta: item.meta, sent: fallbackSent });
+                } catch (fbErr) {
+                  console.error(`[WhatsAppChannel ❌] Fallback failed for "${item.label}": ${fbErr.message}`);
+                }
+              }
+            }
+            await new Promise(r => setTimeout(r, 1500));
+          }
+          // Brief grace delay so Baileys flushes outbound frames before closing socket
+          await new Promise(r => setTimeout(r, 1200));
+          finish(null, sentResults);
+        } catch (sendLoopErr) {
+          finish(sendLoopErr);
+        }
+      }
+    });
+  });
+}
+
+/**
+ * Opens a Baileys session with automatic retry on transient handshake closes/timeouts,
+ * dispatches one or more payloads (text, image+caption, or native poll),
+ * and fails loudly if credentials are missing/expired or zero payloads deliver.
  */
 async function sendPayloadsToChannel(payloads = []) {
   if (!Array.isArray(payloads) || payloads.length === 0) return [];
@@ -73,69 +162,35 @@ async function sendPayloadsToChannel(payloads = []) {
   }
 
   if (!fs.existsSync(credsPath)) {
-    console.warn('[WhatsAppChannel] No Baileys credentials found (creds.json / WHATSAPP_SESSION). Skipping live send.');
-    return [];
+    throw new Error('No Baileys credentials found (creds.json / WHATSAPP_SESSION). Live WhatsApp broadcast cannot run.');
   }
 
-  return new Promise(async (resolve) => {
+  const maxAttempts = 3;
+  const sentAll = [];
+  let pending = [...payloads];
+
+  for (let attempt = 1; attempt <= maxAttempts && pending.length > 0; attempt++) {
     try {
-      const { state, saveCreds } = await useMultiFileAuthState(authDir);
-      const { version } = await fetchLatestBaileysVersion();
-
-      const sock = makeWASocket({
-        version,
-        auth: state,
-        logger: pino({ level: 'silent' }),
-        printQRInTerminal: false,
-        browser: ['Chrome (Linux)', 'Chrome', '128.0.0.0'],
-      });
-
-      sock.ev.on('creds.update', saveCreds);
-
-      const timeout = setTimeout(() => {
-        try { sock.end(); } catch (_) {}
-        resolve([]);
-      }, 45000);
-
-      sock.ev.on('connection.update', async (update) => {
-        const { connection } = update;
-        if (connection === 'open') {
-          const sentResults = [];
-          try {
-            console.log(`[WhatsAppChannel] Connected! Sending ${payloads.length} message(s) to ${VIZHITN_CHANNEL_JID}...`);
-            for (const item of payloads) {
-              try {
-                const sent = await sock.sendMessage(VIZHITN_CHANNEL_JID, item.primary);
-                console.log(`[WhatsAppChannel ✓] Sent "${item.label}" ID: ${sent?.key?.id}`);
-                sentResults.push({ label: item.label, slug: item.slug, meta: item.meta, sent });
-              } catch (sendErr) {
-                console.warn(`[WhatsAppChannel WARN] Primary send failed for "${item.label}" (${sendErr.message}).`);
-                if (item.fallbackText) {
-                  try {
-                    const fallbackSent = await sock.sendMessage(VIZHITN_CHANNEL_JID, { text: item.fallbackText });
-                    console.log(`[WhatsAppChannel ✓] Fallback text delivered for "${item.label}" ID: ${fallbackSent?.key?.id}`);
-                    sentResults.push({ label: item.label, slug: item.slug, meta: item.meta, sent: fallbackSent });
-                  } catch (fbErr) {
-                    console.error(`[WhatsAppChannel ❌] Fallback failed for "${item.label}": ${fbErr.message}`);
-                  }
-                }
-              }
-              await new Promise(r => setTimeout(r, 1500));
-            }
-          } finally {
-            clearTimeout(timeout);
-            setTimeout(() => {
-              try { sock.end(); } catch (_) {}
-              resolve(sentResults);
-            }, 1200);
-          }
-        }
-      });
+      const delivered = await attemptChannelSend(authDir, pending);
+      sentAll.push(...delivered);
+      const sentSlugs = new Set(sentAll.map(d => d.slug));
+      pending = payloads.filter(p => !sentSlugs.has(p.slug));
+      if (pending.length === 0) break;
+      console.warn(`[WhatsAppChannel WARN] Attempt ${attempt}/${maxAttempts} left ${pending.length} undelivered payload(s). Retrying...`);
     } catch (err) {
-      console.error('[WhatsAppChannel ❌] Socket error:', err.message);
-      resolve([]);
+      console.warn(`[WhatsAppChannel WARN] Attempt ${attempt}/${maxAttempts} failed: ${err.message}`);
+      if (err.fatal) {
+        throw new Error(`WhatsApp session rejected (${err.message}). Re-authenticate and update WHATSAPP_SESSION secret.`);
+      }
+      if (attempt < maxAttempts) {
+        await new Promise(r => setTimeout(r, attempt * 3000));
+      } else if (sentAll.length === 0) {
+        throw new Error(`WhatsApp delivery failed after ${maxAttempts} attempts: ${err.message}`);
+      }
     }
-  });
+  }
+
+  return sentAll;
 }
 
 function buildTop5Message(top5) {
@@ -210,7 +265,7 @@ async function main() {
   console.log(`Active Slot: ${activeSlot.toUpperCase()} ${isDryRun ? '(DRY RUN)' : ''}`);
   console.log('====================================================');
 
-  // ── SLOT 1: MORNING (Top 5 Headlines + Statewide Power Cut Card) ────────
+  // ── SLOT 1: MORNING (Top 5 Headlines + Statewide Power Cut Card or Verified Civic Alert) ──
   if (activeSlot === 'morning' || activeSlot === 'morning-top5') {
     const top5Slug = `top5-headlines-${now.date}`;
     if (!isAlreadyDispatched('whatsapp', top5Slug)) {
@@ -227,6 +282,7 @@ async function main() {
     }
 
     const pwrSlug = `power-digest-today-${now.date}`;
+    let hasPowerCard = false;
     if (!isAlreadyDispatched('whatsapp', pwrSlug)) {
       const digest = await fetchConsolidatedPowerCuts({ mode: 'today' });
       if (digest) {
@@ -241,11 +297,31 @@ async function main() {
           primary: { image: fs.readFileSync(cardPath), caption },
           fallbackText: caption,
         });
+        hasPowerCard = true;
+      }
+    } else {
+      hasPowerCard = true;
+    }
+
+    // If no power cut / holiday digest today, include 1 verified unbroadcasted Morning Civic Alert
+    if (!hasPowerCard) {
+      const morningAlert = await fetchFallbackSupabasePost(
+        ['electricity', 'water-sanitation', 'transport', 'road-infrastructure', 'public-safety'],
+        now.date
+      );
+      if (morningAlert) {
+        const formatted = await generateVerifiedWhatsAppPost({ post: morningAlert, isForwardVariant: false });
+        payloads.push({
+          label: 'Morning Verified Civic Bulletin',
+          slug: morningAlert.slug,
+          meta: { title: morningAlert.title_ta || morningAlert.title_en, category: morningAlert.category_slug },
+          primary: { text: formatted.message },
+        });
       }
     }
   }
 
-  // ── SLOT 2: MIDDAY (Verified TN Govt & Fresher Job Radar Card) ──────────
+  // ── SLOT 2: MIDDAY (Verified TN Govt & Fresher Job Radar + Scheme/Education Bulletin) ──
   else if (activeSlot === 'midday' || activeSlot === 'job-radar') {
     const job = await fetchVerifiedJobRadar();
     if (job) {
@@ -260,18 +336,17 @@ async function main() {
         primary: { image: fs.readFileSync(cardPath), caption },
         fallbackText: caption,
       });
-    } else {
-      // Fallback ONLY to verified unbroadcasted scheme/education DB post
-      const post = await fetchFallbackSupabasePost(['government-schemes', 'education', 'healthcare'], now.date, true);
-      if (post) {
-        const formatted = await generateVerifiedWhatsAppPost({ post, isForwardVariant: false });
-        payloads.push({
-          label: 'Midday Scheme / Education Bulletin',
-          slug: post.slug,
-          meta: { title: post.title_ta || post.title_en, category: post.category_slug },
-          primary: { text: formatted.message },
-        });
-      }
+    }
+
+    const post = await fetchFallbackSupabasePost(['government-schemes', 'education', 'healthcare'], now.date, true);
+    if (post) {
+      const formatted = await generateVerifiedWhatsAppPost({ post, isForwardVariant: false });
+      payloads.push({
+        label: 'Midday Scheme / Education Bulletin',
+        slug: post.slug,
+        meta: { title: post.title_ta || post.title_en, category: post.category_slug },
+        primary: { text: formatted.message },
+      });
     }
   }
 
@@ -300,7 +375,7 @@ async function main() {
     }
   }
 
-  // ── SLOT 4: EVENING (Tomorrow Advance Power Cut Card / Cyber Alert) ─────
+  // ── SLOT 4: EVENING (Tomorrow Advance Power Cut Card + Verified Civic/Cyber Alert) ──
   else {
     const effectiveEveningDate = now.hours < 6
       ? new Date(Date.now() + (5.5 - 24) * 3600 * 1000).toISOString().slice(0, 10)
@@ -323,17 +398,15 @@ async function main() {
       }
     }
 
-    if (payloads.length === 0) {
-      const post = await fetchFallbackSupabasePost(['public-safety', 'electricity', 'transport', 'road-infrastructure'], now.date);
-      if (post) {
-        const formatted = await generateVerifiedWhatsAppPost({ post, isForwardVariant: false });
-        payloads.push({
-          label: 'Evening Verified Civic/Scam Alert',
-          slug: post.slug,
-          meta: { title: post.title_ta || post.title_en, category: post.category_slug },
-          primary: { text: formatted.message },
-        });
-      }
+    const post = await fetchFallbackSupabasePost(['public-safety', 'electricity', 'transport', 'road-infrastructure'], now.date);
+    if (post) {
+      const formatted = await generateVerifiedWhatsAppPost({ post, isForwardVariant: false });
+      payloads.push({
+        label: 'Evening Verified Civic/Scam Alert',
+        slug: post.slug,
+        meta: { title: post.title_ta || post.title_en, category: post.category_slug },
+        primary: { text: formatted.message },
+      });
     }
   }
 
@@ -354,17 +427,22 @@ async function main() {
     }
   }
 
-  if (!isDryRun) {
-    const delivered = await sendPayloadsToChannel(payloads);
-    for (const d of delivered) {
-      await recordDispatch('whatsapp', d.slug, d.meta);
+  try {
+    if (!isDryRun) {
+      const delivered = await sendPayloadsToChannel(payloads);
+      for (const d of delivered) {
+        await recordDispatch('whatsapp', d.slug, d.meta);
+      }
+      if (delivered.length < payloads.length) {
+        throw new Error(`Incomplete WhatsApp delivery: ${delivered.length}/${payloads.length} sent for slot "${activeSlot}"`);
+      }
+    } else {
+      console.log('\n[DRY RUN ✓] Skipped live WhatsApp socket broadcast.');
     }
-  } else {
-    console.log('\n[DRY RUN ✓] Skipped live WhatsApp socket broadcast.');
-  }
-
-  for (const f of tempFiles) {
-    try { if (fs.existsSync(f)) fs.unlinkSync(f); } catch {}
+  } finally {
+    for (const f of tempFiles) {
+      try { if (fs.existsSync(f)) fs.unlinkSync(f); } catch {}
+    }
   }
 }
 

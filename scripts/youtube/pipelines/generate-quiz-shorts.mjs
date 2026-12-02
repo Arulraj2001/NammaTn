@@ -19,7 +19,7 @@ import { getBrandLogoDataUri, getStickmanAssetDataUri } from '../engine/brand-as
 import { uploadToYouTube, postPinnedComment } from '../engine/youtube-client.mjs';
 import { synthesizeGeminiSpeech, synthesizeConsistentSpeechBatch } from '../engine/gemini-tts.mjs';
 import { ensureEngagementBadgesExist } from '../engine/engagement-badges.mjs';
-import { crossPostVideoToMetaSocials } from '../engine/meta-video-poster.mjs';
+import { crossPostVideoToMetaSocials, resolveAndValidatePublishResult } from '../engine/meta-video-poster.mjs';
 import { createCountdownTickClip, mixRevealChimeWithVoice } from '../engine/sfx-generator.mjs';
 import { recordBroadcastSuccess, isBroadcastCompletedToday, getRecentlyUsedQuestionIds } from '../engine/broadcast-logger.mjs';
 import { getTodayIst, getNowIst } from '../engine/calendar-reader.mjs';
@@ -1186,16 +1186,20 @@ async function main() {
     isShort: true
   });
 
-  console.log(`[SHORT PUBLISHED ✓] Live: ${res.videoUrl}`);
-
-  if (res.videoId && pinnedCommentText) {
-    try {
-      console.log('[PINNED COMMENT] Posting pinned comment to YouTube...');
-      await postPinnedComment(res.videoId, pinnedCommentText);
-      console.log('[PINNED COMMENT ✓] Pinned comment successfully created!');
-    } catch (commentErr) {
-      console.warn('[PINNED COMMENT WARN] Could not post pinned comment:', commentErr.message);
+  const isYtLive = Boolean(res?.videoId && !res?.dryRun && res.videoId !== 'QUOTA_LIMIT_LOCAL_SUCCESS');
+  if (isYtLive) {
+    console.log(`[SHORT PUBLISHED ✓] Live: ${res.videoUrl}`);
+    if (pinnedCommentText) {
+      try {
+        console.log('[PINNED COMMENT] Posting pinned comment to YouTube...');
+        await postPinnedComment(res.videoId, pinnedCommentText);
+        console.log('[PINNED COMMENT ✓] Pinned comment successfully created!');
+      } catch (commentErr) {
+        console.warn('[PINNED COMMENT WARN] Could not post pinned comment:', commentErr.message);
+      }
     }
+  } else {
+    console.warn(`[YOUTUBE NOTICE] YouTube upload did not publish live (${res?.videoId || 'none'}); continuing Meta Reels crosspost.`);
   }
 
   // Auto-crosspost to Facebook & Instagram Reels
@@ -1210,10 +1214,16 @@ async function main() {
       isReel: true,
       isDryRun: false
     });
-    console.log('[SOCIAL SYNC ✓] Meta Reels crosspost complete!');
+    if (metaResult?.errors?.length > 0) {
+      console.warn(`[SOCIAL SYNC WARN] Meta crosspost had ${metaResult.errors.length} error(s).`);
+    } else {
+      console.log('[SOCIAL SYNC ✓] Meta Reels crosspost complete!');
+    }
   } catch (metaErr) {
     console.warn('[SOCIAL SYNC WARN] Meta Reels crosspost failed:', metaErr.message);
   }
+
+  const verifiedIds = resolveAndValidatePublishResult({ ytRes: res, metaRes: metaResult, metaOnly: false });
 
   // Record broadcast success to prevent duplicate uploads
   try {
@@ -1224,10 +1234,10 @@ async function main() {
       format: slotArg,
       timeIst,
       title: videoTitle,
-      youtubeVideoId: res?.videoId || null,
-      youtubeUrl: res?.videoUrl || null,
-      metaVideoId: metaResult?.facebook?.id || null,
-      metaReelId: metaResult?.instagram?.id || null,
+      youtubeVideoId: verifiedIds.youtubeVideoId,
+      youtubeUrl: verifiedIds.youtubeUrl,
+      metaVideoId: verifiedIds.metaVideoId,
+      metaReelId: verifiedIds.metaReelId,
       metadata: {
         questionId: quiz.id,
         mode: modeArg,

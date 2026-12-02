@@ -114,6 +114,25 @@ async function withTimeout(promise, ms = 15000) {
   }
 }
 
+function extractFirstJsonObject(raw = '') {
+  const stripped = String(raw || '')
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+  if (!stripped) return null;
+  try {
+    return JSON.parse(stripped);
+  } catch {
+    const start = stripped.indexOf('{');
+    const end = stripped.lastIndexOf('}');
+    if (start !== -1 && end > start) {
+      return JSON.parse(stripped.slice(start, end + 1));
+    }
+    throw new SyntaxError('No valid JSON object found in Gemini response');
+  }
+}
+
 async function callGeminiJson(prompt, { useSearchGrounding = false, timeoutMs = 15000, maxTotalMs = 45000 } = {}) {
   const keys = getGeminiKeys();
   if (keys.length === 0) return null;
@@ -148,9 +167,9 @@ async function callGeminiJson(prompt, { useSearchGrounding = false, timeoutMs = 
         );
 
         const raw = resp?.text || '';
-        const cleaned = raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
-        if (!cleaned) continue;
-        return JSON.parse(cleaned);
+        const parsed = extractFirstJsonObject(raw);
+        if (!parsed) continue;
+        return parsed;
       } catch (err) {
         const msg = err?.message || '';
         if (msg.includes('429') || msg.includes('RESOURCE_EXHAUSTED')) break;

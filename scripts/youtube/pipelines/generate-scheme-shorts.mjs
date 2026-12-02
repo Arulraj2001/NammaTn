@@ -15,7 +15,7 @@ import { assembleMultiSceneShortsVideo, getAudioDuration } from '../engine/video
 import { getBrandLogoDataUri } from '../engine/brand-assets.mjs';
 import { uploadToYouTube } from '../engine/youtube-client.mjs';
 import { synthesizeGeminiSpeech } from '../engine/gemini-tts.mjs';
-import { crossPostVideoToMetaSocials } from '../engine/meta-video-poster.mjs';
+import { crossPostVideoToMetaSocials, resolveAndValidatePublishResult } from '../engine/meta-video-poster.mjs';
 import {
   isBroadcastCompletedToday,
   getRecentlyUsedTopicIds,
@@ -228,8 +228,8 @@ async function main() {
   const skipUpload = isDryRun || process.argv.includes('--skip-upload');
   const modeArg = process.argv.find(a => a.startsWith('--mode='))?.split('=')[1] || 'scheme';
   const schemeArg = process.argv.find(a => a.startsWith('--scheme='))?.split('=')[1];
-  const isLiveJobMode = modeArg === 'live-job';
-  const formatKey = isLiveJobMode ? 'live-job-shorts' : 'scheme-shorts';
+  let isLiveJobMode = modeArg === 'live-job';
+  let formatKey = isLiveJobMode ? 'live-job-shorts' : 'scheme-shorts';
   const todayIst = getTodayIst();
   const timeIst = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false });
 
@@ -249,31 +249,41 @@ async function main() {
   let scheme = null;
   if (isLiveJobMode) {
     const liveJob = await fetchVerifiedJobRadar({ dedupeChannel: 'live-job-reels' });
-    if (!liveJob) {
-      console.log('[JOB REEL SKIP ✓] No currently open, verified TN Govt/Fresher job notification found today. Clean skip.');
-      return;
+    if (liveJob) {
+      scheme = {
+        id: liveJob.slug,
+        category: liveJob.isGovt ? 'govt-job' : 'fresher-job',
+        categoryLabel: liveJob.isGovt ? 'அரசு வேலைவாய்ப்பு' : 'Fresher Job Alert',
+        categoryColor: liveJob.isGovt ? '#059669' : '#2563eb',
+        titleTa: `${liveJob.roleTa} — வேலைவாய்ப்பு அறிவிப்பு!`,
+        benefitBadge: `${liveJob.salaryTa} | ${liveJob.vacanciesTa || 'புதிய பணியிடங்கள்'}`,
+        officialDepartment: liveJob.orgTa || liveJob.sourceName || 'Verified Recruitment',
+        officialPortal: liveJob.applyUrl.replace(/^https?:\/\//, '').slice(0, 60),
+        helpline: '1100 / அதிகாரப்பூர்வ தளம்',
+        hookTa: `${liveJob.orgTa} நிறுவனத்தில் ${liveJob.roleTa} பணிக்கு விண்ணப்பங்கள் வரவேற்கப்படுகின்றன! கடைசி தேதி: ${liveJob.lastDateTa}.`,
+        eligibilityTa: `கல்வித்தகுதி: ${liveJob.qualificationTa}. சம்பளம்: ${liveJob.salaryTa}.`,
+        documentsTa: 'ஆதார் அட்டை, கல்விச் சான்றிதழ்கள், பாஸ்போர்ட் அளவு புகைப்படம் மற்றும் சாதி/வருமான சான்றிதழ் (பொருந்தினால்).',
+        applicationStepsTa: `${liveJob.officialPortal || liveJob.applyUrl} என்ற அதிகாரப்பூர்வ இணையதளம் வழியாக ${liveJob.lastDateTa}-க்குள் ஆன்லைனில் விண்ணப்பிக்கவும்.`,
+        avoidMiddlemenWarning: `நம்பகமான அதிகாரப்பூர்வ இணையதளத்தில் மட்டுமே விண்ணப்பிக்கவும் (${liveJob.sourceName || 'Verified'}). போலி இணைப்புகளை நம்பாதீர்கள்!`,
+        rawApplyUrl: liveJob.applyUrl,
+        lastDateTa: liveJob.lastDateTa,
+      };
+    } else {
+      console.log('[JOB REEL NOTICE] No live job notification found today; checking TN Govt Welfare Scheme fallback...');
+      if (!isDryRun) {
+        const schemeCheck = await isBroadcastCompletedToday('scheme-shorts', todayIst);
+        if (schemeCheck.published) {
+          console.log(`[SKIP ✓] Fallback "scheme-shorts" already published today (${todayIst}). Exiting cleanly.`);
+          return;
+        }
+      }
+      isLiveJobMode = false;
+      formatKey = 'scheme-shorts';
     }
-    scheme = {
-      id: liveJob.slug,
-      category: liveJob.isGovt ? 'govt-job' : 'fresher-job',
-      categoryLabel: liveJob.isGovt ? 'அரசு வேலைவாய்ப்பு' : 'Fresher Job Alert',
-      categoryColor: liveJob.isGovt ? '#059669' : '#2563eb',
-      titleTa: `${liveJob.roleTa} — வேலைவாய்ப்பு அறிவிப்பு!`,
-      benefitBadge: `${liveJob.salaryTa} | ${liveJob.vacanciesTa || 'புதிய பணியிடங்கள்'}`,
-      officialDepartment: liveJob.orgTa || liveJob.sourceName || 'Verified Recruitment',
-      officialPortal: liveJob.applyUrl.replace(/^https?:\/\//, '').slice(0, 60),
-      helpline: '1100 / அதிகாரப்பூர்வ தளம்',
-      hookTa: `${liveJob.orgTa} நிறுவனத்தில் ${liveJob.roleTa} பணிக்கு விண்ணப்பங்கள் வரவேற்கப்படுகின்றன! கடைசி தேதி: ${liveJob.lastDateTa}.`,
-      eligibilityTa: `கல்வித்தகுதி: ${liveJob.qualificationTa}. சம்பளம்: ${liveJob.salaryTa}.`,
-      documentsTa: 'ஆதார் அட்டை, கல்விச் சான்றிதழ்கள், பாஸ்போர்ட் அளவு புகைப்படம் மற்றும் சாதி/வருமான சான்றிதழ் (பொருந்தினால்).',
-      applicationStepsTa: `${liveJob.officialPortal || liveJob.applyUrl} என்ற அதிகாரப்பூர்வ இணையதளம் வழியாக ${liveJob.lastDateTa}-க்குள் ஆன்லைனில் விண்ணப்பிக்கவும்.`,
-      avoidMiddlemenWarning: `நம்பகமான அதிகாரப்பூர்வ இணையதளத்தில் மட்டுமே விண்ணப்பிக்கவும் (${liveJob.sourceName || 'Verified'}). போலி இணைப்புகளை நம்பாதீர்கள்!`,
-      rawApplyUrl: liveJob.applyUrl,
-      lastDateTa: liveJob.lastDateTa,
-    };
-  } else if (schemeArg) {
+  }
+  if (!scheme && schemeArg) {
     scheme = getSchemeById(schemeArg);
-  } else {
+  } else if (!scheme) {
     const recentlyUsedIds = await getRecentlyUsedTopicIds(30);
     const freshSchemes = TN_SCHEMES_CATALOG.filter(s => !recentlyUsedIds.has(s.id));
     if (freshSchemes.length > 0) {
@@ -427,6 +437,8 @@ async function main() {
     isDryRun: false,
   });
 
+  const verifiedIds = resolveAndValidatePublishResult({ ytRes, metaRes, metaOnly });
+
   if (isLiveJobMode) {
     await recordDispatch('live-job-reels', scheme.id, { title: scheme.titleTa, category: scheme.category });
   }
@@ -436,10 +448,10 @@ async function main() {
     format: formatKey,
     timeIst,
     title: videoTitle,
-    youtubeVideoId: ytRes.videoId,
-    youtubeUrl: ytRes.videoUrl,
-    metaVideoId: metaRes?.facebook?.id || null,
-    metaReelId: metaRes?.instagram?.id || null,
+    youtubeVideoId: verifiedIds.youtubeVideoId,
+    youtubeUrl: verifiedIds.youtubeUrl,
+    metaVideoId: verifiedIds.metaVideoId,
+    metaReelId: verifiedIds.metaReelId,
     metadata: { topicId: scheme.id, pillar: isLiveJobMode ? 'live-job' : 'welfare-scheme', metaOnly },
   });
 }

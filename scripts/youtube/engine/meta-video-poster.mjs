@@ -206,6 +206,9 @@ export async function crossPostVideoToMetaSocials({
   const hasMetaCreds = Boolean(pageToken && (pageId || instaId));
 
   if (isDryRun || !hasMetaCreds) {
+    if (!isDryRun && !hasMetaCreds && process.env.GITHUB_ACTIONS === 'true') {
+      throw new Error('Missing META_PAGE_ACCESS_TOKEN and (META_PAGE_ID or META_INSTA_ACCOUNT_ID) in GitHub Actions.');
+    }
     const safeInsta = formatSafeInstaCaption(caption, title);
     console.log(`[META DRY-RUN] Video ready for social broadcast (${fileSizeMb} MB)`);
     console.log(`Title: ${title}`);
@@ -220,7 +223,8 @@ export async function crossPostVideoToMetaSocials({
       dryRun: true,
       videoUrl: null,
       facebook: { mockId: 'DRY_RUN_FB_VID' },
-      instagram: { mockId: 'DRY_RUN_INSTA_REEL' }
+      instagram: { mockId: 'DRY_RUN_INSTA_REEL' },
+      errors: []
     };
   }
 
@@ -403,16 +407,26 @@ export async function crossPostVideoToMetaSocials({
 
         if (isReady) {
           console.log(`[META] Step 2: Publishing Instagram Reel ${creationId}...`);
-          const publishRes = await fetch(`${GRAPH_API_BASE}/${instaId}/media_publish`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              creation_id: creationId,
-              access_token: pageToken
-            })
-          });
+          let publishData = {};
+          for (let pubAttempt = 1; pubAttempt <= 2; pubAttempt++) {
+            const publishRes = await fetch(`${GRAPH_API_BASE}/${instaId}/media_publish`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                creation_id: creationId,
+                access_token: pageToken
+              })
+            });
+            publishData = await publishRes.json();
+            if (!publishData.error) break;
+            if (pubAttempt === 1 && (publishData.error.code === 9007 || /not ready|processing/i.test(publishData.error.message || ''))) {
+              console.warn(`[META INSTA RETRY] Media publish not ready yet (${publishData.error.message}). Retrying in 4s...`);
+              await new Promise((r) => setTimeout(r, 4000));
+              continue;
+            }
+            break;
+          }
 
-          const publishData = await publishRes.json();
           if (publishData.error) {
             console.warn(`[META INSTA WARN] Publish failed: ${publishData.error.message}`);
             results.errors.push({ platform: 'instagram', error: publishData.error.message });
@@ -420,6 +434,10 @@ export async function crossPostVideoToMetaSocials({
             console.log(`[META INSTA SUCCESS] Instagram Reel Published! Media ID: ${publishData.id}`);
             results.instagram = publishData;
           }
+        } else {
+          const timeoutMsg = `Container ${creationId} did not reach FINISHED within ${maxAttempts} polling attempts`;
+          console.warn(`[META INSTA WARN] ${timeoutMsg}`);
+          results.errors.push({ platform: 'instagram', error: timeoutMsg });
         }
       }
     } catch (err) {
@@ -440,5 +458,40 @@ export async function crossPostVideoToMetaSocials({
     }
   }
 
+  console.log(`[META SUMMARY] Facebook=${results.facebook?.id || 'NONE'} | Instagram=${results.instagram?.id || 'NONE'} | Errors=${results.errors.length}`);
+  if (results.errors.length > 0) {
+    for (const err of results.errors) {
+      console.warn(`[META ERROR DETAIL] ${err.platform}: ${err.error}`);
+    }
+  }
+
   return results;
+}
+
+/**
+ * Normalizes YouTube + Meta publish results and fails loudly when an entire
+ * live run fails (preventing quota-limit sentinels or failed Meta-only runs
+ * from poisoning the R2 anti-duplication ledger).
+ */
+export function resolveAndValidatePublishResult({ ytRes = null, metaRes = null, metaOnly = false } = {}) {
+  const youtubeVideoId =
+    !metaOnly &&
+    ytRes &&
+    !ytRes.dryRun &&
+    ytRes.videoId &&
+    ytRes.videoId !== 'QUOTA_LIMIT_LOCAL_SUCCESS'
+      ? ytRes.videoId
+      : null;
+  const youtubeUrl = youtubeVideoId ? (ytRes.videoUrl || `https://youtube.com/shorts/${youtubeVideoId}`) : null;
+  const metaVideoId = metaRes?.facebook?.id || null;
+  const metaReelId = metaRes?.instagram?.id || null;
+
+  if (metaOnly && !metaVideoId && !metaReelId) {
+    throw new Error('Meta-only broadcast failed on both Facebook and Instagram.');
+  }
+  if (!youtubeVideoId && !metaVideoId && !metaReelId) {
+    throw new Error('Broadcast failed across all target platforms (YouTube, Facebook, Instagram).');
+  }
+
+  return { youtubeVideoId, youtubeUrl, metaVideoId, metaReelId };
 }

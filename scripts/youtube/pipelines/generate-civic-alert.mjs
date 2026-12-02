@@ -20,7 +20,7 @@ import { assembleMultiSceneShortsVideo, getAudioDuration } from '../engine/video
 import { getBrandLogoDataUri, getStickmanAssetDataUri } from '../engine/brand-assets.mjs';
 import { uploadToYouTube } from '../engine/youtube-client.mjs';
 import { synthesizeGeminiSpeech } from '../engine/gemini-tts.mjs';
-import { crossPostVideoToMetaSocials } from '../engine/meta-video-poster.mjs';
+import { crossPostVideoToMetaSocials, resolveAndValidatePublishResult } from '../engine/meta-video-poster.mjs';
 import { recordBroadcastSuccess, isBroadcastCompletedToday } from '../engine/broadcast-logger.mjs';
 import { getTodayIst, getNowIst } from '../engine/calendar-reader.mjs';
 import { isAlreadyDispatched, recordDispatch } from '../../lib/dispatch-ledger.mjs';
@@ -465,6 +465,8 @@ async function main() {
     console.warn(`[CIVIC META WARN] Cross-post failed: ${metaErr.message}`);
   }
 
+  const verifiedIds = resolveAndValidatePublishResult({ ytRes: res, metaRes, metaOnly: false });
+
   // Anti-Duplication Ledger Recording
   try {
     if (leadPost.slug) {
@@ -481,10 +483,10 @@ async function main() {
       format: 'civic-alert',
       timeIst,
       title: videoTitle,
-      youtubeVideoId: res?.videoId || null,
-      youtubeUrl: res?.videoUrl || null,
-      metaVideoId: metaRes?.facebook?.id || null,
-      metaReelId: metaRes?.instagram?.id || null,
+      youtubeVideoId: verifiedIds.youtubeVideoId,
+      youtubeUrl: verifiedIds.youtubeUrl,
+      metaVideoId: verifiedIds.metaVideoId,
+      metaReelId: verifiedIds.metaReelId,
       metadata: {
         slug: leadPost.slug || null,
         district: leadPost.district_slug,

@@ -17,7 +17,7 @@ import { getBrandLogoDataUri } from '../engine/brand-assets.mjs';
 import { uploadToYouTube } from '../engine/youtube-client.mjs';
 import { synthesizeConsistentSpeechBatch } from '../engine/gemini-tts.mjs';
 import { ensureEngagementBadgesExist } from '../engine/engagement-badges.mjs';
-import { crossPostVideoToMetaSocials } from '../engine/meta-video-poster.mjs';
+import { crossPostVideoToMetaSocials, resolveAndValidatePublishResult } from '../engine/meta-video-poster.mjs';
 import {
   isBroadcastCompletedToday,
   getRecentlyUsedTopicIds,
@@ -497,15 +497,17 @@ async function main() {
     isDryRun: false,
   });
 
+  const verifiedIds = resolveAndValidatePublishResult({ ytRes, metaRes, metaOnly });
+
   await recordBroadcastSuccess({
     broadcastDate: todayIst,
     format: formatKey,
     timeIst,
     title: cleanTitle,
-    youtubeVideoId: ytRes.videoId,
-    youtubeUrl: ytRes.videoUrl,
-    metaVideoId: metaRes?.facebook?.id || null,
-    metaReelId: metaRes?.instagram?.id || null,
+    youtubeVideoId: verifiedIds.youtubeVideoId,
+    youtubeUrl: verifiedIds.youtubeUrl,
+    metaVideoId: verifiedIds.metaVideoId,
+    metaReelId: verifiedIds.metaReelId,
     metadata: { topicId: item.id, pillar: mode, metaOnly },
   });
 }
