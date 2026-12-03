@@ -44,9 +44,16 @@ export function formatSafeInstaCaption(rawCaption = '', title = '') {
     .replace(/^TNPSC\s+(?:One-Mark Sure Shot Series|Samacheer Kalvi Masterclass Notes)\s*\|\s*[^🎯\n]+/i, '')
     .trim();
 
-  // Extract up to 6 non-#Shorts hashtags for Meta discovery
+  // Extract up to 6 unique non-#Shorts hashtags for Meta discovery
+  const seenTags = new Set();
   const hashtags = (clean.match(/#[\w\u0B80-\u0BFF]+/g) || [])
-    .filter(h => !/^#shorts$/i.test(h))
+    .filter(h => {
+      if (/^#shorts$/i.test(h)) return false;
+      const lower = h.toLowerCase();
+      if (seenTags.has(lower)) return false;
+      seenTags.add(lower);
+      return true;
+    })
     .slice(0, 6);
 
   // Remove existing URLs and hashtags from body
@@ -64,10 +71,10 @@ export function formatSafeInstaCaption(rawCaption = '', title = '') {
   const parts = [
     clampedBody,
     '',
-    '💬 உங்கள் விடை / கருத்து என்ன? கமெண்டில் சொல்லுங்கள் 👇',
-    '🔖 ரிவிஷனுக்கு Save பண்ணி வச்சுக்கோங்க! @vizhi_tn',
+    '💬 உங்கள் விடை / கருத்து என்ன? கீழே கமெண்டில் சொல்லுங்கள் 👇',
+    '🔖 ரிவிஷனுக்கு Save & நண்பருக்கு Share பண்ணுங்க! @vizhi_tn',
     '',
-    hashtags.length > 0 ? hashtags.join(' ') : '#VizhiTN #TNPSCGroup4 #TamilNadu #TamilReels'
+    hashtags.length > 0 ? hashtags.join(' ') : '#VizhiTN #TNPSCGroup4 #TamilNadu #TNPSC'
   ].filter(Boolean);
 
   const res = parts.join('\n');

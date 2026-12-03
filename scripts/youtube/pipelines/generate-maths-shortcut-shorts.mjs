@@ -13,7 +13,9 @@ import { renderHtmlToImage } from '../engine/frame-renderer.mjs';
 import { assembleMultiSceneShortsVideo, getAudioDuration } from '../engine/video-composer.mjs';
 import { getBrandLogoDataUri } from '../engine/brand-assets.mjs';
 import { uploadToYouTube } from '../engine/youtube-client.mjs';
-import { synthesizeGeminiSpeech } from '../engine/gemini-tts.mjs';
+import { synthesizeConsistentSpeechBatch } from '../engine/gemini-tts.mjs';
+import { ensureEngagementBadgesExist } from '../engine/engagement-badges.mjs';
+import { renderHighCtrMetaCover } from '../engine/meta-cover-generator.mjs';
 import { crossPostVideoToMetaSocials, resolveAndValidatePublishResult } from '../engine/meta-video-poster.mjs';
 import {
   isBroadcastCompletedToday,
@@ -148,8 +150,16 @@ function buildMathsSlideHtml({ item, mode, brandLogoDataUri }) {
     }
     .answer-pill {
       display: inline-block; background: #22c55e; color: #052e16;
-      font-size: 42px; font-weight: 900; padding: 14px 36px; border-radius: 18px;
+      font-size: 40px; font-weight: 900; padding: 12px 34px; border-radius: 18px;
     }
+    .practice-box {
+      margin-top: 24px;
+      background: rgba(250, 204, 21, 0.14);
+      border: 3px dashed #facc15;
+      border-radius: 24px; padding: 24px 30px; z-index: 2;
+    }
+    .practice-label { font-size: 25px; font-weight: 900; color: #facc15; margin-bottom: 8px; }
+    .practice-q { font-size: 32px; font-weight: 800; color: #ffffff; line-height: 1.4; }
     .footer-bar {
       position: absolute; bottom: 0; left: 0; right: 0; height: 96px;
       background: rgba(2,6,23,0.96); border-top: 2px solid #1e293b;
@@ -191,10 +201,16 @@ function buildMathsSlideHtml({ item, mode, brandLogoDataUri }) {
       <div class="step-text">➡️ ${item.solvedStepTa}</div>
       <div class="answer-pill">விடை: ${item.answerTa}</div>
     </div>
+    ${item.practiceTa ? `
+      <div class="practice-box">
+        <div class="practice-label">💬 இப்போது உங்கள் முறை!</div>
+        <div class="practice-q">${item.practiceTa}</div>
+      </div>
+    ` : ''}
   `}
 
   <div class="footer-bar">
-    <div class="footer-cta">📌 Save செய்து ரிவிஷன் பண்ணுங்க!</div>
+    <div class="footer-cta">📌 Save செய்து கமெண்டில் விடை சொல்லுங்க!</div>
     <div class="footer-sub">TNPSC Group 4 &amp; 2 PYQ</div>
   </div>
 </body>
@@ -225,7 +241,7 @@ async function main() {
   const usedTopicIds = await getRecentlyUsedTopicIds(60);
   const item = getMathsShortcutForRun(usedTopicIds);
   if (!item) {
-    console.log('[MATHS SKIP ✓] All 12 Maths shortcuts were broadcast in the last 60 days. Skipping to prevent duplicate uploads.');
+    console.log('[MATHS SKIP ✓] All Maths shortcuts were broadcast in the last 60 days. Skipping cleanly.');
     return;
   }
   console.log(`[SELECTED] ${item.id}: ${item.topicTa}`);
@@ -233,32 +249,76 @@ async function main() {
   const sessionDir = path.resolve(`scripts/youtube/assets/maths_${Date.now()}`);
   if (!fs.existsSync(sessionDir)) fs.mkdirSync(sessionDir, { recursive: true });
   const brandLogoDataUri = getBrandLogoDataUri();
+  const { ytBadgePath, metaBadgePath } = ensureEngagementBadgesExist();
+  const STICKMAN_DIR = path.resolve('scripts/youtube/assets/stickman');
+  const POSES_DIR = path.join(STICKMAN_DIR, 'poses');
 
   const a1Path = path.join(sessionDir, 'maths_1.mp3');
-  await synthesizeSpeech(item.spokenHookTa, a1Path);
+  const a2Path = path.join(sessionDir, 'maths_2.mp3');
+  const ttsInfo = await synthesizeConsistentSpeechBatch([
+    { text: item.spokenHookTa, outputPath: a1Path },
+    { text: item.spokenSolveTa, outputPath: a2Path },
+  ], {
+    geminiVoice: 'karthik',
+    edgeVoice: 'ta-IN-ValluvarNeural',
+    rate: '+7%',
+  });
+  console.log(`[MATHS VOICE ✓] Uniform ${ttsInfo.engine} (${ttsInfo.voice}) @ 44.1kHz stereo`);
+
   const s1Path = path.join(sessionDir, 'maths_1.png');
   renderHtmlToImage(buildMathsSlideHtml({ item, mode: 'hook', brandLogoDataUri }), s1Path, { width: 1080, height: 1920 });
 
-  const a2Path = path.join(sessionDir, 'maths_2.mp3');
-  await synthesizeSpeech(item.spokenSolveTa, a2Path);
   const s2Path = path.join(sessionDir, 'maths_2.png');
   renderHtmlToImage(buildMathsSlideHtml({ item, mode: 'solve', brandLogoDataUri }), s2Path, { width: 1080, height: 1920 });
 
+  const d1 = Math.max(5, Math.ceil(getAudioDuration(a1Path) + 0.35));
+  const d2 = Math.max(6, Math.ceil(getAudioDuration(a2Path) + 0.4));
+
+  const sharedHookOverlays = [
+    { path: path.join(POSES_DIR, 'pose-shocked-halo.png'), height: 280, x: '755', y: '1480 + 12*sin(2*PI*t/1.5)', slideInBottom: true },
+  ];
+  const makeSolveOverlays = (badgePath, isMeta) => [
+    { path: path.join(POSES_DIR, 'pose-celebrating-halo.png'), height: 220, x: '815', y: '1495 + 10*cos(2*PI*t/1.6)', slideInBottom: true },
+    { path: badgePath, width: isMeta ? 640 : 510, x: '(W-w)/2', y: '1650 + 6*sin(2*PI*t/1.4)', slideInBottom: true },
+  ];
+
   const scenes = [
-    { imagePath: s1Path, slidePath: s1Path, audioPath: a1Path, durationSec: Math.ceil(getAudioDuration(a1Path)) + 1 },
-    { imagePath: s2Path, slidePath: s2Path, audioPath: a2Path, durationSec: Math.ceil(getAudioDuration(a2Path)) + 1 },
+    { imagePath: s1Path, slidePath: s1Path, audioPath: a1Path, durationSec: d1, overlays: sharedHookOverlays },
+    { imagePath: s2Path, slidePath: s2Path, audioPath: a2Path, durationSec: d2, overlays: makeSolveOverlays(ytBadgePath, false) },
+  ];
+  const metaScenes = [
+    { imagePath: s1Path, slidePath: s1Path, audioPath: a1Path, durationSec: d1, overlays: sharedHookOverlays },
+    { imagePath: s2Path, slidePath: s2Path, audioPath: a2Path, durationSec: d2, overlays: makeSolveOverlays(metaBadgePath, true) },
   ];
 
   const outputVideoPath = path.join(sessionDir, `TNPSC_Maths_${item.id}.mp4`);
-  assembleMultiSceneShortsVideo({ scenes, outputPath: outputVideoPath });
+  const metaOutputVideoPath = path.join(sessionDir, `TNPSC_Maths_${item.id}_meta.mp4`);
+  if (!metaOnly) {
+    assembleMultiSceneShortsVideo({ scenes, outputPath: outputVideoPath });
+  }
+  assembleMultiSceneShortsVideo({ scenes: metaScenes, outputPath: metaOutputVideoPath });
+
+  const metaCoverPath = path.join(sessionDir, `cover_${item.id}.png`);
+  renderHighCtrMetaCover({
+    outputPath: metaCoverPath,
+    badgeText: '5-SEC MATHS TRICK',
+    headlineTa: item.topicTa,
+    subTa: item.practiceTa ? 'Trick கத்துக்கிட்டு பதில் கமெண்ட் பண்ணுங்க! 👇' : 'Exam-க்கு உடனே Save பண்ணுங்க! 🔖',
+    accentColor: '#22C55E',
+    bgStart: '#090D16',
+    bgEnd: '#064E3B',
+  });
 
   const title = `${item.topicTa} | 5-Sec TNPSC Maths Trick #Shorts`;
-  const caption = `⚡ ${item.topicTa} (${item.pyqRef})\n\n❓ ${item.questionTa}\n✅ Shortcut: ${item.shortcutFormulaTa}\n🎯 விடை: ${item.answerTa}\n\n📌 Exam Revision-க்கு உடனே Save பண்ணி வச்சுக்கோங்க!\n\n${item.tags.join(' ')} #VizhiTN`;
+  const practiceLine = item.practiceTa ? `\n\n💬 ${item.practiceTa}` : '';
+  const caption = `⚡ ${item.topicTa} (${item.pyqRef})\n\n❓ ${item.questionTa}\n✅ Shortcut: ${item.shortcutFormulaTa}\n🎯 விடை: ${item.answerTa}${practiceLine}\n\n📌 Exam Revision-க்கு Save & நண்பருக்கு Share பண்ணுங்க!\n\n${item.tags.join(' ')} #VizhiTN`;
 
   if (skipUpload) {
     console.log('\n--- [DRY RUN PREVIEW] ---');
     console.log(`Title: ${title}`);
-    console.log(`Video File: ${outputVideoPath}`);
+    if (!metaOnly) console.log(`YouTube Video: ${outputVideoPath}`);
+    console.log(`Meta Video: ${metaOutputVideoPath}`);
+    console.log(`Meta CTR Cover: ${metaCoverPath}`);
     console.log('[SUCCESS ✓] Maths Shortcut Reel compiled and verified cleanly.');
     return;
   }
@@ -281,8 +341,8 @@ async function main() {
   }
 
   const metaRes = await crossPostVideoToMetaSocials({
-    videoFilePath: outputVideoPath,
-    thumbnailFilePath: s2Path,
+    videoFilePath: metaOutputVideoPath,
+    thumbnailFilePath: metaCoverPath,
     title,
     caption,
     isReel: true,

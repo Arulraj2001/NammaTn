@@ -11,6 +11,7 @@ on:
         options:
           - quiz-set-1
           - quiz-challenge
+          - quiz-set-3
           - civic-alert
           - quiz-morning-q
           - quiz-morning-a
@@ -19,6 +20,10 @@ on:
           - scheme-shorts
           - auto
         default: 'quiz-challenge'
+      meta_only:
+        description: 'Skip YouTube and post to Instagram + Facebook Reels only'
+        type: boolean
+        default: true
       dry_run:
         description: 'Dry Run Mode (true = render video only, no YouTube upload)'
         type: boolean
@@ -94,12 +99,16 @@ jobs:
           CHROME_BIN: '/usr/bin/google-chrome'
         run: |
           PIPELINE="${{ github.event.inputs.pipeline_type || 'auto' }}"
+          META_ONLY="${{ github.event.inputs.meta_only || 'true' }}"
           DRY_RUN="${{ github.event.inputs.dry_run || 'false' }}"
           SCHEDULE="${{ github.event.schedule }}"
 
           EXTRA_FLAGS=""
+          if [ "$META_ONLY" = "true" ]; then
+            EXTRA_FLAGS="$EXTRA_FLAGS --meta-only"
+          fi
           if [ "$DRY_RUN" = "true" ]; then
-            EXTRA_FLAGS="--dry-run"
+            EXTRA_FLAGS="$EXTRA_FLAGS --dry-run"
           fi
 
           SLOT_ARG="--slot=$PIPELINE"

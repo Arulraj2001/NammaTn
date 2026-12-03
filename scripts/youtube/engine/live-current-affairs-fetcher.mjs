@@ -6,6 +6,8 @@
  * categorized strictly according to the TNPSC / Competitive Exam Syllabus.
  */
 
+import { createClient } from '@supabase/supabase-js';
+
 try {
   if (typeof process.loadEnvFile === 'function') {
     process.loadEnvFile('.env.local');
@@ -52,17 +54,42 @@ export function getNowIst() {
 /**
  * Fetches real-time Tamil Nadu news items from Google News Tamil RSS
  */
-async function fetchLiveNewsStream() {
+async function fetchLiveNewsStream(windowCode = '24h') {
   const queries = [
-    'Tamil Nadu அரசு திட்டம் when:24h',
-    'சென்னை உயர்நீதிமன்றம் தீர்ப்பு when:24h',
-    'தமிழ்நாடு முதலீடு வேலைவாய்ப்பு when:24h',
-    'தமிழ்நாடு நியமனம் விருது விளையாட்டு when:24h',
-    'DIPR Tamil Nadu செய்திக்குறிப்பு when:24h'
+    `Tamil Nadu அரசு திட்டம் when:${windowCode}`,
+    `சென்னை உயர்நீதிமன்றம் தீர்ப்பு when:${windowCode}`,
+    `தமிழ்நாடு முதலீடு வேலைவாய்ப்பு when:${windowCode}`,
+    `தமிழ்நாடு நியமனம் விருது விளையாட்டு when:${windowCode}`,
+    `DIPR Tamil Nadu செய்திக்குறிப்பு when:${windowCode}`
   ];
 
   const allItems = [];
   const seenTitles = new Set();
+
+  if (windowCode === '7d') {
+    try {
+      const sbUrl = process.env.NEXT_PUBLIC_VITE_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
+      const sbKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_VITE_SUPABASE_ANON_KEY;
+      if (sbUrl && sbKey) {
+        const sb = createClient(sbUrl, sbKey);
+        const since7d = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
+        const { data } = await sb
+          .from('tn_today')
+          .select('title,title_ta,category,publish_date')
+          .eq('status', 'published')
+          .gte('publish_date', since7d)
+          .order('publish_date', { ascending: false })
+          .limit(12);
+        for (const row of data || []) {
+          const t = String(row.title_ta || row.title || '').trim();
+          if (t.length > 12 && !seenTitles.has(t.toLowerCase())) {
+            seenTitles.add(t.toLowerCase());
+            allItems.push({ title: t, link: '', pubDate: row.publish_date || '', source: 'VizhiTN TN Today' });
+          }
+        }
+      }
+    } catch (_) {}
+  }
 
   for (const q of queries) {
     try {
@@ -131,17 +158,18 @@ function safeJsonParse(raw) {
 /**
  * Calls Gemini to synthesize structured TNPSC Current Affairs
  */
-async function synthesizeWithGemini(liveItems, ist) {
+async function synthesizeWithGemini(liveItems, ist, { isWeekly = false } = {}) {
+  const windowDesc = isWeekly ? 'PAST 7 DAYS (Weekly Sunday Exam Roundup)' : 'LAST 24 HOURS';
   const prompt = `
 You are the Chief Current Affairs Editor for VizhiTN and a Senior Faculty Researcher for TNPSC & Tamil Nadu Competitive Exams.
 Today's Date: ${ist.dateStr} (${ist.tamilDateFormatted}).
 
-Below are 25-40 real, verified news items that happened in Tamil Nadu in the LAST 24 HOURS:
+Below are verified news items that happened in Tamil Nadu / India in the ${windowDesc}:
 ${JSON.stringify(liveItems.map(i => `${i.title} (${i.source})`), null, 2)}
 
 TASK:
 Filter out cinema gossip, political rhetoric, and unverified rumors.
-Select exactly 8 to 10 of the most significant, fact-checked news events that are highly relevant for competitive exam aspirants (TNPSC Group 1, Group 2, Group 4, Police SI, SSC, Banking) and general citizens.
+Select exactly ${isWeekly ? '6 to 8' : '8 to 10'} of the most significant, fact-checked news events that are highly relevant for competitive exam aspirants (TNPSC Group 1, Group 2, Group 4, Police SI, SSC, Banking) and general citizens. Keep each "headline_ta" and "exam_pointer_ta" super crisp and concise for rapid 90-second video delivery.
 
 CRITICAL JSON RULE:
 Never use internal double quotes (\") inside Tamil text strings. If you need quotes around scheme names or titles, always use single quotes ('...').
@@ -238,18 +266,44 @@ export async function getDailyCurrentAffairsPackage(targetDate = null) {
   const ist = targetDate ? { dateStr: targetDate, tamilDateFormatted: targetDate } : getNowIst();
 
   console.log(`[LIVE CURRENT AFFAIRS] Fetching live 24h news stream for ${ist.dateStr}...`);
-  const liveItems = await fetchLiveNewsStream();
+  const liveItems = await fetchLiveNewsStream('24h');
 
   if (liveItems.length === 0) {
     throw new Error('No live news items could be retrieved from RSS feeds.');
   }
 
   console.log(`[LIVE CURRENT AFFAIRS] Fetched ${liveItems.length} verified news articles from last 24h.`);
-  const events = await synthesizeWithGemini(liveItems, ist);
+  const events = await synthesizeWithGemini(liveItems, ist, { isWeekly: false });
 
   return {
     date: ist.dateStr,
     tamilDate: ist.tamilDateFormatted,
+    isWeekly: false,
+    eventCount: events.length,
+    events
+  };
+}
+
+/**
+ * Fetches & synthesizes the Weekly (7-day) Sunday Current Affairs Roundup Package
+ */
+export async function getWeeklyCurrentAffairsPackage(targetDate = null) {
+  const ist = targetDate ? { dateStr: targetDate, tamilDateFormatted: targetDate } : getNowIst();
+
+  console.log(`[WEEKLY CURRENT AFFAIRS] Fetching 7-day news + TN Today stream for ${ist.dateStr}...`);
+  const liveItems = await fetchLiveNewsStream('7d');
+
+  if (liveItems.length === 0) {
+    throw new Error('No weekly news items could be retrieved.');
+  }
+
+  console.log(`[WEEKLY CURRENT AFFAIRS] Fetched ${liveItems.length} verified weekly articles.`);
+  const events = await synthesizeWithGemini(liveItems, ist, { isWeekly: true });
+
+  return {
+    date: ist.dateStr,
+    tamilDate: ist.tamilDateFormatted,
+    isWeekly: true,
     eventCount: events.length,
     events
   };

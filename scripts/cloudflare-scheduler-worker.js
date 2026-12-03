@@ -18,78 +18,76 @@ function getIstParts(timestampMs) {
 function getJobsForIst(hhmm, day) {
   const jobs = [];
 
-  // 1. Morning Quiz Set 1 (07:30 AM IST): Mass Tamil/India GK + Visual Guess + 5s Timer + Reveal (YT + IG + FB)
+  // ── INSTAGRAM + FACEBOOK GROWTH ENGINE (5 Reels/day, 0 YouTube uploads) ──
+
+  // 1. 07:30 AM IST — Quiz Challenge #1: Easy Visual/Mass Tamil & India GK + 5s Timer + Reveal (IG + FB)
   if (hhmm === '07:30') {
     jobs.push(['autonomous-youtube-bot.yml', {
       pipeline_type: 'quiz-set-1',
+      meta_only: 'true',
     }]);
   }
 
-  // 2. Morning TNPSC Study Reel (07:35 AM IST): Instagram + Facebook ONLY (meta_only: true)
-  //    Mon/Wed/Fri: Samacheer Box | Tue/Thu/Sat: Confusion Busters | Sun: Exam Current Affairs
-  if (hhmm === '07:35') {
-    let pillar = 'current-affairs';
-    if ([1, 3, 5].includes(day)) pillar = 'samacheer-box';
-    else if ([2, 4, 6].includes(day)) pillar = 'confusion-buster';
-
+  // 2. 10:45 AM IST — Mon-Sat: Samacheer Box Fact | Sun: Weekly TN/Exam Current Affairs (<90s) (IG + FB)
+  if (hhmm === '10:45') {
+    const isSunday = day === 0;
     jobs.push(['autonomous-growth-reels-bot.yml', {
-      pillar,
+      pillar: isSunday ? 'current-affairs' : 'samacheer-box',
       meta_only: 'true',
       youtube_only: 'false',
+      weekly: isSunday ? 'true' : 'false',
     }]);
   }
 
-  // 3. Morning Civic Posts + WhatsApp Top 5 / Power / Rain Card (07:37 AM IST)
+  // 3. 02:00 PM IST — 5-Sec Maths Shortcut + "Comment Answer!" Practice Q (IG + FB)
+  if (hhmm === '14:00') {
+    jobs.push(['autonomous-growth-reels-bot.yml', {
+      pillar: 'maths-shortcut',
+      meta_only: 'true',
+      youtube_only: 'false',
+      weekly: 'false',
+    }]);
+  }
+
+  // 4. 05:30 PM IST — Quiz Challenge #2: Popular & Easy TNPSC 1-Mark + 5s Timer + Reveal (IG + FB)
+  if (hhmm === '17:30') {
+    jobs.push(['autonomous-youtube-bot.yml', {
+      pipeline_type: 'quiz-challenge',
+      meta_only: 'true',
+    }]);
+  }
+
+  // 5. 08:45 PM IST — Quiz Challenge #3: Peak Night Easy/Well-Known TNPSC & Tamil GK + 5s Timer (IG + FB)
+  if (hhmm === '20:45') {
+    jobs.push(['autonomous-youtube-bot.yml', {
+      pipeline_type: 'quiz-set-3',
+      meta_only: 'true',
+    }]);
+  }
+
+  // ── WEBSITE + WHATSAPP CHANNEL (Unchanged) ────────────────────────────────
+
+  // Morning Civic Posts + WhatsApp Top 5 / Power / Rain Card (07:37 AM IST)
   if (hhmm === '07:37') {
     jobs.push(['autonomous-civic-bot.yml', { pulse: 'morning' }]);
   }
 
-  // 4. TN Today Flagship Daily Article (07:45 AM IST)
+  // TN Today Flagship Daily Article (07:45 AM IST)
   if (hhmm === '07:45') {
     jobs.push(['autonomous-tntoday-bot.yml', { pulse: 'auto' }]);
   }
 
-  // 5. Midday Civic Progress + WhatsApp Job Radar / Scheme Card (12:07 PM IST)
+  // Midday Civic Progress + WhatsApp Job Radar / Scheme Card (12:07 PM IST)
   if (hhmm === '12:07') {
     jobs.push(['autonomous-civic-bot.yml', { pulse: 'midday' }]);
   }
 
-  // 6. Afternoon YouTube Growth Short (12:30 PM IST): Psychology Facts -> YouTube Shorts ONLY
-  if (hhmm === '12:30') {
-    jobs.push(['autonomous-growth-reels-bot.yml', {
-      pillar: 'psychology-facts',
-      meta_only: 'false',
-      youtube_only: 'true',
-    }]);
-  }
-
-  // 7. Afternoon WhatsApp 1-Tap Native Poll (03:07 PM IST)
+  // Afternoon WhatsApp 1-Tap Native Poll (03:07 PM IST)
   if (hhmm === '15:07') {
     jobs.push(['autonomous-civic-bot.yml', { pulse: 'poll' }]);
   }
 
-  // 8. Evening TNPSC Skill Reel (06:25 PM IST): Instagram + Facebook ONLY (meta_only: true)
-  //    Mon/Thu: Maths Shortcut | Tue/Fri/Sun: Podhu Tamil Shortcut | Wed/Sat: Live Exam Job (or Scheme fallback)
-  if (hhmm === '18:25') {
-    let pillar = 'maths-shortcut';
-    if (day === 2 || day === 5 || day === 0) pillar = 'tamil-shortcut';
-    else if (day === 3 || day === 6) pillar = 'live-job';
-
-    jobs.push(['autonomous-growth-reels-bot.yml', {
-      pillar,
-      meta_only: 'true',
-      youtube_only: 'false',
-    }]);
-  }
-
-  // 9. Evening Quiz Set 2 (06:30 PM IST): Pure TNPSC High-Yield 1-Mark + 5s Timer + Reveal (YT + IG + FB)
-  if (hhmm === '18:30') {
-    jobs.push(['autonomous-youtube-bot.yml', {
-      pipeline_type: 'quiz-challenge',
-    }]);
-  }
-
-  // 10. Evening Civic Advance Power / Rain / Cyber Alert + WhatsApp (07:07 PM IST)
+  // Evening Civic Advance Power / Rain / Cyber Alert + WhatsApp (07:07 PM IST)
   if (hhmm === '19:07') {
     jobs.push(['autonomous-civic-bot.yml', { pulse: 'evening' }]);
   }

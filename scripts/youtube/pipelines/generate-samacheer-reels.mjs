@@ -17,6 +17,7 @@ import { getBrandLogoDataUri } from '../engine/brand-assets.mjs';
 import { uploadToYouTube } from '../engine/youtube-client.mjs';
 import { synthesizeConsistentSpeechBatch } from '../engine/gemini-tts.mjs';
 import { ensureEngagementBadgesExist } from '../engine/engagement-badges.mjs';
+import { renderHighCtrMetaCover } from '../engine/meta-cover-generator.mjs';
 import { crossPostVideoToMetaSocials, resolveAndValidatePublishResult } from '../engine/meta-video-poster.mjs';
 import {
   isBroadcastCompletedToday,
@@ -450,7 +451,15 @@ async function main() {
   assembleMultiSceneShortsVideo({ scenes: metaScenes, outputPath: metaOutputPath });
 
   const thumbPath = path.join(sessionDir, 'thumb_cover.png');
-  renderHtmlToImage(renderSlide({ item, step: 3, brandLogoDataUri }), thumbPath, { width: 1080, height: 1920 });
+  renderHighCtrMetaCover({
+    outputPath: thumbPath,
+    badgeText: mode === 'confusion-buster' ? '90% TRAP BUSTER' : 'SAMACHEER BOX FACT',
+    headlineTa: item.headlineTa || item.titleTa,
+    subTa: item.ctaQuestionTa || 'Exam ரிவிஷனுக்கு உடனே Save பண்ணுங்க! 🔖',
+    accentColor: '#FACC15',
+    bgStart: '#1E293B',
+    bgEnd: '#1E3A8A',
+  });
 
   const cleanTitle = mode === 'confusion-buster'
     ? `${item.titleTa} | 90% தவறு செய்யும் TNPSC Trap #Shorts`
@@ -468,7 +477,7 @@ async function main() {
   const tagsJoined = (item.tags || ['TNPSC', 'SamacheerKalvi', 'TNPSCGroup4']).map(t => `#${t.replace(/^#/, '')}`).join(' ');
   const caption = mode === 'confusion-buster'
     ? `⚠️ ${item.hookTa}\n\n🔴 ${item.leftLabel}: ${item.leftValue}\n🟢 ${item.rightLabel}: ${item.rightValue}\n\n⚡ ${item.bonusTipTa}\n\n${tagsJoined} #VizhiTN`
-    : `📚 ${item.bookRef} (${item.unitTag})\n\n${item.boxFactTa}\n\n🎯 ${item.examPointTa}\n\n${tagsJoined} #VizhiTN`;
+    : `📚 ${item.bookRef} (${item.unitTag}) — ${item.headlineTa}\n\n${item.boxFactTa}\n\n🎯 ${item.examPointTa}\n\n💬 ${item.ctaQuestionTa}\n\n${tagsJoined} #VizhiTN`;
 
   let ytRes = { videoId: null, videoUrl: null };
   if (!metaOnly) {

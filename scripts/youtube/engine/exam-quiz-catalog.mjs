@@ -1363,6 +1363,459 @@ export const TNPSC_QUIZ_BANK = [
       ]
     },
     topTrendingTags: ['GITagTamilNadu', 'TNPSCUnit9', 'KanchipuramSilk', 'TNPSCGroup4', 'Shorts']
+  },
+  // ── HIGH-CONFIDENCE EASY & VERY WELL-KNOWN TNPSC / TAMIL GK QUESTIONS ────
+  {
+    id: 'tnpsc-easy-tamil-classical-2004',
+    subject: 'tamil-history',
+    subjectLabel: 'தமிழ் பெருமை & Unit 8 (Easy GK)',
+    subjectColor: '#DC2626',
+    syllabusUnit: 'Unit 8: Tamil Heritage & Classical Status',
+    challengeTagTa: '99% EASY SURE SHOT',
+    hookPrefixTa: 'சூப்பர் ஈஸி கேள்வி',
+    questionTa: 'இந்திய அரசு "தமிழ்" மொழியை இந்தியாவின் முதல் செம்மொழியாக (Classical Language) அறிவித்த ஆண்டு எது?',
+    options: [
+      { key: 'A', text: '2000' },
+      { key: 'B', text: '2004' },
+      { key: 'C', text: '2008' },
+      { key: 'D', text: '2010' }
+    ],
+    correctKey: 'B',
+    explanationTa: '2004 அக்டோபர் 12 அன்று இந்தியாவின் முதல் செம்மொழியாகத் தமிழ் அறிவிக்கப்பட்டது.',
+    verifiedData: {
+      who: 'தமிழ் — இந்தியாவின் முதல் செம்மொழி (Classical Language)',
+      when: '2004 அக்டோபர் 12',
+      whichBook: '6-ம் & 10-ம் வகுப்பு சமச்சீர் தமிழ் பாடப்புத்தகம்',
+      pyqReference: 'TNPSC Group 4 தேர்வில் பலமுறை கேட்கப்பட்ட சூப்பர் ஈஸி வினா!',
+      examPointersTa: [
+        'தற்போது இந்தியாவில் 11 மொழிகளுக்குச் செம்மொழி அங்கீகாரம் (மராத்தி, பாலி, பிராகிருதம், அசாமி, வங்காளி உட்பட) உள்ளது.',
+        '2010 கோவை உலகத் தமிழ் செம்மொழி மாநாட்டில் செம்மொழிச் சிறப்புகள் போற்றப்பட்டன.'
+      ]
+    },
+    topTrendingTags: ['#ClassicalTamil', '#TNPSCGroup4', '#TamilGK', '#EasyQuiz']
+  },
+  {
+    id: 'tnpsc-easy-thirukkural-count-1330',
+    subject: 'thirukkural',
+    subjectLabel: 'திருக்குறள் (Sure-Shot 1-Mark)',
+    subjectColor: '#D97706',
+    syllabusUnit: 'Unit 8: Thirukkural Fundamentals',
+    challengeTagTa: 'EASY 1-MARK QUIZ',
+    hookPrefixTa: 'அனைவரும் அறிந்த கேள்வி',
+    questionTa: 'திருக்குறளில் உள்ள மொத்த அதிகாரங்கள் மற்றும் குறட்பாக்கள் எண்ணிக்கை எவ்வளவு?',
+    options: [
+      { key: 'A', text: '100 அதிகாரம் / 1,000 குறள்' },
+      { key: 'B', text: '133 அதிகாரம் / 1,330 குறள்' },
+      { key: 'C', text: '120 அதிகாரம் / 1,200 குறள்' },
+      { key: 'D', text: '130 அதிகாரம் / 1,300 குறள்' }
+    ],
+    correctKey: 'B',
+    explanationTa: 'திருக்குறள் 3 பால்கள் (அறம் 38, பொருள் 70, இன்பம் 25 = 133 அதிகாரங்கள்) மற்றும் 1,330 குறள்களைக் கொண்டது.',
+    verifiedData: {
+      who: 'திருவள்ளுவர் (முப்பால் — உலகப் பொதுமறை)',
+      when: 'அறத்துப்பால் 38 + பொருட்பால் 70 + இன்பத்துப்பால் 25 = 133 அதிகாரம்',
+      whichBook: '6-ம் முதல் 12-ம் வகுப்பு சமச்சீர் பொதுத்தமிழ்',
+      pyqReference: 'TNPSC Group 4 பொதுத்தமிழ் & Unit 8 அடிப்படை Sure-Shot வினா!',
+      examPointersTa: [
+        'ஒரு அதிகாரத்திற்கு 10 குறள்கள் வீதம் 133 × 10 = 1,330 குறள்கள்; ஒரு குறளில் 7 சீர்கள் (4 + 3) உள்ளன.',
+        'அறம் (4 இயல்), பொருள் (3 இயல்), இன்பம் (2 இயல்) = மொத்தம் 9 இயல்கள்!'
+      ]
+    },
+    topTrendingTags: ['#Thirukkural', '#PodhuTamil', '#TNPSCGroup4', '#TamilQuiz']
+  },
+  {
+    id: 'tnpsc-easy-bharathiyar-ettayapuram',
+    subject: 'tamil-history',
+    subjectLabel: 'தமிழ் இலக்கியம் & சுதந்திரம்',
+    subjectColor: '#EF4444',
+    syllabusUnit: 'Unit 8: Bharathiyar & Freedom Movement',
+    challengeTagTa: 'EASY SURE-SHOT GK',
+    hookPrefixTa: '5 நொடியில் சொல்லுங்க',
+    questionTa: 'மகாகவி சுப்பிரமணிய பாரதியார் பிறந்த ஊர் எது?',
+    options: [
+      { key: 'A', text: 'சிவகங்கை' },
+      { key: 'B', text: 'எட்டயபுரம் (தூத்துக்குடி)' },
+      { key: 'C', text: 'புதுச்சேரி' },
+      { key: 'D', text: 'திருநெல்வேலி' }
+    ],
+    correctKey: 'B',
+    explanationTa: '1882 டிசம்பர் 11 அன்று தூத்துக்குடி மாவட்டம் எட்டயபுரத்தில் சின்னசாமி ஐயர் – இலக்குமி அம்மாளுக்குப் பாரதியார் பிறந்தார்.',
+    verifiedData: {
+      who: 'சுப்பிரமணிய பாரதியார் (பாரதி பட்டம் வழங்கியவர்: எட்டயபுரம் மன்னர்)',
+      when: '1882 டிசம்பர் 11 (பிறப்பு) — 1921 செப்டம்பர் 11 (மறைவு)',
+      whichBook: '8-ம் & 10-ம் வகுப்பு சமச்சீர் தமிழ் பாடநூல்',
+      pyqReference: 'TNPSC பொதுத்தமிழ் & Unit 8 அடிக்கடி கேட்கப்படும் வினா!',
+      examPointersTa: [
+        'பாரதியார் நடத்திய இதழ்கள்: "இந்தியா" (வார இதழ்) & "விஜயா" (நாளிதழ்).',
+        'பாரதிதாசனின் இயற்பெயர் சுப்புரத்தினம்; பாரதியார் மீது கொண்ட பற்றால் "பாரதிதாசன்" என மாற்றிக்கொண்டார்.'
+      ]
+    },
+    topTrendingTags: ['#Bharathiyar', '#PodhuTamil', '#TNPSCGroup4', '#TamilHistory']
+  },
+  {
+    id: 'tnpsc-easy-kamarajar-midday-meal',
+    subject: 'unit9-schemes',
+    subjectLabel: 'தமிழ்நாடு வளர்ச்சி (Unit 9)',
+    subjectColor: '#10B981',
+    syllabusUnit: 'Unit 9: Educational Reforms in Tamil Nadu',
+    challengeTagTa: '99% EASY SURE SHOT',
+    hookPrefixTa: 'பெருந்தலைவர் சாதனை',
+    questionTa: 'தமிழ்நாட்டில் அரசுப் பள்ளிகளில் முதன்முதலில் இலவச "மதிய உணவுத் திட்டத்தை" அறிமுகப்படுத்திய முதல்வர் யார்?',
+    options: [
+      { key: 'A', text: 'அறிஞர் அண்ணா' },
+      { key: 'B', text: 'பெருந்தலைவர் காமராஜர்' },
+      { key: 'C', text: 'எம்.ஜி.ஆர்' },
+      { key: 'D', text: 'ராஜாஜி' }
+    ],
+    correctKey: 'B',
+    explanationTa: '1956-ல் எட்டயபுரத்தில் பெருந்தலைவர் காமராஜர் மதிய உணவுத் திட்டத்தைத் தொடங்கினார்; 1982-ல் எம்.ஜி.ஆர் சத்துணவுத் திட்டமாக விரிவுபடுத்தினார்.',
+    verifiedData: {
+      who: 'கு. காமராஜர் ("கல்விக்கண் திறந்தவர்", பிறந்தநாள் ஜூலை 15 — கல்வி வளர்ச்சி நாள்)',
+      when: '1956 (மதிய உணவு) → 1982 ஜூலை 1 (எம்.ஜி.ஆர் சத்துணவுத் திட்டம்)',
+      whichBook: '10-ம் வகுப்பு வரலாறு & Unit 9 தமிழ்நாடு வளர்ச்சி நிர்வாகம்',
+      pyqReference: 'TNPSC Group 4 & Group 2 Every-Year Unit 9 Easy PYQ!',
+      examPointersTa: [
+        '1920-ல் சென்னை மாநகராட்சிப் பள்ளிகளில் நீதிக்கட்சி (சர் பி. தியாகராயர்) முதலில் மதிய உணவுத் திட்டத்தைச் சோதனை செய்தது.',
+        'மாநில அளவில் பள்ளிகளில் பரவலாக்கியவர் காமராஜர் (1956); 2022-ல் முதலமைச்சரின் காலை உணவுத் திட்டம் தொடங்கியது!'
+      ]
+    },
+    topTrendingTags: ['#Kamarajar', '#TNPSCUnit9', '#TNPSCGroup4', '#TamilNaduGK']
+  },
+  {
+    id: 'tnpsc-easy-tn-state-symbols',
+    subject: 'unit9-schemes',
+    subjectLabel: 'தமிழ்நாடு அரசுச் சின்னங்கள்',
+    subjectColor: '#059669',
+    challengeTagTa: 'EASY 1-MARK QUIZ',
+    hookPrefixTa: 'தமிழ்நாடு சின்னம் எது',
+    questionTa: 'தமிழ்நாட்டின் மாநில மலர் மற்றும் மாநில விலங்கு ஆகியவை முறையே எவை?',
+    options: [
+      { key: 'A', text: 'தாமரை & புலி' },
+      { key: 'B', text: 'செங்காந்தள் மலர் & வரையாடு' },
+      { key: 'C', text: 'மல்லிகை & யானை' },
+      { key: 'D', text: 'குறிஞ்சி & சிங்கம்' }
+    ],
+    correctKey: 'B',
+    explanationTa: 'தமிழ்நாட்டின் மாநில மலர் = செங்காந்தள் (Gloriosa superba), மாநில விலங்கு = நீலகிரி வரையாடு, மாநிலப் பறவை = மரகதப் புறா, மாநில மரம் = பனை மரம்.',
+    verifiedData: {
+      who: 'தமிழ்நாடு மாநிலச் சின்னங்கள் (மலர், விலங்கு, பறவை, மரம், விளையாட்டு)',
+      when: 'அதிகாரப்பூர்வ மாநிலச் சின்னங்கள் — Unit 9 Basic GK',
+      whichBook: '6-ம் & 9-ம் வகுப்பு தமிழ்நாடு புவியியல்',
+      pyqReference: 'TNPSC Group 4 & Police SI அடிப்படை வினா!',
+      examPointersTa: [
+        'மாநிலப் பறவை = மரகதப் புறா | மாநில மரம் = பனை மரம் | மாநில விளையாட்டு = கபடி.',
+        'மாநிலக் கனி = பலாப்பழம் | மாநிலப் பட்டாம்பூச்சி = தமிழ் மறவன் (Tamil Yeoman).'
+      ]
+    },
+    topTrendingTags: ['#TamilNaduSymbols', '#TNPSCGroup4', '#TNPSCUnit9', '#TamilGK']
+  },
+  {
+    id: 'tnpsc-easy-tamilnadu-name-1969',
+    subject: 'tamil-history',
+    subjectLabel: 'தமிழக வரலாறு (Unit 8)',
+    subjectColor: '#DC2626',
+    challengeTagTa: 'EASY SURE-SHOT GK',
+    hookPrefixTa: 'தமிழ்நாட்டு வரலாறு கேள்வி',
+    questionTa: '"மெட்ராஸ் மாநிலம்" (Madras State) அதிகாரப்பூர்வமாக "தமிழ்நாடு" எனப் பெயர் மாற்றம் செய்யப்பட்டு நடைமுறைக்கு வந்த நாள் எது?',
+    options: [
+      { key: 'A', text: '1967 ஜூலை 18' },
+      { key: 'B', text: '1969 ஜனவரி 14' },
+      { key: 'C', text: '1956 நவம்பர் 1' },
+      { key: 'D', text: '1971 மே 25' }
+    ],
+    correctKey: 'B',
+    explanationTa: 'அறிஞர் அண்ணா முதல்வராக இருந்தபோது 1967 ஜூலை 18-ல் சட்டப்பேரவையில் தீர்மானம் நிறைவேற்றப்பட்டு, 1969 ஜனவரி 14 முதல் "தமிழ்நாடு" எனப் பெயர் மாற்றம் அமலுக்கு வந்தது.',
+    verifiedData: {
+      who: 'அறிஞர் சி.என். அண்ணாதுரை & சங்கரலிங்கனார் (76 நாட்கள் உண்ணாவிரதம் — 1956)',
+      when: 'தீர்மானம்: 1967 ஜூலை 18 (தமிழ்நாடு நாள்) | அமல்: 1969 ஜனவரி 14',
+      whichBook: '10-ம் & 12-ம் வகுப்பு சமச்சீர் வரலாறு (Unit 8)',
+      pyqReference: 'TNPSC Group 2 & Group 4 Every-Year Question!',
+      examPointersTa: [
+        'ஜூலை 18 — "தமிழ்நாடு நாள்" (1967 தீர்மானம் நிறைவேறிய நாள்) என அறிவிக்கப்பட்டுள்ளது.',
+        'மொழிவாரி மாநில மறுசீரமைப்பு அமலான நாள்: 1956 நவம்பர் 1.'
+      ]
+    },
+    topTrendingTags: ['#TamilNaduHistory', '#ArignarAnna', '#TNPSCUnit8', '#TNPSCGroup4']
+  },
+  {
+    id: 'tnpsc-easy-ambedkar-constitution',
+    subject: 'polity',
+    subjectLabel: 'இந்திய அரசியலமைப்பு (Polity)',
+    subjectColor: '#8B5CF6',
+    challengeTagTa: '99% EASY SURE SHOT',
+    hookPrefixTa: 'அரசியலமைப்பு அடிப்படை',
+    questionTa: 'இந்திய அரசியலமைப்பின் "தந்தை" மற்றும் வரைவுக் குழுவின் (Drafting Committee) தலைவர் யார்?',
+    options: [
+      { key: 'A', text: 'டாக்டர் ராஜேந்திர பிரசாத்' },
+      { key: 'B', text: 'டாக்டர் பி.ஆர். அம்பேத்கர்' },
+      { key: 'C', text: 'ஜவஹர்லால் நேரு' },
+      { key: 'D', text: 'சர்தார் வல்லபாய் படேல்' }
+    ],
+    correctKey: 'B',
+    explanationTa: '1947 ஆகஸ்ட் 29-ல் அமைக்கப்பட்ட 7 பேர் கொண்ட வரைவுக் குழுவின் தலைவராக டாக்டர் பி.ஆர். அம்பேத்கர் பணியாற்றினார்.',
+    verifiedData: {
+      who: 'டாக்டர் பி.ஆர். அம்பேத்கர் (வரைவுக் குழுத் தலைவர்) | ராஜேந்திர பிரசாத் (நிர்ணய சபைத் தலைவர்)',
+      when: 'ஏற்றுக்கொண்டது: 1949 நவம்பர் 26 (சட்ட நாள்) | அமல்: 1950 ஜனவரி 26',
+      whichBook: '6-ம் & 10-ம் வகுப்பு சமச்சீர் குடிமையியல்',
+      pyqReference: 'TNPSC, Police SI & SSC அடிப்படை Easy Polity வினா!',
+      examPointersTa: [
+        'அரசியலமைப்பு உருவாக எடுத்த மொத்த காலம்: 2 ஆண்டுகள், 11 மாதங்கள், 18 நாட்கள்.',
+        'பிரிவு 32-ஐ "அரசியலமைப்பின் இதயம் மற்றும் ஆன்மா" என அம்பேத்கர் கூறினார்!'
+      ]
+    },
+    topTrendingTags: ['#IndianConstitution', '#Ambedkar', '#TNPSCGroup4', '#PolityQuiz']
+  },
+  {
+    id: 'tnpsc-easy-national-anthem-tagore',
+    subject: 'history',
+    subjectLabel: 'இந்தியப் பொது அறிவு (Easy GK)',
+    subjectColor: '#2563EB',
+    challengeTagTa: 'EASY 1-MARK QUIZ',
+    hookPrefixTa: '5 நொடியில் பதில் சொல்லுங்க',
+    questionTa: 'இந்தியாவின் தேசிய கீதமான "ஜன கண மன" பாடலை இயற்றியவர் யார்? அதைப் பாட எத்தனை வினாடிகள் ஆகும்?',
+    options: [
+      { key: 'A', text: 'பங்கிம் சந்திர சாட்டர்ஜி — 60 வினாடி' },
+      { key: 'B', text: 'ரவீந்திரநாத் தாகூர் — 52 வினாடி' },
+      { key: 'C', text: 'பாரதியார் — 50 வினாடி' },
+      { key: 'D', text: 'முகமது இக்பால் — 52 வினாடி' }
+    ],
+    correctKey: 'B',
+    explanationTa: 'வங்காள மொழியில் ரவீந்திரநாத் தாகூர் இயற்றிய "ஜன கண மன" 1950 ஜனவரி 24 அன்று தேசிய கீதமாக ஏற்கப்பட்டது; பாட 52 வினாடிகள் ஆகும்.',
+    verifiedData: {
+      who: 'ரவீந்திரநாத் தாகூர் (1913-ல் "கீதாஞ்சலி" நூலுக்காக ஆசியாவின் முதல் நோபல் பரிசு)',
+      when: 'முதல் முறை பாடப்பட்டது: 1911 டிசம்பர் 27 (கல்கத்தா காங்கிரஸ் மாநாடு)',
+      whichBook: '6-ம் வகுப்பு குடிமையியல் (தேசியச் சின்னங்கள்)',
+      pyqReference: 'TNPSC Group 4 & Police SI Sure-Shot Easy Question!',
+      examPointersTa: [
+        'தேசியப் பாடல் "வந்தே மாதரம்" இயற்றியவர் = பங்கிம் சந்திர சாட்டர்ஜி ("ஆனந்த மடம்" நாவல்).',
+        'ரவீந்திரநாத் தாகூர் இந்தியா மற்றும் வங்கதேசம் ஆகிய இரு நாடுகளுக்கும் தேசிய கீதம் எழுதியவர்!'
+      ]
+    },
+    topTrendingTags: ['#NationalAnthem', '#IndiaGK', '#TNPSCGroup4', '#TamilQuiz']
+  },
+  {
+    id: 'tnpsc-easy-raman-effect-feb28',
+    subject: 'science',
+    subjectLabel: 'அறிவியல் தினம் GK',
+    subjectColor: '#059669',
+    challengeTagTa: 'EASY SCIENCE GK',
+    hookPrefixTa: 'தமிழ் விஞ்ஞானி பெருமை',
+    questionTa: 'சர் சி.வி. ராமன் "ராமன் விளைவு" (Raman Effect) கண்டுபிடித்ததை நினைவுகூரும் தேசிய அறிவியல் தினம் என்று கொண்டாடப்படுகிறது?',
+    options: [
+      { key: 'A', text: 'ஜனவரி 28' },
+      { key: 'B', text: 'பிப்ரவரி 28' },
+      { key: 'C', text: 'அக்டோபர் 15' },
+      { key: 'D', text: 'நவம்பர் 7' }
+    ],
+    correctKey: 'B',
+    explanationTa: '1928 பிப்ரவரி 28 அன்று சர் சி.வி. ராமன் (திருச்சியில் பிறந்தவர்) "ராமன் விளைவை" கண்டுபிடித்தார்; 1930-ல் இயற்பியல் நோபல் பரிசு வென்றார்.',
+    verifiedData: {
+      who: 'சர் சந்திரசேகர வெங்கட ராமன் (பிறப்பு: திருச்சி திருவானைக்காவல், 1888)',
+      when: 'கண்டுபிடிப்பு: 1928 பிப்ரவரி 28 | நோபல் பரிசு: 1930 (ஆசியாவின் முதல் அறிவியல் நோபல்)',
+      whichBook: '9-ம் & 10-ம் வகுப்பு சமச்சீர் அறிவியல் (ஒளியியல்)',
+      pyqReference: 'TNPSC Group 4 & Police SI Frequently Asked Science PYQ!',
+      examPointersTa: [
+        'அக்டோபர் 15 = டாக்டர் அப்துல் கலாம் பிறந்தநாள் ("மாணவர் தினம் / இளைஞர் எழுச்சி நாள்").',
+        '1954-ல் முதன்முதலில் பாரத ரத்னா பெற்ற மூவரில் சர் சி.வி. ராமனும் ஒருவர் (ராஜாஜி & ராதாகிருஷ்ணனுடன்).'
+      ]
+    },
+    topTrendingTags: ['#NationalScienceDay', '#CVRaman', '#TNPSCGroup4', '#TamilScience']
+  },
+  {
+    id: 'tnpsc-easy-madurai-vaigai-river',
+    subject: 'geography',
+    subjectLabel: 'தமிழ்நாடு நதிகள் (Geography)',
+    subjectColor: '#0284C7',
+    challengeTagTa: '99% EASY SURE SHOT',
+    hookPrefixTa: 'நம்ம ஊர் நதி எது',
+    questionTa: 'தமிழ்நாட்டிலேயே பிறந்து தமிழ்நாட்டிற்குள்ளேயே கடலில் கலக்கும் "தாமிரபரணி" நதி எந்த மலையில் உருவாகிறது?',
+    options: [
+      { key: 'A', text: 'கொல்லிமலை' },
+      { key: 'B', text: 'பொதிகை மலை (அகத்தியர் மலை)' },
+      { key: 'C', text: 'ஏலகிரி மலை' },
+      { key: 'D', text: 'சேர்வராயன் மலை' }
+    ],
+    correctKey: 'B',
+    explanationTa: 'திருநெல்வேலி மாவட்டத்தின் பொதிகை மலையில் (அகத்தியர் சிகரம்) உருவாகும் தாமிரபரணி வற்றாத ஜீவநதியாக மன்னார் வளைகுடாவில் கலக்கிறது.',
+    verifiedData: {
+      who: 'தாமிரபரணி ("பொருநை" நதி — தமிழ்நாட்டின் ஒரே வற்றாத ஆறு / Perennial River)',
+      when: 'இணை ஆறு: சித்தாறு, மணிமுத்தாறு, பச்சையாறு',
+      whichBook: '10-ம் வகுப்பு தமிழ்நாடு புவியியல் (ஆறுகள்)',
+      pyqReference: 'TNPSC Group 4 நதிகள் பகுதியின் எளிய Sure-Shot கேள்வி!',
+      examPointersTa: [
+        'ஆண்டு முழுவதும் நீர் ஓடும் தமிழ்நாட்டின் ஒரே வற்றாத ஜீவநதி = தாமிரபரணி.',
+        'மதுரையில் ஓடும் வைகை நதி தேனி மாவட்ட வருஷநாடு மலையில் உருவாகிறது.'
+      ]
+    },
+    topTrendingTags: ['#Thamirabarani', '#TamilNaduRivers', '#TNPSCGroup4', '#GeographyGK']
+  },
+  {
+    id: 'tnpsc-easy-first-woman-cm-tn',
+    subject: 'unit9-schemes',
+    subjectLabel: 'தமிழ்நாடு பொது அறிவு',
+    subjectColor: '#8B5CF6',
+    challengeTagTa: 'EASY 1-MARK QUIZ',
+    hookPrefixTa: 'தமிழ்நாடு முதல்வர் GK',
+    questionTa: 'தமிழ்நாட்டின் முதல் பெண் முதலமைச்சராகப் பதவியேற்றவர் யார்?',
+    options: [
+      { key: 'A', text: 'ஜெயலலிதா' },
+      { key: 'B', text: 'ஜானகி ராமச்சந்திரன்' },
+      { key: 'C', text: 'சத்தியவாணி முத்து' },
+      { key: 'D', text: 'அஞ்சலையம்மாள்' }
+    ],
+    correctKey: 'B',
+    explanationTa: '1988 ஜனவரி 7 முதல் 30 வரை 24 நாட்கள் தமிழ்நாட்டின் முதல் பெண் முதல்வராக ஜானகி ராமச்சந்திரன் பதவி வகித்தார்.',
+    verifiedData: {
+      who: 'ஜானகி ராமச்சந்திரன் (தமிழ்நாட்டின் முதல் பெண் முதல்வர்) | முதல் பெண் ஆளுநர்: பாத்திமா பீவி',
+      when: '1988 ஜனவரி | இந்தியாவின் முதல் பெண் முதல்வர் = சுசேதா கிருபளானி (UP, 1963)',
+      whichBook: 'Unit 9 தமிழ்நாடு அரசியல் & பொது அறிவு',
+      pyqReference: '90% பேர் ஜெயலலிதா எனத் தவறு செய்யும் எளிய TNPSC Trap கேள்வி!',
+      examPointersTa: [
+        'தமிழ்நாட்டின் முதல் பெண் முதல்வர் = ஜானகி ராமச்சந்திரன் (1988).',
+        'தமிழ்நாட்டின் முதல் பெண் மருத்துவர் = டாக்டர் முத்துலட்சுமி ரெட்டி (இந்தியாவின் முதல் பெண் சட்டமன்ற உறுப்பினர்).'
+      ]
+    },
+    topTrendingTags: ['#TamilNaduGK', '#TNPSCGroup4', '#TNPSCUnit9', '#FirstInTamilNadu']
+  },
+  {
+    id: 'tnpsc-easy-pincode-tn-6',
+    subject: 'geography',
+    subjectLabel: 'பொது அறிவு (Easy GK)',
+    subjectColor: '#0EA5E9',
+    challengeTagTa: 'DAILY LIFE QUIZ',
+    hookPrefixTa: 'உங்க அஞ்சல் குறியீடு தெரியுமா',
+    questionTa: 'தமிழ்நாடு மற்றும் புதுச்சேரிக்கான அஞ்சல் குறியீட்டு எண் (PIN Code) எந்த எண்ணில் தொடங்குகிறது?',
+    options: [
+      { key: 'A', text: '4' },
+      { key: 'B', text: '5' },
+      { key: 'C', text: '6' },
+      { key: 'D', text: '7' }
+    ],
+    correctKey: 'C',
+    explanationTa: 'இந்தியாவில் 1972 ஆகஸ்ட் 15-ல் PIN Code அறிமுகமானது; தமிழ்நாடு, கேரளா, புதுச்சேரி & லட்சத்தீவு அஞ்சல் எண்கள் "6"-ல் தொடங்கும்.',
+    verifiedData: {
+      who: 'ஸ்ரீராம் பிகாஜி வேலங்கர் (PIN Code உருவாக்கியவர்)',
+      when: '1972 ஆகஸ்ட் 15 | 600001 = சென்னை தலைமை அஞ்சலகம் (GPO)',
+      whichBook: 'பொது அறிவு & போக்குவரத்து-தொடர்பு (Unit 9 / Geography)',
+      pyqReference: 'எல்லாத் தமிழ் மாணவர்களுக்கும் தெரிந்த, அதிக கமெண்ட் பெறும் கேள்வி!',
+      examPointersTa: [
+        'PIN = Postal Index Number (6 இலக்க எண்; முதல் எண் மண்டலத்தைக் குறிக்கும்).',
+        '5 = ஆந்திரா/தெலுங்கானா/கர்நாடகா | 6 = தமிழ்நாடு, கேரளா & புதுச்சேரி.'
+      ]
+    },
+    topTrendingTags: ['#PinCode', '#TamilNaduFacts', '#TNPSCGroup4', '#GeneralKnowledge']
+  },
+  {
+    id: 'tnpsc-easy-tiruppur-kumaran-1932',
+    subject: 'tamil-history',
+    subjectLabel: 'தமிழக விடுதலைப் போராட்டம்',
+    subjectColor: '#EF4444',
+    challengeTagTa: 'TAMIL HERO GK',
+    hookPrefixTa: 'தியாகச் செம்மல் கேள்வி',
+    questionTa: 'காவல்துறையின் தடியடியில் உயிர் நீத்தபோதும் இந்தியத் தேசியக் கொடியை கீழே விடாத "கொடிகாத்த குமரன்" எந்த ஊரைச் சேர்ந்தவர்?',
+    options: [
+      { key: 'A', text: 'சென்னிமலை (ஈரோடு / திருப்பூர்)' },
+      { key: 'B', text: 'ஒட்டப்பிடாரம் (தூத்துக்குடி)' },
+      { key: 'C', text: 'காளையார்கோவில்' },
+      { key: 'D', text: 'வேதாரண்யம்' }
+    ],
+    correctKey: 'A',
+    explanationTa: 'ஈரோடு மாவட்டம் சென்னிமலையில் பிறந்த திருப்பூர் குமரன் (குமாரசாமி), 1932 ஜனவரி 11-ல் திருப்பூரில் நடந்த சட்டமறுப்புப் போராட்டத்தில் கொடி காத்து உயிர்த்தியாகம் செய்தார்.',
+    verifiedData: {
+      who: 'திருப்பூர் குமரன் (இயற்பெயர்: ஓ.கே.எஸ்.ஆர். குமாரசாமி)',
+      when: 'பிறப்பு: 1904 அக் 4 (சென்னிமலை) | வீரமரணம்: 1932 ஜனவரி 11',
+      whichBook: '8-ம் & 10-ம் வகுப்பு சமச்சீர் வரலாறு (Unit 8)',
+      pyqReference: 'TNPSC Group 4 சுதந்திரப் போராட்ட வீரர்கள் Sure-Shot வினா!',
+      examPointersTa: [
+        'சென்னிமலை = திருப்பூர் குமரன் | ஒட்டப்பிடாரம் = வ.உ.சிதம்பரனார் & வீரபாண்டிய கட்டபொம்மன்.',
+        'திருப்பூரில் குமரன் நடத்திய அமைப்பு: "தேசபந்து இளைஞர் மன்றம்".'
+      ]
+    },
+    topTrendingTags: ['#TiruppurKumaran', '#TNPSCUnit8', '#TamilFreedomFighters', '#TNPSCGroup4']
+  },
+  {
+    id: 'tnpsc-easy-voting-age-61st',
+    subject: 'polity',
+    subjectLabel: 'இந்திய அரசியலமைப்பு (Polity)',
+    subjectColor: '#8B5CF6',
+    challengeTagTa: 'VERY KNOWN PYQ',
+    hookPrefixTa: 'தேர்தல் உரிமை கேள்வி',
+    questionTa: 'இந்தியாவில் வாக்களிக்கும் வயது 21-லிருந்து 18 ஆகக் குறைக்கப்பட்ட சட்டத்திருத்தம் எது?',
+    options: [
+      { key: 'A', text: '42-வது சட்டத்திருத்தம்' },
+      { key: 'B', text: '44-வது சட்டத்திருத்தம்' },
+      { key: 'C', text: '61-வது சட்டத்திருத்தம் (1988)' },
+      { key: 'D', text: '86-வது சட்டத்திருத்தம்' }
+    ],
+    correctKey: 'C',
+    explanationTa: '1988-ல் கொண்டுவரப்பட்ட 61-வது அரசியலமைப்புச் சட்டத்திருத்தம் மூலம் வாக்காளர் வயது 21-லிருந்து 18 ஆகக் குறைக்கப்பட்டது.',
+    verifiedData: {
+      who: 'பிரிவு 326 (வயதுவந்தோர் வாக்குரிமை — ராஜீவ் காந்தி ஆட்சிக்காலம்)',
+      when: '61-வது திருத்தம் (1988) | அமல்: 1989 மார்ச் 28',
+      whichBook: '9-ம் & 10-ம் வகுப்பு சமச்சீர் குடிமையியல் (தேர்தல் & அரசியலமைப்பு)',
+      pyqReference: 'TNPSC Group 4, Group 2 & Police SI-ல் அதிகம் கேட்கப்பட்ட எளிய Polity PYQ!',
+      examPointersTa: [
+        'ஜனவரி 25 — தேசிய வாக்காளர் தினம் (இந்தியத் தேர்தல் ஆணையம் 1950 ஜனவரி 25-ல் நிறுவப்பட்டது).',
+        '86-வது திருத்தம் (2002) = பிரிவு 21A (6–14 வயது இலவசக் கட்டாயக் கல்வி).'
+      ]
+    },
+    topTrendingTags: ['#VotingAge', '#61stAmendment', '#IndianPolity', '#TNPSCGroup4']
+  },
+  {
+    id: 'tnpsc-easy-human-blood-ph',
+    subject: 'science',
+    subjectLabel: 'பொது அறிவியல் (Science)',
+    subjectColor: '#059669',
+    challengeTagTa: 'EASY SCIENCE PYQ',
+    hookPrefixTa: 'உடம்பு அறிவியல் கேள்வி',
+    questionTa: 'சாதாரண மனித இரத்தத்தின் pH மதிப்பு (காரத்தன்மை) என்ன? மற்றும் "உலக இரத்த தான தினம்" என்று?',
+    options: [
+      { key: 'A', text: 'pH 5.5' },
+      { key: 'B', text: 'pH 7.4 (சற்று காரத்தன்மை)' },
+      { key: 'C', text: 'pH 6.0' },
+      { key: 'D', text: 'pH 9.0' }
+    ],
+    correctKey: 'B',
+    explanationTa: 'மனித இரத்தத்தின் pH மதிப்பு 7.35 முதல் 7.45 (சராசரி 7.4) ஆகும்; உலக இரத்த தான தினம் ஜூன் 14 (கார்ல் லேண்ட்ஸ்டெய்னர் பிறந்தநாள்).',
+    verifiedData: {
+      who: 'கார்ல் லேண்ட்ஸ்டெய்னர் (A, B, O இரத்த வகைகளைக் கண்டுபிடித்தவர் — 1900)',
+      when: '"O நெகட்டிவ்" = உலகளாவிய கொடையாளர் (Universal Donor) | "AB பாசிட்டிவ்" = Universal Recipient',
+      whichBook: '9-ம் & 10-ம் வகுப்பு சமச்சீர் அறிவியல் (pH அளவுகோல் & இரத்த ஓட்டம்)',
+      pyqReference: 'TNPSC & Police SI தேர்வில் அடிக்கடி கேட்கப்படும் எளிய Science PYQ!',
+      examPointersTa: [
+        'pH 7 = நடுநிலை (தூய நீர்) | <7 = அமிலம் | >7 = காரம் (இரத்தம் 7.4 சற்று காரம்).',
+        'இரத்த சிவப்பணுக்களின் (RBC) ஆயுட்காலம் = 120 நாட்கள்.'
+      ]
+    },
+    topTrendingTags: ['#BloodpH', '#TNPSCScience', '#TNPSCGroup4', '#BiologyGK']
+  },
+  {
+    id: 'tnpsc-easy-sangam-muvendhar',
+    subject: 'tamil-history',
+    subjectLabel: 'சங்க கால வரலாறு (Unit 8)',
+    subjectColor: '#B45309',
+    challengeTagTa: '99% EASY SURE SHOT',
+    hookPrefixTa: 'தமிழ் மன்னர்கள் கேள்வி',
+    questionTa: 'சங்க கால மூவேந்தர்களான சேர, சோழ, பாண்டிய மன்னர்களின் துறைமுக நகரங்கள் முறையே எவை?',
+    options: [
+      { key: 'A', text: 'கொற்கை, புகார், முசிறி' },
+      { key: 'B', text: 'முசிறி, காவிரிப்பூம்பட்டினம் (புகார்), கொற்கை' },
+      { key: 'C', text: 'வஞ்சி, உறையூர், மதுரை' },
+      { key: 'D', text: 'தொண்டி, நாகப்பட்டினம், குமரி' }
+    ],
+    correctKey: 'B',
+    explanationTa: 'சேரர் துறைமுகம் = முசிறி & தொண்டி | சோழர் துறைமுகம் = புகார் (காவிரிப்பூம்பட்டினம்) | பாண்டியர் துறைமுகம் = கொற்கை (முத்து குளித்தல்).',
+    verifiedData: {
+      who: 'சேரர் (வில் அம்பு, பனம்பூ) | சோழர் (புலி, அத்திப்பூ) | பாண்டியர் (இரட்டை மீன், வேப்பம்பூ)',
+      when: 'சங்க காலம் — Unit 8 தமிழ் சமுதாய வரலாறு',
+      whichBook: '6-ம் & 9-ம் வகுப்பு சமச்சீர் வரலாறு',
+      pyqReference: 'TNPSC Group 4 & Group 2 பொருத்துக (Match) பகுதியில் கட்டாயம் கேட்கப்படும்!',
+      examPointersTa: [
+        'தலைநகரங்கள்: சேரர் = வஞ்சி (கரூர்) | சோழர் = உறையூர் | பாண்டியர் = மதுரை.',
+        'சின்னங்கள்: சேரர் = வில் அம்பு | சோழர் = புலி | பாண்டியர் = மீன்.'
+      ]
+    },
+    topTrendingTags: ['#Muvendhar', '#SangamAge', '#TNPSCUnit8', '#TNPSCGroup4']
   }
 ];
 
@@ -1372,8 +1825,7 @@ export function getQuizQuestionById(id) {
 
 /**
  * Returns the exact quiz question for the designated broadcast slot.
- * Strictly filters out questions published in the active deduplication window and returns
- * null when all catalog questions are exhausted so pipelines can generate fresh questions or skip.
+ * Strictly filters out General English and already-used questions in the active deduplication window.
  *
  * @param {string} slot - Broadcast slot name
  * @param {string|null} [dateStr=null] - Date in YYYY-MM-DD
@@ -1383,12 +1835,16 @@ export function getQuizQuestionForSlot(slot = 'quiz-challenge', dateStr = null, 
   const d = dateStr ? new Date(dateStr) : new Date();
   const dayOfYear = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / (1000 * 60 * 60 * 24));
 
-  const pool = TNPSC_QUIZ_BANK.filter(q => !recentlyUsed.has(q.id));
+  const pool = TNPSC_QUIZ_BANK.filter(
+    q => !recentlyUsed.has(q.id) && !String(q.subject || '').toLowerCase().includes('english')
+  );
   if (pool.length === 0) {
     return null;
   }
 
-  const slotOffset = slot.includes('evening') ? 1 : 0;
+  let slotOffset = 0;
+  if (slot.includes('set-3')) slotOffset = 17;
+  else if (slot.includes('evening')) slotOffset = 1;
   const index = (dayOfYear + slotOffset) % pool.length;
   return pool[index];
 }

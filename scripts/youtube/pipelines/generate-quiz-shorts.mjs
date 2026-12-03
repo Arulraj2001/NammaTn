@@ -20,6 +20,7 @@ import { getBrandLogoDataUri, getStickmanAssetDataUri } from '../engine/brand-as
 import { uploadToYouTube, postPinnedComment } from '../engine/youtube-client.mjs';
 import { synthesizeGeminiSpeech, synthesizeConsistentSpeechBatch } from '../engine/gemini-tts.mjs';
 import { ensureEngagementBadgesExist } from '../engine/engagement-badges.mjs';
+import { renderHighCtrMetaCover } from '../engine/meta-cover-generator.mjs';
 import { crossPostVideoToMetaSocials, resolveAndValidatePublishResult } from '../engine/meta-video-poster.mjs';
 import { createCountdownTickClip, mixRevealChimeWithVoice } from '../engine/sfx-generator.mjs';
 import { recordBroadcastSuccess, isBroadcastCompletedToday, getRecentlyUsedQuestionIds } from '../engine/broadcast-logger.mjs';
@@ -826,6 +827,7 @@ async function main() {
   console.log('====================================================');
 
   const isDryRun = process.argv.includes('--dry-run');
+  const metaOnly = process.argv.includes('--meta-only');
   const modeArg = process.argv.find(a => a.startsWith('--mode='))?.split('=')[1] || 'combined';
   const slotArg = process.argv.find(a => a.startsWith('--slot='))?.split('=')[1] || 'quiz-challenge';
   const quizIdArg = process.argv.find(a => a.startsWith('--quiz='))?.split('=')[1];
@@ -893,12 +895,12 @@ async function main() {
     const correctOption = quiz.options.find(o => o.key === quiz.correctKey);
     const { ytBadgePath, metaBadgePath } = ensureEngagementBadgesExist();
 
-    const hookPrefix = quiz.hookPrefixTa || 'TNPSC 1-Mark';
+    const hookPrefix = quiz.hookPrefixTa || (slotArg === 'quiz-set-3' ? '99% பேருக்கு தெரிந்த கேள்வி' : 'சூப்பர் ஈஸி சவால்');
     const b1Spoken = `${hookPrefix}: ${quiz.questionTa}. உங்கள் விடை A, B, C அல்லது D? 5 நொடிகளில் கமெண்ட் பண்ணுங்க!`;
     const b3Spoken = `சரியான விடை: ஆப்ஷன் ${quiz.correctKey}, ${correctOption.text}! ${vData.whichBook}.`;
     const pointerShort = (vData.examPointersTa?.[0] || quiz.explanationTa || '').slice(0, 140);
     const b4SpokenYT = `${pointerShort} வீடியோ பிடிச்சிருந்தா லைக் செய்து சப்ஸ்கிரைப் பண்ணுங்க!`;
-    const b4SpokenMeta = `${pointerShort} லைக், ஃபாலோ மற்றும் ஷேர் பண்ணுங்க!`;
+    const b4SpokenMeta = `${pointerShort} உங்கள் விடை சரியா? கமெண்ட் செய்து நண்பனுக்கு ஷேர் பண்ணுங்க!`;
 
     const b1Audio = path.join(sessionDir, 'comb_audio_1.mp3');
     const b3RawAudio = path.join(sessionDir, 'comb_audio_3_raw.mp3');
@@ -1161,25 +1163,42 @@ async function main() {
   }
 
   const outputVideoPath = path.join(sessionDir, `TNPSC_${modeArg}_${quiz.id}.mp4`);
-  console.log('[COMPOSING SHORTS] Assembling YouTube Shorts Video...');
-  assembleMultiSceneShortsVideo({ scenes, outputPath: outputVideoPath });
-  console.log(`[VIDEO OK] Rendered YouTube Short: ${outputVideoPath}`);
+  if (!metaOnly) {
+    console.log('[COMPOSING SHORTS] Assembling YouTube Shorts Video...');
+    assembleMultiSceneShortsVideo({ scenes, outputPath: outputVideoPath });
+    console.log(`[VIDEO OK] Rendered YouTube Short: ${outputVideoPath}`);
+  } else {
+    console.log('[META-ONLY] Skipped YouTube video render.');
+  }
 
   const metaOutputVideoPath = path.join(sessionDir, `TNPSC_${modeArg}_${quiz.id}_meta.mp4`);
   console.log('[COMPOSING SHORTS] Assembling Meta (Instagram & Facebook Reels) Video with "Follow" Outro...');
   assembleMultiSceneShortsVideo({ scenes: metaScenes, outputPath: metaOutputVideoPath });
   console.log(`[VIDEO OK] Rendered Meta Reel: ${metaOutputVideoPath}`);
 
+  const metaCoverPath = path.join(sessionDir, `cover_${quiz.id}.png`);
+  renderHighCtrMetaCover({
+    outputPath: metaCoverPath,
+    badgeText: quiz.challengeTagTa || '5-SEC TNPSC QUIZ',
+    headlineTa: quiz.questionTa,
+    subTa: 'A / B / C / D — உங்கள் விடையை கமெண்ட் பண்ணுங்க! 👇',
+    accentColor: '#FACC15',
+    bgStart: '#0F172A',
+    bgEnd: '#1E1B4B',
+  });
+
   if (isDryRun) {
     console.log('\n--- [DRY RUN PREVIEW] ---');
-    console.log(`Mode: ${modeArg}`);
+    console.log(`Mode: ${modeArg} | metaOnly=${metaOnly}`);
     console.log(`Title: ${videoTitle}`);
     console.log(`Pinned Comment Preview:\n${pinnedCommentText}`);
-    console.log(`Video File: ${outputVideoPath}`);
+    if (!metaOnly) console.log(`YouTube Video File: ${outputVideoPath}`);
+    console.log(`Meta Reels Video File: ${metaOutputVideoPath}`);
+    console.log(`Meta CTR Cover: ${metaCoverPath}`);
     try {
       await crossPostVideoToMetaSocials({
         videoFilePath: metaOutputVideoPath,
-        thumbnailFilePath: scenes[0]?.slidePath,
+        thumbnailFilePath: metaCoverPath,
         title: videoTitle,
         caption: videoDescription,
         isReel: true,
@@ -1190,40 +1209,45 @@ async function main() {
     return;
   }
 
-  console.log('[YOUTUBE] Uploading Short...');
-  const res = await uploadToYouTube({
-    videoFilePath: outputVideoPath,
-    title: videoTitle,
-    description: videoDescription,
-    tags: videoTags,
-    categoryId: '27',
-    privacyStatus: 'public',
-    isShort: true
-  });
+  let res = { videoId: null, videoUrl: null, dryRun: true };
+  if (!metaOnly) {
+    console.log('[YOUTUBE] Uploading Short...');
+    res = await uploadToYouTube({
+      videoFilePath: outputVideoPath,
+      title: videoTitle,
+      description: videoDescription,
+      tags: videoTags,
+      categoryId: '27',
+      privacyStatus: 'public',
+      isShort: true
+    });
 
-  const isYtLive = Boolean(res?.videoId && !res?.dryRun && res.videoId !== 'QUOTA_LIMIT_LOCAL_SUCCESS');
-  if (isYtLive) {
-    console.log(`[SHORT PUBLISHED ✓] Live: ${res.videoUrl}`);
-    if (pinnedCommentText) {
-      try {
-        console.log('[PINNED COMMENT] Posting pinned comment to YouTube...');
-        await postPinnedComment(res.videoId, pinnedCommentText);
-        console.log('[PINNED COMMENT ✓] Pinned comment successfully created!');
-      } catch (commentErr) {
-        console.warn('[PINNED COMMENT WARN] Could not post pinned comment:', commentErr.message);
+    const isYtLive = Boolean(res?.videoId && !res?.dryRun && res.videoId !== 'QUOTA_LIMIT_LOCAL_SUCCESS');
+    if (isYtLive) {
+      console.log(`[SHORT PUBLISHED ✓] Live: ${res.videoUrl}`);
+      if (pinnedCommentText) {
+        try {
+          console.log('[PINNED COMMENT] Posting pinned comment to YouTube...');
+          await postPinnedComment(res.videoId, pinnedCommentText);
+          console.log('[PINNED COMMENT ✓] Pinned comment successfully created!');
+        } catch (commentErr) {
+          console.warn('[PINNED COMMENT WARN] Could not post pinned comment:', commentErr.message);
+        }
       }
+    } else {
+      console.warn(`[YOUTUBE NOTICE] YouTube upload did not publish live (${res?.videoId || 'none'}); continuing Meta Reels crosspost.`);
     }
   } else {
-    console.warn(`[YOUTUBE NOTICE] YouTube upload did not publish live (${res?.videoId || 'none'}); continuing Meta Reels crosspost.`);
+    console.log('[META-ONLY] Skipped YouTube upload (Instagram & Facebook Reels only).');
   }
 
   // Auto-crosspost to Facebook & Instagram Reels
   let metaResult = null;
   try {
-    console.log('\n[SOCIAL SYNC] Crossposting Quiz Short to Facebook & Instagram Reels...');
+    console.log('\n[SOCIAL SYNC] Crossposting Quiz Reel to Facebook & Instagram Reels...');
     metaResult = await crossPostVideoToMetaSocials({
       videoFilePath: metaOutputVideoPath,
-      thumbnailFilePath: scenes[0]?.slidePath,
+      thumbnailFilePath: metaCoverPath,
       title: videoTitle,
       caption: videoDescription,
       isReel: true,
@@ -1238,7 +1262,7 @@ async function main() {
     console.warn('[SOCIAL SYNC WARN] Meta Reels crosspost failed:', metaErr.message);
   }
 
-  const verifiedIds = resolveAndValidatePublishResult({ ytRes: res, metaRes: metaResult, metaOnly: false });
+  const verifiedIds = resolveAndValidatePublishResult({ ytRes: res, metaRes: metaResult, metaOnly });
 
   // Record broadcast success to prevent duplicate uploads
   try {
@@ -1257,6 +1281,7 @@ async function main() {
         questionId: quiz.id,
         mode: modeArg,
         slot: slotArg,
+        metaOnly,
         subject: quiz.subject || 'tnpsc'
       }
     });

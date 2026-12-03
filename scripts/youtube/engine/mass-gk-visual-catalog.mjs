@@ -537,6 +537,389 @@ export const MASS_GK_VISUAL_QUIZ_BANK = [
     },
     topTrendingTags: ['#Kanyakumari', '#TamilNaduGK', '#TiruvalluvarStatue', '#TNPSC', '#Shorts']
   },
+  // ── EXTRA VISUAL FLAG & EASY KNOWN MASS TAMIL/INDIA GK QUESTIONS ────────
+  {
+    id: 'massgk-flag-canada',
+    subject: 'world-gk',
+    subjectLabel: 'உலகப் பொது அறிவு (Visual GK)',
+    subjectColor: '#DC2626',
+    challengeTagTa: '99% EASY VISUAL GK',
+    sourceTagTa: 'GUESS THE FLAG',
+    hookPrefixTa: '5 நொடியில் கண்டுபிடிங்க',
+    visualSvg: flagSvg('<rect width="180" height="112" fill="#FFFFFF"/><rect width="45" height="112" fill="#FF0000"/><rect x="135" y="0" width="45" height="112" fill="#FF0000"/><path d="M90,22 L95,38 L108,35 L102,48 L116,52 L106,62 L110,72 L93,69 L93,88 L87,88 L87,69 L70,72 L74,62 L64,52 L78,48 L72,35 L85,38 Z" fill="#FF0000"/>'),
+    questionTa: 'இரு பக்கம் சிவப்புப் பட்டையும் நடுவில் மேப்பிள் இலை சின்னமும் கொண்ட இந்தக் கொடி எந்த நாட்டினுடையது?',
+    options: [
+      { key: 'A', text: 'ஆஸ்திரேலியா' },
+      { key: 'B', text: 'கனடா (Canada)' },
+      { key: 'C', text: 'அமெரிக்கா' },
+      { key: 'D', text: 'இங்கிலாந்து' }
+    ],
+    correctKey: 'B',
+    explanationTa: '11 முனைகள் கொண்ட சிவப்பு மேப்பிள் இலை (Maple Leaf) கனடா நாட்டின் தேசியக் கொடியின் அடையாளம் ஆகும்.',
+    verifiedData: {
+      who: 'கனடா (தலைநகரம்: ஒட்டாவா | பரப்பளவில் உலகின் 2-வது பெரிய நாடு)',
+      when: 'உலகின் மிக நீளமான கடற்கரை எல்லை கொண்ட நாடு கனடா',
+      whichBook: 'உலகப் பொது அறிவு & கொடிகள் GK',
+      pyqReference: 'பலரும் உடனே கண்டுபிடித்து கமெண்ட் செய்யும் பிரபல Visual GK!',
+      examPointersTa: [
+        'பரப்பளவில் பெரிய நாடுகள்: 1. ரஷ்யா, 2. கனடா ... 7. இந்தியா.',
+        'அதிகத் தமிழர்கள் வாழும் வெளிநாடுகளில் கனடாவும் முக்கிய இடத்தில் உள்ளது.'
+      ]
+    },
+    topTrendingTags: ['#CanadaFlag', '#GuessTheFlag', '#TamilGK', '#QuizReels']
+  },
+  {
+    id: 'massgk-flag-france',
+    subject: 'world-gk',
+    subjectLabel: 'உலகப் பொது அறிவு (Visual GK)',
+    subjectColor: '#1D4ED8',
+    challengeTagTa: '5-SEC VISUAL GK',
+    sourceTagTa: 'GUESS THE FLAG',
+    hookPrefixTa: 'இந்த கொடி எந்த நாடு',
+    visualSvg: flagSvg('<rect x="0" y="0" width="60" height="112" fill="#002395"/><rect x="60" y="0" width="60" height="112" fill="#FFFFFF"/><rect x="120" y="0" width="60" height="112" fill="#ED2939"/>'),
+    questionTa: 'நீலம், வெள்ளை, சிவப்பு ஆகிய மூன்று செங்குத்து நிறங்கள் கொண்ட இந்த ஐரோப்பிய நாட்டின் கொடி எது? (ஈபிள் கோபுரம் உள்ள நாடு)',
+    options: [
+      { key: 'A', text: 'இத்தாலி' },
+      { key: 'B', text: 'பிரான்ஸ் (France)' },
+      { key: 'C', text: 'ஜெர்மனி' },
+      { key: 'D', text: 'ரஷ்யா' }
+    ],
+    correctKey: 'B',
+    explanationTa: 'நீலம்-வெள்ளை-சிவப்பு மூவர்ணக் கொடி பிரான்ஸ் (பாரிஸ்) நாட்டினுடையது; பச்சை-வெள்ளை-சிவப்பு என்றால் இத்தாலி!',
+    verifiedData: {
+      who: 'பிரான்ஸ் (தலைநகரம்: பாரிஸ் | ஈபிள் கோபுரம் | சுதந்திர தேவி சிலையை அமெரிக்காவிற்குப் பரிசளித்த நாடு)',
+      when: '1789 பிரெஞ்சுப் புரட்சி: "சுதந்திரம், சமத்துவம், சகோதரத்துவம்" — இந்திய முகவுரையில் சேர்க்கப்பட்டது!',
+      whichBook: '9-ம் வகுப்பு வரலாறு & 10-ம் வகுப்பு குடிமையியல்',
+      pyqReference: 'இந்திய முகவுரையில் உள்ள "குடியரசு" மற்றும் "சுதந்திரம், சமத்துவம், சகோதரத்துவம்" பிரெஞ்சுப் புரட்சியிலிருந்து வந்தவை!',
+      examPointersTa: [
+        'பச்சை-வெள்ளை-சிவப்பு = இத்தாலி | நீலம்-வெள்ளை-சிவப்பு = பிரான்ஸ்.',
+        'இந்தியாவின் "புதுச்சேரி" முன்னாள் பிரெஞ்சு காலனியாக இருந்தது (1954-ல் இந்தியாவுடன் இணைந்தது).'
+      ]
+    },
+    topTrendingTags: ['#FranceFlag', '#PuducherryHistory', '#TamilGK', '#TNPSC']
+  },
+  {
+    id: 'massgk-flag-germany',
+    subject: 'world-gk',
+    subjectLabel: 'உலகப் பொது அறிவு (Visual GK)',
+    subjectColor: '#111827',
+    challengeTagTa: '5-SEC VISUAL GK',
+    sourceTagTa: 'GUESS THE FLAG',
+    hookPrefixTa: 'படத்தை பாருங்க 5 நொடி',
+    visualSvg: flagSvg('<rect x="0" y="0" width="180" height="38" fill="#000000"/><rect x="0" y="38" width="180" height="37" fill="#DD0000"/><rect x="0" y="75" width="180" height="37" fill="#FFCE00"/>'),
+    questionTa: 'கருப்பு, சிவப்பு, தங்க மஞ்சள் ஆகிய 3 கிடைமட்டப் பட்டைகள் கொண்ட இந்தக் கொடி எந்தத் தொழில்நுட்ப நாட்டினுடையது?',
+    options: [
+      { key: 'A', text: 'பெல்ஜியம்' },
+      { key: 'B', text: 'ஜெர்மனி (Germany)' },
+      { key: 'C', text: 'ஸ்பெயின்' },
+      { key: 'D', text: 'நெதர்லாந்து' }
+    ],
+    correctKey: 'B',
+    explanationTa: 'கருப்பு, சிவப்பு, மஞ்சள் கிடைமட்டக் கொடி ஜெர்மனி நாட்டினுடையது; தலைநகரம் பெர்லின்.',
+    verifiedData: {
+      who: 'ஜெர்மனி (ஐரோப்பாவின் மிகப்பெரிய பொருளாதாரம் | கார்கள் & பொறியியல் புகழ்)',
+      when: 'தலைநகரம்: பெர்லின் | நாணயம்: யூரோ (Euro)',
+      whichBook: 'உலகப் பொது அறிவு & புவியியல் GK',
+      pyqReference: 'பெல்ஜியம் கொடி இதே 3 நிறங்களில் செங்குத்தாக இருக்கும்; ஜெர்மனி கிடைமட்டமாக இருக்கும்!',
+      examPointersTa: [
+        'கிடைமட்ட கருப்பு-சிவப்பு-மஞ்சள் = ஜெர்மனி | செங்குத்து கருப்பு-மஞ்சள்-சிவப்பு = பெல்ஜியம்.',
+        'இந்திய அரசியலமைப்பில் அவசரகால அடிப்படை உரிமை நிறுத்தம் ஜெர்மனி (Weimar Constitution)-யிடமிருந்து பெறப்பட்டது.'
+      ]
+    },
+    topTrendingTags: ['#GermanyFlag', '#WorldFlags', '#TamilGK', '#QuizReels']
+  },
+  {
+    id: 'massgk-flag-uae',
+    subject: 'world-gk',
+    subjectLabel: 'உலகப் பொது அறிவு (Visual GK)',
+    subjectColor: '#059669',
+    challengeTagTa: 'EASY VISUAL GK',
+    sourceTagTa: 'GUESS THE FLAG',
+    hookPrefixTa: 'மிக பிரபலமான நாடு',
+    visualSvg: flagSvg('<rect x="0" y="0" width="180" height="112" fill="#FFFFFF"/><rect x="46" y="0" width="134" height="38" fill="#00732F"/><rect x="46" y="74" width="134" height="38" fill="#000000"/><rect x="0" y="0" width="46" height="112" fill="#FF0000"/>'),
+    questionTa: 'இடப்பக்கம் செங்குத்து சிவப்பும், பச்சை-வெள்ளை-கருப்பு பட்டைகளும் கொண்ட இந்தக் கொடி (புர்ஜ் கலீஃபா உள்ள நாடு) எது?',
+    options: [
+      { key: 'A', text: 'சவூதி அரேபியா' },
+      { key: 'B', text: 'ஐக்கிய அரபு அமீரகம் (UAE)' },
+      { key: 'C', text: 'கத்தார்' },
+      { key: 'D', text: 'குவைத்' }
+    ],
+    correctKey: 'B',
+    explanationTa: 'துபாய் & அபுதாபியை உள்ளடக்கிய ஐக்கிய அரபு அமீரகத்தின் (UAE) கொடியே இது; தலைநகரம் அபுதாபி!',
+    verifiedData: {
+      who: 'ஐக்கிய அரபு அமீரகம் — 7 எமிரேட்டுகளின் கூட்டமைப்பு (தலைநகரம்: அபுதாபி)',
+      when: 'உலகின் மிக உயரமான கட்டிடம் "புர்ஜ் கலீஃபா" (828 மீ) துபாயில் உள்ளது',
+      whichBook: 'உலகப் பொது அறிவு & Gulf Countries GK',
+      pyqReference: '90% பேர் UAE-ன் தலைநகரம் துபாய் என நினைப்பார்கள் — சரியான தலைநகரம் அபுதாபி!',
+      examPointersTa: [
+        'UAE-ன் தலைநகரம் = அபுதாபி (துபாய் மிகப்பெரிய நகரம் மட்டுமே!).',
+        'லட்சக்கணக்கான தமிழர்கள் பணிபுரியும் முக்கிய வளைகுடா நாடு UAE.'
+      ]
+    },
+    topTrendingTags: ['#UAEFlag', '#DubaiGK', '#TamilGK', '#QuizReels']
+  },
+  {
+    id: 'massgk-flag-srilanka',
+    subject: 'world-gk',
+    subjectLabel: 'அண்டை நாடுகள் GK (Visual)',
+    subjectColor: '#B45309',
+    challengeTagTa: '99% EASY VISUAL GK',
+    sourceTagTa: 'NEIGHBOR NATION',
+    hookPrefixTa: 'நமது அண்டை நாடு எது',
+    visualSvg: flagSvg('<rect width="180" height="112" fill="#FFBE29"/><rect x="8" y="8" width="24" height="96" fill="#00534E"/><rect x="32" y="8" width="24" height="96" fill="#EB7400"/><rect x="64" y="8" width="108" height="96" fill="#8D153A"/><circle cx="118" cy="56" r="22" fill="#FFBE29"/><text x="118" y="64" font-size="24" text-anchor="middle" fill="#8D153A" font-weight="900">🦁</text>'),
+    questionTa: 'மஞ்சள் எல்லை, பச்சை-ஆரஞ்சுப் பட்டைகள் மற்றும் வாள் ஏந்திய சிங்கம் கொண்ட இந்த அண்டை நாட்டுக் கொடி எது?',
+    options: [
+      { key: 'A', text: 'மியான்மர்' },
+      { key: 'B', text: 'இலங்கை (Sri Lanka)' },
+      { key: 'C', text: 'பூடான்' },
+      { key: 'D', text: 'மலேசியா' }
+    ],
+    correctKey: 'B',
+    explanationTa: 'தமிழ்நாடு மற்றும் இந்தியாவை பாக் ஜலசந்தி & மன்னார் வளைகுடா வழியே பிரிக்கும் அண்டை தீவு நாடு இலங்கை (ஆட்சி மொழிகளில் தமிழும் ஒன்று!).',
+    verifiedData: {
+      who: 'இலங்கை (தலைநகரம்: ஸ்ரீ ஜெயவர்த்தனபுரா கோட்டே & கொழும்பு)',
+      when: 'தமிழ்நாடு – இலங்கை இடையே மன்னார் வளைகுடா & ஆதாம் பாலம் (ராமர் பாலம்)',
+      whichBook: 'தமிழ்நாடு புவியியல் & அண்டை நாடுகள் GK',
+      pyqReference: 'உலகில் சிங்கப்பூர் & இலங்கையில் தமிழ் அதிகாரப்பூர்வ மொழியாக உள்ளது!',
+      examPointersTa: [
+        'தமிழ் அரசு (ஆட்சி) மொழியாக உள்ள நாடுகள் = இந்தியா (தமிழ்நாடு/புதுச்சேரி), இலங்கை, சிங்கப்பூர்.',
+        'இந்தியா – இலங்கை இடையே உள்ள குறுகிய நீர்ச்சந்தி = பாக் ஜலசந்தி (Palk Strait).'
+      ]
+    },
+    topTrendingTags: ['#SriLankaFlag', '#TamilLanguage', '#PalkStrait', '#TamilGK']
+  },
+  {
+    id: 'massgk-easy-india-chandrayaan3',
+    subject: 'india-science',
+    subjectLabel: 'இந்தியா விண்வெளி பெருமை',
+    subjectColor: '#4F46E5',
+    challengeTagTa: 'PROUD INDIA GK',
+    sourceTagTa: 'ISRO RECORD',
+    hookPrefixTa: 'நிலவின் தென் துருவம்',
+    questionTa: '2023 ஆகஸ்ட் 23 அன்று நிலவின் தென் துருவத்தில் (South Pole) முதன்முதலில் கால் பதித்த இந்தியாவின் "சந்திரயான்-3" இறங்கிய இடத்தின் பெயர் என்ன?',
+    options: [
+      { key: 'A', text: 'ஆதித்யா பாயிண்ட்' },
+      { key: 'B', text: 'சிவ சக்தி முனை (Shiv Shakti Point)' },
+      { key: 'C', text: 'விக்ரம் பாயிண்ட்' },
+      { key: 'D', text: 'ஜவஹர் முனை' }
+    ],
+    correctKey: 'B',
+    explanationTa: 'விக்ரம் லேண்டர் தரையிறங்கிய இடம் "சிவ சக்தி முனை" (Shiv Shakti Point) எனவும், ஆகஸ்ட் 23 "தேசிய விண்வெளி தினம்" எனவும் அறிவிக்கப்பட்டது!',
+    verifiedData: {
+      who: 'ISRO (சந்திரயான்-3 திட்ட இயக்குநர்: தமிழ்நாட்டின் பி. வீரமுத்துவேல்!)',
+      when: '2023 ஆகஸ்ட் 23 (தேசிய விண்வெளி தினம் — National Space Day)',
+      whichBook: 'இந்திய விண்வெளி சாதனைகள் & சமீபத்திய GK',
+      pyqReference: 'தமிழ்நாட்டின் விழுப்புரத்தைச் சேர்ந்த வீரமுத்துவேல் சந்திரயான்-3 திட்ட இயக்குநர் என்பது பெருமை!',
+      examPointersTa: [
+        'சந்திரயான்-1 (மயில்சாமி அண்ணாதுரை), சந்திரயான்-2 (வனிதா & சிவன்), சந்திரயான்-3 (வீரமுத்துவேல்).',
+        'நிலவின் தென் துருவத்தில் இறங்கிய உலகின் முதல் நாடு = இந்தியா!'
+      ]
+    },
+    topTrendingTags: ['#Chandrayaan3', '#ISRO', '#TamilNaduPride', '#IndiaGK']
+  },
+  {
+    id: 'massgk-easy-tn-38-districts',
+    subject: 'geography',
+    subjectLabel: 'தமிழ்நாடு பொது அறிவு',
+    subjectColor: '#0284C7',
+    challengeTagTa: '99% EASY SURE SHOT',
+    sourceTagTa: 'TAMIL NADU GK',
+    hookPrefixTa: 'நம்ம தமிழ்நாடு கேள்வி',
+    questionTa: 'தமிழ்நாட்டில் தற்போது மொத்தம் எத்தனை மாவட்டங்கள் உள்ளன? மிகச் சமீபத்தில் 38-வது மாவட்டமாக உருவானது எது?',
+    options: [
+      { key: 'A', text: '32 மாவட்டங்கள் — அரியலூர்' },
+      { key: 'B', text: '38 மாவட்டங்கள் — மயிலாடுதுறை' },
+      { key: 'C', text: '37 மாவட்டங்கள் — செங்கல்பட்டு' },
+      { key: 'D', text: '39 மாவட்டங்கள் — தென்காசி' }
+    ],
+    correctKey: 'B',
+    explanationTa: 'நாகப்பட்டினத்தில் இருந்து பிரிந்த மயிலாடுதுறை 2020 டிசம்பர் 28 அன்று தமிழ்நாட்டின் 38-வது மாவட்டமாக உருவானது.',
+    verifiedData: {
+      who: 'தமிழ்நாடு = 38 மாவட்டங்கள் | 25 மாநகராட்சிகள் | 39 மக்களவைத் தொகுதிகள் | 234 சட்டமன்றத் தொகுதிகள்',
+      when: '38-வது மாவட்டம் மயிலாடுதுறை (2020 டிசம்பர் 28)',
+      whichBook: 'தமிழ்நாடு பொது அறிவு & Unit 9 நிர்வாகம்',
+      pyqReference: 'பரப்பளவில் சிறிய மாவட்டம் = சென்னை | மக்கள் தொகையில் பெரிய மாவட்டம் = சென்னை!',
+      examPointersTa: [
+        'பரப்பளவில் சிறிய மாவட்டம் = சென்னை | மக்கள் தொகையில் பெரிய மாவட்டம் = சென்னை.',
+        '34-வது = கள்ளக்குறிச்சி | 35 = செங்கல்பட்டு | 36 = தென்காசி | 37 = ராணிப்பேட்டை/திருப்பத்தூர் | 38 = மயிலாடுதுறை.'
+      ]
+    },
+    topTrendingTags: ['#TamilNaduDistricts', '#Mayiladuthurai', '#TNPSCGroup4', '#TamilGK']
+  },
+  {
+    id: 'massgk-easy-world-longest-river-nile',
+    subject: 'geography',
+    subjectLabel: 'உலகப் புவியியல் (Easy GK)',
+    subjectColor: '#2563EB',
+    challengeTagTa: 'EASY WORLD GK',
+    sourceTagTa: 'WORLD RECORD',
+    hookPrefixTa: 'எல்லாருக்கும் தெரிந்த GK',
+    questionTa: 'உலகின் மிக நீளமான நதியான "நைல் நதி" (Nile River - ~6,650 கி.மீ) எந்தப் புகழ்பெற்ற நாட்டின் உயிர்நாடியாக ஓடுகிறது?',
+    options: [
+      { key: 'A', text: 'பிரேசில்' },
+      { key: 'B', text: 'எகிப்து (Egypt — பிரமிடு நாடு)' },
+      { key: 'C', text: 'சீனா' },
+      { key: 'D', text: 'ஆஸ்திரேலியா' }
+    ],
+    correctKey: 'B',
+    explanationTa: '"நைல் நதியின் நன்கொடை" என அழைக்கப்படும் எகிப்து நாடு வழியே ஓடும் நைல் நதி உலகின் மிக நீளமான நதியாகும்.',
+    verifiedData: {
+      who: 'நைல் நதி (மிக நீளமான நதி) | அமேசான் (நீர் அளவில் மிகப்பெரிய நதி)',
+      when: 'இந்தியாவின் மிக நீளமான நதி = கங்கை (2,525 கி.மீ) | தென்னிந்தியா = கோதாவரி ("தட்சிண கங்கை")',
+      whichBook: '6-ம் வகுப்பு புவியியல் & பொது அறிவு',
+      pyqReference: 'மிக நீளமான நதி = நைல் | மிக அகலமான/அதிக நீர் = அமேசான்!',
+      examPointersTa: [
+        'தமிழ்நாட்டின் நீளமான நதி = காவிரி (~765 கி.மீ மொத்தத்தில் TN-ல் ~416 கி.மீ).',
+        'தென்னிந்தியாவின் கங்கை (பழைய கங்கை) = கோதாவரி.'
+      ]
+    },
+    topTrendingTags: ['#NileRiver', '#WorldGeography', '#TamilGK', '#QuizReels']
+  },
+  {
+    id: 'massgk-easy-currency-symbol-rupee',
+    subject: 'india-gk',
+    subjectLabel: 'தமிழர் பெருமை GK',
+    subjectColor: '#059669',
+    challengeTagTa: 'TAMIL PRIDE GK',
+    sourceTagTa: 'INDIA RUPEE',
+    hookPrefixTa: 'தமிழர் உருவாக்கிய சின்னம்',
+    questionTa: 'இந்திய ரூபாயின் அதிகாரப்பூர்வ சின்னமான "₹" குறியீட்டை 2010-ல் வடிவமைத்த தமிழ்நாட்டைச் சேர்ந்தவர் யார்?',
+    options: [
+      { key: 'A', text: 'ரகுராம் ராஜன்' },
+      { key: 'B', text: 'டி. உதயகுமார் (கள்ளக்குறிச்சி)' },
+      { key: 'C', text: 'சுந்தர் பிச்சை' },
+      { key: 'D', text: 'மயில்சாமி அண்ணாதுரை' }
+    ],
+    correctKey: 'B',
+    explanationTa: 'தமிழ்நாட்டின் கள்ளக்குறிச்சி மாவட்டம் மாரூர் கிராமத்தைச் சேர்ந்த ஐ.ஐ.டி. பேராசிரியர் டி. உதயகுமார் ₹ சின்னத்தை வடிவமைத்தார்!',
+    verifiedData: {
+      who: 'டி. உதயகுமார் — தேவநாகரி "र" மற்றும் ரோமன் "R" இணைந்து ₹ உருவானது',
+      when: '2010 ஜூலை 15 அன்று இந்திய அரசு அதிகாரப்பூர்வமாக அங்கீகரித்தது',
+      whichBook: 'தமிழ்நாடு பெருமை & இந்தியப் பொருளாதார GK',
+      pyqReference: 'உலகில் சொந்த நாணயச் சின்னம் கொண்ட 5 நாடுகளில் இந்தியாவும் ஒன்று (USD $, GBP £, JPY ¥, EUR €, INR ₹)!',
+      examPointersTa: [
+        'தமிழ்நாட்டின் பெருமையாகத் திகழும் ₹ சின்னம் வடிவமைப்பாளர் = உதயகுமார்.',
+        '2010 ஜூலை 15-ல் மத்திய அமைச்சரவை இதை அங்கீகரித்தது.'
+      ]
+    },
+    topTrendingTags: ['#IndianRupee', '#TamilPride', '#UdayaKumar', '#TamilGK']
+  },
+  {
+    id: 'massgk-easy-brain-body-temp',
+    subject: 'science',
+    subjectLabel: 'மனித உடல் GK (Easy)',
+    subjectColor: '#10B981',
+    challengeTagTa: '99% EASY QUIZ',
+    sourceTagTa: 'HUMAN BODY',
+    hookPrefixTa: 'எல்லாருக்கும் தெரிந்த அறிவியல்',
+    questionTa: 'ஆரோக்கியமான மனித உடலின் சாதாரண வெப்பநிலை எவ்வளவு? (மற்றும் எத்தனை எலும்புகள் உடலில் உள்ளன?)',
+    options: [
+      { key: 'A', text: '35°C / 200 எலும்புகள்' },
+      { key: 'B', text: '37°C (98.6°F) / 206 எலும்புகள்' },
+      { key: 'C', text: '38°C / 210 எலும்புகள்' },
+      { key: 'D', text: '36°C / 208 எலும்புகள்' }
+    ],
+    correctKey: 'B',
+    explanationTa: 'மனித உடலின் சாதாரண வெப்பநிலை 37°C (98.4–98.6°F); வளர்ந்த மனித உடலில் 206 எலும்புகள் (குழந்தை பிறப்பில் ~300) உள்ளன!',
+    verifiedData: {
+      who: 'பெரிய எலும்பு = தொடை எலும்பு (Femur) | மிகச் சிறிய எலும்பு = காது எலும்பு (Stapes)',
+      when: 'சாதாரண இரத்த அழுத்தம் (BP) = 120/80 mmHg | இதயத் துடிப்பு = 72 முறை/நிமிடம்',
+      whichBook: '7-ம் & 8-ம் வகுப்பு சமச்சீர் அறிவியல்',
+      pyqReference: 'TNPSC, Police SI & பொது அறிவில் 100% கேட்கப்படும் எளிய Body GK!',
+      examPointersTa: [
+        'நீளமான & பலமான எலும்பு = ஃபீமர் (தொடை) | மிகச் சிறிய எலும்பு = ஸ்டேப்ஸ் (நடுக்காது).',
+        'பிறந்த குழந்தைக்கு சுமார் 300 எலும்புகள் இருக்கும் — வளரும்போது இணைந்து 206 ஆகும்!'
+      ]
+    },
+    topTrendingTags: ['#HumanBodyGK', '#ScienceQuiz', '#TNPSCGroup4', '#TamilGK']
+  },
+  {
+    id: 'massgk-easy-sundar-pichai-madurai',
+    subject: 'india-gk',
+    subjectLabel: 'தமிழர் சாதனை GK',
+    subjectColor: '#2563EB',
+    challengeTagTa: 'TAMIL TECH PRIDE',
+    sourceTagTa: 'TECH GK',
+    hookPrefixTa: 'உலகம் போற்றும் தமிழர்',
+    questionTa: 'உலகின் முன்னணி நிறுவனமான Google & Alphabet-ன் தலைமைச் செயல் அதிகாரியாக (CEO) உள்ள சுந்தர் பிச்சை பிறந்த தமிழ்நாடு நகரம் எது?',
+    options: [
+      { key: 'A', text: 'கோயம்புத்தூர்' },
+      { key: 'B', text: 'மதுரை' },
+      { key: 'C', text: 'திருச்சி' },
+      { key: 'D', text: 'சேலம்' }
+    ],
+    correctKey: 'B',
+    explanationTa: 'மதுரையில் பிறந்து சென்னையில் வளர்ந்த சுந்தர் பிச்சை, 2015 முதல் Google CEO ஆகவும் 2019 முதல் Alphabet CEO ஆகவும் உள்ளார்!',
+    verifiedData: {
+      who: 'சுந்தர் பிச்சை (Google / Alphabet CEO) — பத்ம பூஷண் விருது (2022)',
+      when: 'ஆரம்பக் கல்வி: சென்னை ஜவஹர் வித்யாலயா & வனவாணி, பின்னர் IIT காரக்பூர்',
+      whichBook: 'தமிழர்கள் உலக சாதனைகள் & பொது அறிவு',
+      pyqReference: 'இளைஞர்கள் & மாணவர்களுக்குப் பிடித்த, அதிக Share பெறும் GK கேள்வி!',
+      examPointersTa: [
+        'Google நிறுவனர்கள்: லாரி பேஜ் & செர்ஜி பிரின் (1998) | Alphabet / Google CEO: சுந்தர் பிச்சை.',
+        '2022-ல் இந்திய அரசு சுந்தர் பிச்சைக்கு "பத்ம பூஷண்" விருது வழங்கியது.'
+      ]
+    },
+    topTrendingTags: ['#SundarPichai', '#Madurai', '#TamilPride', '#TamilGK']
+  },
+  {
+    id: 'massgk-easy-sunlight-earth-8min',
+    subject: 'science',
+    subjectLabel: 'விண்வெளி பொது அறிவு (Easy)',
+    subjectColor: '#F59E0B',
+    challengeTagTa: 'EASY SPACE QUIZ',
+    sourceTagTa: 'SCIENCE GK',
+    hookPrefixTa: '5 நொடியில் பதில் சொல்லுங்க',
+    questionTa: 'சூரியனிலிருந்து புறப்படும் ஒளி பூமியை வந்தடைய எவ்வளவு நேரம் எடுத்துக்கொள்கிறது?',
+    options: [
+      { key: 'A', text: '8 வினாடிகள்' },
+      { key: 'B', text: 'சுமார் 8 நிமிடம் 20 வினாடிகள்' },
+      { key: 'C', text: '24 நிமிடங்கள்' },
+      { key: 'D', text: '1 மணி நேரம்' }
+    ],
+    correctKey: 'B',
+    explanationTa: 'ஒளியின் வேகம் வினாடிக்கு 3 லட்சம் கி.மீ; சுமார் 15 கோடி கி.மீ தொலைவில் உள்ள சூரிய ஒளி பூமியை அடைய 8 நிமிடம் 20 வினாடி (499–500 வினாடிகள்) ஆகும்!',
+    verifiedData: {
+      who: 'சூரியன் – பூமி சராசரி தூரம் = 149.6 மில்லியன் கி.மீ (1 வானியல் அலகு — 1 AU)',
+      when: 'நிலவிலிருந்து ஒளி பூமியை அடைய வெறும் 1.3 வினாடிகளே ஆகும்!',
+      whichBook: '6-ம் & 8-ம் வகுப்பு சமச்சீர் அறிவியல் (ஒளியியல் & அண்டம்)',
+      pyqReference: 'TNPSC, RRB & பள்ளிக் குழந்தைகளுக்கும் தெரிந்த Classic Science GK!',
+      examPointersTa: [
+        'சூரிய ஒளி பூமிக்கு = ~8 நிமிடம் 20 வினாடி (500 வினாடிகள்).',
+        'நிலவின் ஒளி பூமிக்கு = 1.3 வினாடி | ஒளியின் வேகம் = 3 × 10⁸ மீ/வி.'
+      ]
+    },
+    topTrendingTags: ['#Sunlight', '#SpaceGK', '#ScienceTamil', '#QuizReels']
+  },
+  {
+    id: 'massgk-easy-chola-brihadeeswarar-unesco',
+    subject: 'tamil-heritage',
+    subjectLabel: 'தமிழ்நாடு உலகச் சின்னம் GK',
+    subjectColor: '#B45309',
+    challengeTagTa: 'TN HERITAGE GK',
+    sourceTagTa: 'UNESCO SITES',
+    hookPrefixTa: 'தமிழ்நாட்டின் பெருமை கேள்வி',
+    questionTa: 'தமிழ்நாட்டில் உள்ள "Great Living Chola Temples" (தஞ்சை, கங்கைகொண்ட சோழபுரம், தாராசுரம்) எந்த உலகப் பட்டியலில் இடம்பெற்றுள்ளன?',
+    options: [
+      { key: 'A', text: 'ராம்சர் சதுப்புநிலப் பட்டியல்' },
+      { key: 'B', text: 'UNESCO உலகப் பாரம்பரியச் சின்னம்' },
+      { key: 'C', text: 'உலகின் 7 புதிய அதிசயங்கள்' },
+      { key: 'D', text: 'GI புவிசார் குறியீடு' }
+    ],
+    correctKey: 'B',
+    explanationTa: 'தஞ்சை பெரிய கோவில் (1987), கங்கைகொண்ட சோழபுரம் & தாராசுரம் ஐராவதேஸ்வரர் கோவில் (2004) ஆகிய மூன்றும் UNESCO உலகப் பாரம்பரியச் சின்னங்கள்!',
+    verifiedData: {
+      who: 'மாமல்லபுரம் நினைவுச்சின்னங்கள் (1984) + அழியாத சோழர் கோவில்கள் (1987/2004) + நீலகிரி மலை ரயில் (2005)',
+      when: 'தமிழ்நாட்டில் உள்ள UNESCO பண்பாட்டு & இயற்கைச் சின்னங்கள்',
+      whichBook: 'தமிழ்நாடு வரலாறு & Unit 8/9 GK',
+      pyqReference: 'TNPSC Group 4 & Group 2 UNESCO சின்னங்கள் Sure-Shot வினா!',
+      examPointersTa: [
+        'தமிழ்நாட்டில் உள்ள UNESCO சின்னங்கள்: மாமல்லபுரம், சோழர் கோவில்கள் (3), நீலகிரி மலை ரயில் & மேற்குத் தொடர்ச்சி மலை.',
+        '"ராம்சர்" சதுப்புநிலத் தளங்களில் இந்தியாவிலேயே தமிழ்நாடு முதலிடத்தில் (20 தளங்கள்!) உள்ளது.'
+      ]
+    },
+    topTrendingTags: ['#UNESCOTamilNadu', '#CholaTemples', '#TNPSCUnit8', '#TamilGK']
+  }
 ];
 
 export function getMassGkQuestion(recentlyUsed = new Set(), targetDateIst = '') {

@@ -26,6 +26,10 @@ on:
         description: 'Skip Instagram + Facebook and post to YouTube Shorts only'
         type: boolean
         default: false
+      weekly:
+        description: 'Run Weekly Roundup mode (e.g. 90s Sunday Current Affairs)'
+        type: boolean
+        default: false
       dry_run:
         description: 'Dry run (render MP4 only, no uploads)'
         type: boolean
@@ -93,6 +97,10 @@ jobs:
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
             DRY_FLAG="--dry-run"
           fi
+          WEEKLY_FLAG=""
+          if [ "${{ github.event.inputs.weekly }}" = "true" ]; then
+            WEEKLY_FLAG="--weekly"
+          fi
 
           # Day of week in IST (1=Mon .. 7=Sun) to rotate extra YouTube Shorts (max +1..2/day on YouTube, daily on IG+FB)
           DOW_IST=$(TZ='Asia/Kolkata' date +%u)
@@ -140,7 +148,7 @@ jobs:
               node scripts/youtube/pipelines/generate-samacheer-reels.mjs --mode=confusion-buster $YT_MODE $DRY_FLAG
               ;;
             current-affairs)
-              node scripts/youtube/pipelines/generate-current-affairs-shorts.mjs $YT_MODE $DRY_FLAG
+              node scripts/youtube/pipelines/generate-current-affairs-shorts.mjs $YT_MODE $WEEKLY_FLAG $DRY_FLAG
               ;;
             live-job)
               node scripts/youtube/pipelines/generate-scheme-shorts.mjs --mode=live-job $YT_MODE $DRY_FLAG

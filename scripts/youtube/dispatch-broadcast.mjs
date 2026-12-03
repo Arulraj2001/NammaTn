@@ -36,7 +36,7 @@ function runPipeline(scriptRelativePath, args = []) {
   });
 }
 
-async function handleSlot(format, isDryRun, force) {
+async function handleSlot(format, isDryRun, force, isMetaOnly = false) {
   const todayIst = getTodayIst();
   const calEntry = getScheduledUploadForSlot(format, todayIst);
   let dbEpisode = null;
@@ -51,6 +51,7 @@ async function handleSlot(format, isDryRun, force) {
     'emergency-alert',
     'quiz-set-1',
     'quiz-challenge',
+    'quiz-set-3',
     'quiz-morning-q',
     'quiz-morning-a',
     'quiz-evening-q',
@@ -86,8 +87,11 @@ async function handleSlot(format, isDryRun, force) {
     // 1. 07:35 AM IST — Quiz Set 1: Mass Tamil / India GK + Visual Reveal + 5s Countdown
     'quiz-set-1': { script: 'scripts/youtube/pipelines/generate-quiz-shorts.mjs', extraArgs: ['--slot=quiz-set-1', '--mode=combined'] },
 
-    // 2. 06:30 PM IST — Quiz Set 2: Pure TNPSC 1-Mark Challenge + 5s Ticking Countdown + Reveal
+    // 2. 05:30 PM IST — Quiz Set 2: Popular TNPSC 1-Mark Challenge + 5s Ticking Countdown + Reveal
     'quiz-challenge': { script: 'scripts/youtube/pipelines/generate-quiz-shorts.mjs', extraArgs: ['--slot=quiz-challenge', '--mode=combined'] },
+
+    // 3. 08:45 PM IST — Quiz Set 3: Night Rapid Easy & Very Known TNPSC/Tamil GK + 5s Countdown + Reveal
+    'quiz-set-3': { script: 'scripts/youtube/pipelines/generate-quiz-shorts.mjs', extraArgs: ['--slot=quiz-set-3', '--mode=combined'] },
     'quiz-shorts': { script: 'scripts/youtube/pipelines/generate-quiz-shorts.mjs', extraArgs: ['--slot=quiz-challenge', '--mode=combined'] },
 
     // Legacy split slots (kept only for manual workflow_dispatch runs)
@@ -109,6 +113,7 @@ async function handleSlot(format, isDryRun, force) {
   }
 
   const args = [...(entry.extraArgs || [])];
+  if (isMetaOnly) args.push('--meta-only');
   if (isDryRun) args.push('--dry-run');
 
   const title = dbEpisode?.topic_title || dbEpisode?.title_ta || dbEpisode?.title_en || calEntry?.title || `${format.toUpperCase()} Broadcast`;
@@ -155,6 +160,7 @@ async function auditAndAutoSwapThumbnails() {
 
 async function main() {
   const isDryRun = process.argv.includes('--dry-run');
+  const isMetaOnly = process.argv.includes('--meta-only');
   const force = process.argv.includes('--force');
   const slotArg = process.argv.find(a => a.startsWith('--slot='))?.split('=')[1] || 'auto';
 
@@ -172,7 +178,7 @@ async function main() {
 
   // Mode 1: Explicit slot
   if (slotArg && slotArg !== 'auto') {
-    await handleSlot(slotArg, isDryRun, force);
+    await handleSlot(slotArg, isDryRun, force, isMetaOnly);
     return;
   }
 
